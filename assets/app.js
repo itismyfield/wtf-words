@@ -91,7 +91,7 @@
   function renderList() {
     viz.unmountAll(listEl);
     const rows = filtered();
-    if (!rows.length) { listEl.innerHTML = '<p class="empty">맞는 용어가 없다. 검색어를 줄이거나 분야를 ‘전체’로 바꿔 보자.</p>'; return; }
+    if (!rows.length) { listEl.innerHTML = '<p class="empty">검색 결과가 없습니다. 검색어를 줄이거나 분야를 ‘전체’로 바꿔 보세요.</p>'; return; }
     if (state.sort === "new") {
       const sorted = rows.slice().sort((a, b) => (a.added !== b.added ? (a.added < b.added ? 1 : -1) : b._n - a._n));
       listEl.innerHTML = '<div class="entries list-flat">' + sorted.map(cardHtml).join("") + "</div>";
@@ -120,7 +120,7 @@
   function renderFeature(t) {
     const el = $("#feature");
     if (!t) { el.hidden = true; return; }
-    el.innerHTML = '<div class="feature-text"><p class="feature-k">새로 들어온 용어</p>' +
+    el.innerHTML = '<div class="feature-text"><p class="feature-k">최근 추가된 용어</p>' +
       '<h2><a href="#' + t.id + '">' + esc(t.term) + "</a></h2>" + (t.ko ? '<p class="feature-ko">' + esc(t.ko) + "</p>" : "") +
       '<p class="feature-sum">' + esc(t.summary) + '</p><p class="feature-cta"><a class="btn primary" href="#' + t.id + '">자세히 보기</a><a class="btn" href="#/cards">플래시카드</a><a class="btn" href="#/quiz">퀴즈</a></p></div>' +
       '<div class="feature-viz" data-viz="' + t.id + '"></div>';
@@ -144,9 +144,9 @@
       '<div class="term-viz"><div data-viz="' + t.id + '"></div></div></div></div>' +
       '<article class="term">' +
       '<div class="compare"><div class="without"><h2>없을 때</h2><p>' + linkify(t.without, t.id) + '</p></div><div class="with"><h2>있을 때</h2><p>' + linkify(t.with, t.id) + "</p></div></div>" +
-      '<section class="prompt"><div class="prompt-top"><h2 class="block-h">AI에게 이렇게</h2><button type="button" class="copy" data-copy="' + t.id + '">복사</button></div>' +
+      '<section class="prompt"><div class="prompt-top"><h2 class="block-h">예시 프롬프트</h2><button type="button" class="copy" data-copy="' + t.id + '">복사</button></div>' +
       '<p class="prompt-text">' + esc(t.prompt) + "</p></section>" +
-      (rel.length ? '<section class="related"><h2 class="block-h">같이 보면</h2><div class="chips">' + rel.map((r) => '<a class="chip" href="#' + r.id + '">' + esc(r.term) + "</a>").join("") + "</div></section>" : "") +
+      (rel.length ? '<section class="related"><h2 class="block-h">관련 용어</h2><div class="chips">' + rel.map((r) => '<a class="chip" href="#' + r.id + '">' + esc(r.term) + "</a>").join("") + "</div></section>" : "") +
       '<p class="meta">출처 ' + esc(t.source) + " · " + esc(t.added) + " 추가</p>" +
       '<nav class="pager" aria-label="이전·다음 용어"><a href="#' + prev.id + '"><small>← 이전</small><span>' + esc(prev.term) + '</span></a><a class="next" href="#' + next.id + '"><small>다음 →</small><span>' + esc(next.term) + "</span></a></nav>" +
       "</article>";
@@ -177,14 +177,14 @@
     const knownN = c.known.length;
     let stage;
     if (!total) {
-      stage = '<div class="done"><h2>남은 카드가 없다</h2><p>이 분야는 전부 ‘알아요’로 표시했다. ‘모르는 것만’을 끄거나 기록을 지우면 다시 나온다.</p></div>';
+      stage = '<div class="done"><h2>남은 카드가 없습니다</h2><p>이 분야의 카드를 모두 ‘알아요’로 표시했습니다. ‘모르는 것만’을 끄거나 기록을 지우면 다시 표시됩니다.</p></div>';
     } else if (fc.i >= total) {
-      stage = '<div class="done"><h2>한 바퀴 끝</h2><p>지금까지 ‘알아요’ ' + knownN + "개 / 전체 " + TERMS.length + '개</p><div class="cta"><button type="button" class="btn primary" data-act="restart">다시 섞어서 시작</button><a class="btn" href="#/quiz">퀴즈로 확인하기</a></div></div>';
+      stage = '<div class="done"><h2>한 회차 완료</h2><p>지금까지 ‘알아요’ ' + knownN + "개 / 전체 " + TERMS.length + '개</p><div class="cta"><button type="button" class="btn primary" data-act="restart">다시 섞어서 시작</button><a class="btn" href="#/quiz">퀴즈로 확인하기</a></div></div>';
     } else {
       const f = fieldMeta(t.field);
       const termSide = '<p class="k">' + esc(f.ko) + '</p><p class="big">' + esc(t.term) + (t.ko ? "<small>" + esc(t.ko) + "</small>" : "") + "</p>";
       const defSide = '<p class="k">' + esc(f.ko) + ' · 뜻</p><p class="def">' + mask(t.summary, t) + "</p>";
-      const front = c.dir === "term" ? termSide + '<p class="hint">눌러서 뒤집기 · Space</p>' : defSide + '<p class="hint">어떤 용어일까? 눌러서 뒤집기 · Space</p>';
+      const front = c.dir === "term" ? termSide + '<p class="hint">눌러서 뒤집기 · Space</p>' : defSide + '<p class="hint">해당하는 용어는? 눌러서 뒤집기 · Space</p>';
       const backHead = c.dir === "term"
         ? '<p class="k">' + esc(t.term) + (t.ko ? " · " + esc(t.ko) : "") + '</p><p class="def">' + esc(t.summary) + "</p>"
         : '<p class="k">' + esc(f.ko) + '</p><p class="big back-term">' + esc(t.term) + (t.ko ? "<small>" + esc(t.ko) + "</small>" : "") + "</p>";
@@ -197,7 +197,7 @@
     }
     const pct = total ? Math.round(100 * Math.min(fc.i, total) / total) : 0;
     cardsEl.innerHTML =
-      '<div class="study"><h1>플래시카드</h1><p class="lead">앞면을 보고 떠올린 다음 뒤집는다. ‘알아요’를 누른 카드는 다음부터 빠진다.</p>' +
+      '<div class="study"><h1>플래시카드</h1><p class="lead">앞면을 보고 답을 떠올린 뒤 카드를 뒤집습니다. ‘알아요’로 표시한 카드는 다음 회차부터 제외됩니다.</p>' +
       '<div class="study-bar"><div class="chips" id="cardChips"></div>' +
       '<div class="seg" role="group" aria-label="앞면"><button type="button" data-dir="term" aria-pressed="' + (c.dir === "term") + '">용어 → 뜻</button><button type="button" data-dir="def" aria-pressed="' + (c.dir === "def") + '">뜻 → 용어</button></div>' +
       '<label class="toggle"><input type="checkbox" data-act="onlynew"' + (c.onlyNew ? " checked" : "") + "> 모르는 것만</label>" +
@@ -258,14 +258,14 @@
     if (!qz.running) body = quizSetup();
     else if (qz.i >= qz.qs.length) {
       const n = qz.qs.length, pct = Math.round(100 * qz.score / n);
-      body = '<div class="done"><h2>' + qz.score + " / " + n + "</h2><p>" + (pct === 100 ? "전부 맞혔다." : "틀린 용어는 아래에서 다시 보자.") + " 최고 점수 " + store.quiz.best + "%</p>" +
+      body = '<div class="done"><h2>' + qz.score + " / " + n + "</h2><p>" + (pct === 100 ? "모두 맞혔습니다." : "틀린 용어는 아래에서 다시 확인할 수 있습니다.") + " 최고 점수 " + store.quiz.best + "%</p>" +
         (qz.wrong.length ? '<ul class="review">' + qz.wrong.map((id) => '<li><a href="#' + id + '">' + esc(BYID[id].term) + "</a><p>" + esc(BYID[id].summary) + "</p></li>").join("") + "</ul>" : "") +
         '<div class="cta" style="margin-top:28px"><button type="button" class="btn primary" data-act="qstart">한 판 더 <kbd>Enter</kbd></button><button type="button" class="btn" data-act="qhome">설정으로</button></div></div>';
     } else {
       const q = qz.qs[qz.i], t = BYID[q.id], done = qz.picked >= 0;
       const ask = q.kind === "def"
-        ? '<div class="face-pad"><p class="ask">이 설명에 맞는 용어는?</p><p class="def">' + mask(t.summary, t) + "</p></div>"
-        : '<div class="face-pad"><p class="ask">이 그림이 보여 주는 용어는? 왼쪽이 없을 때, 오른쪽이 있을 때다.</p></div><div data-viz="' + t.id + '"></div>';
+        ? '<div class="face-pad"><p class="ask">다음 정의에 해당하는 용어는?</p><p class="def">' + mask(t.summary, t) + "</p></div>"
+        : '<div class="face-pad"><p class="ask">다음 시각화에 해당하는 용어는? 왼쪽은 적용 전, 오른쪽은 적용 후입니다.</p></div><div data-viz="' + t.id + '"></div>';
       const opts = q.opts.map((id, k) => {
         const o = BYID[id];
         let c = "opt";
@@ -273,11 +273,11 @@
         return '<button type="button" class="' + c + '" data-pick="' + k + '"' + (done ? " disabled" : "") + '><span class="num">' + (k + 1) + '</span><span><span class="nm">' + esc(o.term) + "</span>" + (o.ko ? ' <span class="ko">' + esc(o.ko) + "</span>" : "") + "</span></button>";
       }).join("");
       const ok = done && q.opts[qz.picked] === q.id;
-      const fb = done ? '<div class="feedback"><p>' + (ok ? "<strong>맞았다.</strong> " : "<strong>틀렸다.</strong> 정답은 " + esc(t.term) + ". ") + esc(t.summary) + '</p><button type="button" class="btn primary" data-act="qnext">' + (qz.i + 1 < qz.qs.length ? "다음" : "결과 보기") + " <kbd>Enter</kbd></button></div>" : "";
+      const fb = done ? '<div class="feedback"><p>' + (ok ? "<strong>정답.</strong> " : "<strong>오답.</strong> 정답은 " + esc(t.term) + ". ") + esc(t.summary) + '</p><button type="button" class="btn primary" data-act="qnext">' + (qz.i + 1 < qz.qs.length ? "다음" : "결과 보기") + " <kbd>Enter</kbd></button></div>" : "";
       body = '<div class="progress"><span>' + (qz.i + 1) + " / " + qz.qs.length + '</span><span class="bar"><i style="width:' + Math.round(100 * qz.i / qz.qs.length) + '%"></i></span><span>점수 ' + qz.score + "</span></div>" +
         '<div class="quiz-q">' + ask + "</div>" + '<div class="opts">' + opts + "</div>" + fb;
     }
-    quizEl.innerHTML = '<div class="study"><h1>퀴즈</h1><p class="lead">뜻이나 그림을 보고 네 개 중 맞는 용어를 고른다. 점수와 자주 틀린 용어는 이 브라우저에 남는다.</p>' + body + "</div>";
+    quizEl.innerHTML = '<div class="study"><h1>퀴즈</h1><p class="lead">정의나 시각화를 보고 보기 네 개 중 해당하는 용어를 고릅니다. 점수와 오답 기록은 이 브라우저에 저장됩니다.</p>' + body + "</div>";
     if (!qz.running) fieldChips($("#quizChips"), store.quiz.field, "data-qf");
     mountVizIn(quizEl, true);
   }
@@ -380,7 +380,7 @@
     renderList();
     route();
   }).catch((err) => {
-    listEl.innerHTML = '<p class="empty">terms.json을 불러오지 못했다. 파일을 직접 열었다면 정적 서버로 열어 보자.</p>';
+    listEl.innerHTML = '<p class="empty">terms.json을 불러오지 못했습니다. 파일을 직접 열었다면 정적 서버로 실행해 주세요.</p>';
     console.error(err);
   });
 })();
