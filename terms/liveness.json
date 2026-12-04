@@ -24,11 +24,11 @@
     },
     "without": {
       "policy": "stall",
-      "caption": "작업이 큐에 영원히 남는다"
+      "caption": "작업이 큐에 무기한 남는다"
     },
     "with": {
       "policy": "settle",
-      "caption": "모든 작업이 끝나거나 실패로 끝난다"
+      "caption": "모든 작업이 완료되거나 실패로 종료된다"
     }
   }
 }

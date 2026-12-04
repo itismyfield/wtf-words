@@ -18,11 +18,11 @@
     "preset": "ledger",
     "without": {
       "mode": "overwrite-events",
-      "caption": "잔액을 덮어써 과정이 사라진다"
+      "caption": "잔액을 덮어써 변경 경위가 사라진다"
     },
     "with": {
       "mode": "events",
-      "caption": "사건을 쌓고 원하는 시점까지 재생한다"
+      "caption": "이벤트를 누적하고 원하는 시점까지 재생한다"
     }
   }
 }

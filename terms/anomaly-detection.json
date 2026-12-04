@@ -18,11 +18,11 @@
     "preset": "signal",
     "without": {
       "detect": false,
-      "caption": "튀어도 아무도 모른다"
+      "caption": "지표가 급변해도 감지되지 않는다"
     },
     "with": {
       "detect": true,
-      "caption": "기준선을 넘으면 알림, 배포 직후는 제외"
+      "caption": "기준선을 넘으면 알림을 보내고 배포 직후는 제외한다"
     }
   }
 }

@@ -17,11 +17,11 @@
     "preset": "branch",
     "without": {
       "branches": false,
-      "caption": "스테이징 DB 하나를 같이 쓴다"
+      "caption": "스테이징 DB 하나를 공유한다"
     },
     "with": {
       "branches": true,
-      "caption": "PR마다 DB 브랜치를 따로 판다"
+      "caption": "PR마다 DB 브랜치를 따로 만든다"
     }
   }
 }

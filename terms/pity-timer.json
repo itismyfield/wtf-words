@@ -15,13 +15,13 @@
   "anim": {
     "preset": "pity",
     "without": {
-      "caption": "90번 돌려도 빈손일 수 있다"
+      "caption": "90회 시도해도 보상이 없을 수 있다"
     },
     "with": {
       "soft": 70,
       "hard": 90,
       "hit": 90,
-      "caption": "70회부터 오르고 90회에 확정"
+      "caption": "70회부터 확률이 오르고 90회에 확정된다"
     }
   }
 }

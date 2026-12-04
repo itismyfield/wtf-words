@@ -27,11 +27,11 @@
     },
     "without": {
       "shake": "flat",
-      "caption": "약타도 강타도 같은 세기로 흔든다"
+      "caption": "약타와 강타가 같은 강도로 흔들린다"
     },
     "with": {
       "shake": "trauma",
-      "caption": "쌓인 trauma²만큼, 강타만 크게"
+      "caption": "누적 trauma²에 비례해 강타만 크게 흔들린다"
     }
   }
 }

@@ -18,11 +18,11 @@
     "preset": "signature",
     "without": {
       "typed": false,
-      "caption": "시그니처에 없는 에러가 터진다"
+      "caption": "시그니처에 없는 오류가 발생한다"
     },
     "with": {
       "typed": true,
-      "caption": "에러 종류마다 처리할 자리가 있다"
+      "caption": "오류 종류마다 처리 경로가 정해져 있다"
     }
   }
 }

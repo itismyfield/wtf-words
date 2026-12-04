@@ -17,12 +17,12 @@
   "anim": {
     "preset": "impact",
     "without": {
-      "caption": "맞아도 평소 그림 그대로다"
+      "caption": "적중해도 일반 프레임이 유지된다"
     },
     "with": {
       "flash": 3,
       "hitstop": 3,
-      "caption": "맞는 순간 반전 프레임을 끼운다"
+      "caption": "적중 순간 반전 프레임이 삽입된다"
     }
   }
 }

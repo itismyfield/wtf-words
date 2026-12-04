@@ -23,11 +23,11 @@
     },
     "without": {
       "policy": "grow",
-      "caption": "소비가 느려도 계속 쌓는다"
+      "caption": "소비가 느려도 생산이 계속된다"
     },
     "with": {
       "policy": "block",
-      "caption": "큐가 차면 생산자를 멈춘다"
+      "caption": "큐가 가득 차면 생산자가 대기한다"
     }
   }
 }

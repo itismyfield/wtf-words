@@ -18,11 +18,11 @@
     "preset": "hud",
     "without": {
       "diegetic": false,
-      "caption": "체력바를 보려면 모서리를 봐야 한다"
+      "caption": "체력바가 화면 모서리에 있다"
     },
     "with": {
       "diegetic": true,
-      "caption": "게이지가 캐릭터 몸에 붙어 있다"
+      "caption": "게이지가 캐릭터 장비에 표시된다"
     }
   }
 }

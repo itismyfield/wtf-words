@@ -18,12 +18,12 @@
     "preset": "rollout",
     "without": {
       "killswitch": false,
-      "caption": "배포 즉시 전원에게 켜진다"
+      "caption": "배포와 동시에 전체 사용자에게 공개된다"
     },
     "with": {
       "killswitch": true,
       "percent": 0.02,
-      "caption": "일부에게만 켜고 문제가 나면 바로 끈다"
+      "caption": "일부 사용자에게만 켜고 문제가 생기면 끈다"
     }
   }
 }

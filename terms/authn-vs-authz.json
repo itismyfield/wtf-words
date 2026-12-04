@@ -18,11 +18,11 @@
     "preset": "gate",
     "without": {
       "authz": false,
-      "caption": "로그인만 하면 남의 것도 열린다"
+      "caption": "로그인만 하면 타인의 자원에 접근된다"
     },
     "with": {
       "authz": true,
-      "caption": "자원마다 소유자인지 다시 묻는다"
+      "caption": "자원마다 소유 여부를 다시 검사한다"
     }
   }
 }

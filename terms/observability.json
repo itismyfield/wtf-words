@@ -19,11 +19,11 @@
     "preset": "trace",
     "without": {
       "spans": false,
-      "caption": "느리다는 것만 안다"
+      "caption": "느리다는 사실만 알 수 있다"
     },
     "with": {
       "spans": true,
-      "caption": "트레이스가 느린 구간을 가리킨다"
+      "caption": "트레이스가 지연 구간을 가리킨다"
     }
   }
 }

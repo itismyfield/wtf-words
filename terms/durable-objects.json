@@ -19,11 +19,11 @@
     "preset": "race",
     "without": {
       "serial": false,
-      "caption": "동시에 읽고 써서 증가가 사라진다"
+      "caption": "동시 읽기·쓰기로 증가분이 유실된다"
     },
     "with": {
       "serial": true,
-      "caption": "방 객체 하나가 차례로 처리한다"
+      "caption": "방 객체 하나가 요청을 순서대로 처리한다"
     }
   }
 }

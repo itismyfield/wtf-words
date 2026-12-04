@@ -19,7 +19,7 @@
     "without": {
       "mode": "spinner",
       "rtt": 0.45,
-      "caption": "체크마다 스피너가 돈다"
+      "caption": "체크할 때마다 로딩 표시가 나타난다"
     },
     "with": {
       "mode": "optimistic",

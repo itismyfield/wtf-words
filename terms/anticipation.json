@@ -18,11 +18,11 @@
     "preset": "impact",
     "without": {
       "windup": 0,
-      "caption": "예고 없이 바로 날아온다"
+      "caption": "준비 동작 없이 공격이 발동된다"
     },
     "with": {
       "windup": 1,
-      "caption": "뒤로 당겼다가 친다"
+      "caption": "반대 방향으로 당긴 뒤 공격한다"
     }
   }
 }

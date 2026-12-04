@@ -18,11 +18,11 @@
     "preset": "edge",
     "without": {
       "edge": false,
-      "caption": "모든 요청이 오리진까지 간다"
+      "caption": "모든 요청이 오리진까지 이동한다"
     },
     "with": {
       "edge": true,
-      "caption": "가까운 엣지가 답하고 미스만 오리진으로"
+      "caption": "엣지에서 응답하고 캐시 미스만 오리진으로 보낸다"
     }
   }
 }

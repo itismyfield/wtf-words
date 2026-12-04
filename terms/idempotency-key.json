@@ -18,11 +18,11 @@
     "preset": "retry",
     "without": {
       "key": false,
-      "caption": "재시도가 결제를 한 번 더 만든다"
+      "caption": "재시도로 결제가 한 번 더 생성된다"
     },
     "with": {
       "key": true,
-      "caption": "같은 키면 저장한 응답을 돌려준다"
+      "caption": "같은 키의 요청에는 저장된 응답을 반환한다"
     }
   }
 }

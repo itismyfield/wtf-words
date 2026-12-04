@@ -17,11 +17,11 @@
     "preset": "vacuous",
     "without": {
       "guard": false,
-      "caption": "대상 0건으로 테스트가 통과한다"
+      "caption": "검사 대상 0건으로 테스트가 통과한다"
     },
     "with": {
       "guard": true,
-      "caption": "대상이 없으면 실패로 처리한다"
+      "caption": "검사 대상이 없으면 실패로 처리한다"
     }
   }
 }

@@ -39,11 +39,11 @@
     },
     "without": {
       "filter": false,
-      "caption": "붙여 넣은 그대로 모델에 들어간다"
+      "caption": "입력이 걸러지지 않고 모델에 전달된다"
     },
     "with": {
       "filter": true,
-      "caption": "권한 밖 문서와 비밀값은 여기서 뺀다"
+      "caption": "권한 밖 문서와 비밀값을 이 단계에서 제외한다"
     }
   }
 }

@@ -21,7 +21,7 @@
         "risky": 6
       },
       "choose": "safe",
-      "caption": "안전한 길이 늘 이득이다"
+      "caption": "안전한 경로가 항상 유리하다"
     },
     "with": {
       "ev": {
@@ -30,7 +30,7 @@
       },
       "choose": "risky",
       "fallback": true,
-      "caption": "위험한 길의 기대값이 더 크다"
+      "caption": "위험한 경로의 기대값이 더 크다"
     }
   }
 }

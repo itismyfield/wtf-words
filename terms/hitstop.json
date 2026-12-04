@@ -18,11 +18,11 @@
     "preset": "impact",
     "without": {
       "hitstop": 0,
-      "caption": "맞아도 멈춤 없이 흘러간다"
+      "caption": "적중해도 동작이 멈추지 않는다"
     },
     "with": {
       "hitstop": 5,
-      "caption": "맞는 순간 5프레임 멈춘다"
+      "caption": "적중 순간 5프레임 정지한다"
     }
   }
 }

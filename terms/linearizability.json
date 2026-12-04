@@ -19,11 +19,11 @@
     "preset": "stale",
     "without": {
       "leader": false,
-      "caption": "복제본에서 읽어 옛 값이 나온다"
+      "caption": "복제본에서 읽어 이전 값이 반환된다"
     },
     "with": {
       "leader": true,
-      "caption": "쓰기가 끝난 뒤의 읽기는 새 값을 본다"
+      "caption": "쓰기 완료 후의 읽기는 최신 값을 반환한다"
     }
   }
 }

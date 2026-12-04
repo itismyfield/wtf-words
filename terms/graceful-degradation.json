@@ -18,11 +18,11 @@
     "preset": "degrade",
     "without": {
       "isolate": false,
-      "caption": "추천 하나 죽자 페이지 전체가 멈춘다"
+      "caption": "추천 기능 장애로 페이지 전체가 멈춘다"
     },
     "with": {
       "isolate": true,
-      "caption": "추천 칸만 숨기고 결제는 살린다"
+      "caption": "추천 영역만 숨기고 결제는 유지한다"
     }
   }
 }

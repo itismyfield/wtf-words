@@ -24,11 +24,11 @@
     "without": {
       "buffer": 0,
       "retry": 17,
-      "caption": "경직 중 입력은 버려진다"
+      "caption": "경직 중 입력이 버려진다"
     },
     "with": {
       "buffer": 6,
-      "caption": "입력을 기억했다가 첫 프레임에 낸다"
+      "caption": "입력을 저장했다가 처리 가능한 첫 프레임에 실행한다"
     }
   }
 }

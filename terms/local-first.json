@@ -22,11 +22,11 @@
     },
     "without": {
       "mode": "wait",
-      "caption": "오프라인이면 저장이 안 된다"
+      "caption": "오프라인에서는 저장되지 않는다"
     },
     "with": {
       "mode": "local",
-      "caption": "기기에 먼저 쓰고 나중에 동기화"
+      "caption": "기기에 먼저 저장하고 나중에 동기화한다"
     }
   }
 }

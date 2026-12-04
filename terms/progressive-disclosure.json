@@ -18,11 +18,11 @@
     "preset": "reveal",
     "without": {
       "mode": "all",
-      "caption": "항목 28개가 한 번에 깔린다"
+      "caption": "항목 28개가 한 번에 표시된다"
     },
     "with": {
       "mode": "step",
-      "caption": "필수 3개만 먼저, 나머지는 접어 둔다"
+      "caption": "필수 항목 3개만 먼저 표시하고 나머지는 접어 둔다"
     }
   }
 }

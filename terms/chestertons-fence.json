@@ -17,11 +17,11 @@
     "preset": "fence",
     "without": {
       "inspect": false,
-      "caption": "이유를 모른 채 지운다"
+      "caption": "존재 이유를 확인하지 않고 삭제한다"
     },
     "with": {
       "inspect": true,
-      "caption": "막던 실패를 먼저 찾는다"
+      "caption": "해당 코드가 막던 장애를 먼저 확인한다"
     }
   }
 }

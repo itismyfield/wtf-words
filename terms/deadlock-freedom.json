@@ -18,11 +18,11 @@
     "preset": "lock",
     "without": {
       "order": "crossed",
-      "caption": "서로 상대 락을 기다리며 멈춘다"
+      "caption": "두 작업이 서로의 락을 기다리며 멈춘다"
     },
     "with": {
       "order": "same",
-      "caption": "R1 → R2 순서를 지켜 차례로 끝난다"
+      "caption": "R1 → R2 순서로 락을 잡아 차례로 완료된다"
     }
   }
 }

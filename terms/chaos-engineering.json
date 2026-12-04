@@ -20,13 +20,13 @@
     "without": {
       "isolate": false,
       "clock": "03:00 실전",
-      "caption": "장애를 실전에서 처음 겪는다"
+      "caption": "장애 대응을 실제 장애에서 처음 확인한다"
     },
     "with": {
       "isolate": true,
       "inject": "지연 5%",
       "guard": true,
-      "caption": "작게 넣고 지표가 선을 넘으면 멈춘다"
+      "caption": "소규모 장애를 주입하고 지표가 기준을 넘으면 중단한다"
     }
   }
 }
