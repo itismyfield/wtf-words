@@ -23,10 +23,33 @@ AI에게 맡길 때, 막연한 형용사 대신 정확한 용어 하나를 넣�
 - `source`: 출처. 예: `lauren`, `swyx`, `가붕이`.
 - `added`: `YYYY-MM-DD`.
 - `related`: 다른 용어의 `id` 배열. 없어도 된다.
+- `anim`: 카드의 그림. 코드를 고치지 않고 프리셋을 골라 파라미터만 적는다.
+
+```json
+"anim": {
+  "preset": "impact",
+  "params": { "marks": true },
+  "without": { "fx": -0.08, "caption": "판정·이펙트·소리가 따로 논다" },
+  "with": { "hitstop": 3, "caption": "세 가지가 한 프레임에 모인다" }
+}
+```
+
+`params`는 두 패널에 같이 들어가고, `without`·`with`가 패널별로 덮어쓴다. `caption`은 패널 아래 한 줄이다. 그림은 01 없을 때 / 02 있을 때 두 패널로 약 5초마다 돌고, 배지가 대기 → 재생 중 → 완료로 바뀐다. 화면 밖 카드는 멈추고, `prefers-reduced-motion`이면 마지막 장면만 보여 주고 누를 때 한 번 재생한다.
+
+프리셋(`assets/viz.js`): `jump` `buffer` `impact` `latency` `queue` `retry` `lock` `layout-shift` `reveal` `scent` `degrade` `rollout` `branch` `edge` `signal` `trace` `ledger` `filter` `gate` `pity` `paths` `vacuous` `timebox` `fence` `signature` `hud` `affordance` `race` `stale`. 각 프리셋이 받는 파라미터는 함수 위 주석에 적어 두었다. 비슷한 용어가 있으면 그 용어의 `anim`을 베껴 값만 바꾸는 게 가장 빠르다.
 
 `summary`, `without`, `with` 안에 다른 용어의 영어 이름이나 `ko`가 그대로 들어가면, 페이지가 그 카드로 가는 링크로 바꾼다. 철자가 같아야 한다. 영어는 대소문자를 가리지 않고, 더 긴 이름부터 맞춘다. 카드 안의 ‘같이 보면’은 `related`를 그대로 보여 준다.
 
 정렬의 최신순은 `added`가 늦은 것을 위로 올린다. 날짜가 같으면 파일에서 더 아래에 있는 항목을 최근에 더한 것으로 본다.
+
+## 화면
+
+- 용어집(`#/`): 분야 필터, 검색(`/`), 분야별·최신순.
+- 용어 상세(`#<id>`): 그림, 없을 때·있을 때, 프롬프트 복사, 같이 보면.
+- 플래시카드(`#/cards`): 용어 ↔ 뜻 뒤집기, 분야 필터, 섞기, 알아요(→)·다시(←), 모르는 것만.
+- 퀴즈(`#/quiz`): 뜻이나 그림을 보고 4지선다 10문제, 점수와 자주 틀린 용어.
+
+진행 기록은 브라우저 `localStorage`의 `wtfw:v1` 한 키에 남는다.
 
 ## 로컬에서 보기
 
