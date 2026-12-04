@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="WTF Words — AI에게 정확히 시키기 위한 기술 용어집. 게임 연출, 게임 디자인, UI/UX, 백엔드.">
+  <title>WTF Words</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23111111'/%3E%3Crect x='1.5' y='1.5' width='13' height='13' fill='none' stroke='%23ff7a2e' stroke-width='1'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #111111;
+      --ink: #ebe7e0;
+      --muted: #b7b2a8;
+      --faint: #8a847a;
+      --line: rgba(235, 231, 224, 0.14);
+      --accent: #ff7a2e;
+      --sans: "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      --mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, "SFMono-Regular", "Noto Sans KR", "Noto Sans CJK KR", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.65;
+      border-top: 1px solid var(--accent);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    ::selection { background: var(--accent); color: #111; }
+
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    .wrap {
+      width: min(760px, calc(100% - 40px));
+      margin: 0 auto;
+      padding-bottom: 72px;
+    }
+
+    .mast {
+      padding: 48px 0 8px;
+    }
+
+    .kicker {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px 24px;
+      flex-wrap: wrap;
+      margin: 0 0 28px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .counter { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+    h1 {
+      margin: 0;
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: clamp(2.1rem, 7vw, 3.6rem);
+      letter-spacing: -0.03em;
+      line-height: 0.95;
+    }
+
+    .tagline {
+      margin: 14px 0 0;
+      font-family: var(--mono);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+    }
+
+    .deck {
+      margin: 18px 0 0;
+      max-width: 38em;
+      color: var(--ink);
+    }
+
+    .deck span { color: var(--muted); }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--bg);
+      margin-top: 28px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--line);
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    @media (max-width: 720px) {
+      .tabs-clip { position: relative; }
+      .tabs-clip::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 1px;
+        width: 28px;
+        background: linear-gradient(90deg, transparent, var(--bg));
+        pointer-events: none;
+      }
+    }
+
+    .tabs button {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 10px 12px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid transparent;
+      margin-bottom: -1px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.01em;
+    }
+
+    .tabs button[aria-selected="true"] {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .tabs .n {
+      color: var(--faint);
+      margin-left: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabs button[aria-selected="true"] .n { color: var(--accent); }
+
+    .tools {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .search { flex: 1; min-width: 0; }
+
+    .search input {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      padding: 10px 0;
+      font-size: 16px;
+    }
+
+    .search input:focus { outline: none; border-bottom-color: var(--accent); }
+    .search input::placeholder { color: var(--faint); }
+
+    .sort { display: flex; gap: 8px; flex: 0 0 auto; }
+
+    .sort button {
+      min-height: 44px;
+      padding: 8px 12px;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .sort button[aria-pressed="true"] {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin: 36px 0 0;
+      padding-top: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .group .idx { color: var(--accent); letter-spacing: 0.08em; }
+    .group .gen { letter-spacing: 0.12em; text-transform: uppercase; }
+    .group .gko { letter-spacing: 0; }
+
+    .card {
+      padding: 28px 0 8px;
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 11.5rem;
+    }
+
+    .card:target,
+    .card.flash {
+      box-shadow: inset 2px 0 0 var(--accent);
+    }
+
+    .card:focus { outline: none; }
+
+    .card.flash {
+      background: linear-gradient(90deg, rgba(255, 122, 46, 0.16), transparent 72%);
+      animation: flash 1.6s ease forwards;
+    }
+
+    @keyframes flash {
+      from { background: linear-gradient(90deg, rgba(255, 122, 46, 0.22), transparent 72%); }
+      to { background: transparent; }
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .idx {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent);
+      border: 1px solid rgba(255, 122, 46, 0.7);
+      padding: 2px 7px;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .permalink {
+      color: var(--faint);
+      text-decoration: none;
+      font-family: var(--mono);
+      padding: 8px;
+      margin-right: -8px;
+    }
+
+    .card:hover .permalink, .permalink:focus-visible { color: var(--accent); }
+
+    h2.term {
+      margin: 8px 0 0;
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: clamp(1.35rem, 4.8vw, 1.75rem);
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .ko { margin: 4px 0 0; color: var(--muted); }
+
+    .summary { margin: 12px 0 0; }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-top: 16px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .compare > div { padding: 14px 16px 14px 0; }
+    .compare > div + div { padding: 14px 0 14px 16px; border-left: 1px solid var(--line); }
+    .compare p { margin: 0; }
+    .compare p + p { margin-top: 6px; }
+
+    .cmp-label {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0;
+      color: var(--faint);
+    }
+
+    .cmp-label.with { color: var(--accent); }
+
+    .prompt { margin-top: 14px; }
+    .prompt-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .prompt-body {
+      margin: 8px 0 0;
+      padding: 12px 0 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .prompt button {
+      min-height: 36px;
+      padding: 6px 10px;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .prompt button:hover { color: var(--accent); border-color: var(--accent); }
+
+    .related { margin: 14px 0 0; color: var(--muted); }
+    .related .cmp-label { display: inline; margin-right: 8px; }
+    .rel { color: var(--accent); }
+    .dot { color: var(--faint); margin: 0 4px; }
+
+    .meta {
+      margin: 12px 0 20px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--faint);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty, .error {
+      padding: 36px 0;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+    }
+
+    footer {
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    footer code { font-family: var(--mono); font-size: 0.92em; color: var(--ink); }
+    footer a { color: var(--accent); }
+
+    @media (max-width: 640px) {
+      .wrap { width: min(760px, calc(100% - 32px)); }
+      .mast { padding-top: 28px; }
+      .tools { flex-direction: column; align-items: stretch; }
+      .compare { grid-template-columns: 1fr; }
+      .compare > div { padding: 14px 0; }
+      .compare > div + div { padding: 14px 0; border-left: 0; border-top: 1px solid var(--line); }
+      .kicker { letter-spacing: 0.08em; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .card.flash { animation: none; background: rgba(255, 122, 46, 0.12); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="mast">
+      <p class="kicker">
+        <span>Tech terms / Field notes</span>
+        <span id="counter" class="counter" aria-live="polite">00 / 00</span>
+      </p>
+      <h1>WTF WORDS</h1>
+      <p class="tagline">Words To Feed (your AI). Terms For Vibes.</p>
+      <p class="deck">아는 단어 하나가 부탁의 해상도를 올린다. <span>‘대충 그 느낌’ 대신, AI 코딩·연출 에이전트에게 넣을 정확한 용어들.</span></p>
+    </header>
+
+    <div class="toolbar">
+      <div class="tabs-clip">
+      <div class="tabs" role="tablist" aria-label="분야">
+        <button type="button" role="tab" data-field="all" aria-selected="true">전체 <span class="n" data-count="all"></span></button>
+        <button type="button" role="tab" data-field="game-direction" aria-selected="false">게임연출 <span class="n" data-count="game-direction"></span></button>
+        <button type="button" role="tab" data-field="game-design" aria-selected="false">게임디자인 <span class="n" data-count="game-design"></span></button>
+        <button type="button" role="tab" data-field="frontend-ux" aria-selected="false">프론트엔드 UI/UX <span class="n" data-count="frontend-ux"></span></button>
+        <button type="button" role="tab" data-field="game-ux" aria-selected="false">게임 UI/UX <span class="n" data-count="game-ux"></span></button>
+        <button type="button" role="tab" data-field="backend" aria-selected="false">백엔드 <span class="n" data-count="backend"></span></button>
+        <button type="button" role="tab" data-field="misc" aria-selected="false">자유주제 <span class="n" data-count="misc"></span></button>
+      </div>
+    </div>
+      <div class="tools">
+        <label class="search">
+          <span class="sr-only">검색</span>
+          <input id="q" type="search" placeholder="용어, 설명, 주문 한 줄" autocomplete="off" enterkeyhint="search">
+        </label>
+        <div class="sort" role="group" aria-label="정렬">
+          <button type="button" data-sort="field" aria-pressed="true">분야순</button>
+          <button type="button" data-sort="new" aria-pressed="false">최신순</button>
+        </div>
+      </div>
+    </div>
+
+    <noscript><p class="error">이 페이지는 용어를 그리려면 자바스크립트가 필요하다.</p></noscript>
+    <div id="list"></div>
+
+    <footer>
+      <p>단어를 보태려면 <code>terms.json</code> 맨 끝에 항목을 하나 더한다. 빌드는 없다.</p>
+      <p><a href="https://github.com/itismyfield/wtf-words">itismyfield/wtf-words</a></p>
+    </footer>
+  </div>
+
+  <script>
+    const FIELDS = [
+      { id: "game-direction", en: "Game direction", ko: "게임연출" },
+      { id: "game-design", en: "Game design", ko: "게임디자인" },
+      { id: "frontend-ux", en: "Frontend UI/UX", ko: "프론트엔드 UI/UX" },
+      { id: "game-ux", en: "Game UI/UX", ko: "게임 UI/UX" },
+      { id: "backend", en: "Backend", ko: "백엔드" },
+      { id: "misc", en: "Misc", ko: "자유주제" }
+    ];
+
+    const state = { field: "all", sort: "field", q: "" };
+    let TERMS = [];
+    let ALIASES = [];
+
+    const listEl = document.getElementById("list");
+    const counterEl = document.getElementById("counter");
+    const searchEl = document.getElementById("q");
+
+    function pad(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c]));
+    }
+
+    function isLatin(ch) {
+      return /[A-Za-z0-9]/.test(ch || "");
+    }
+
+    function isHangul(ch) {
+      return /[가-힣]/.test(ch || "");
+    }
+
+    function boundary(text, start, len) {
+      const prev = text[start - 1];
+      const next = text[start + len];
+      const first = text[start];
+      const last = text[start + len - 1];
+      if (isLatin(prev) && isLatin(first)) return false;
+      if (isHangul(prev) && isHangul(first)) return false;
+      if (isLatin(last) && isLatin(next)) return false;
+      return true;
+    }
+
+    function linkify(text, selfId) {
+      let html = "";
+      let i = 0;
+      while (i < text.length) {
+        let hit = null;
+        for (const alias of ALIASES) {
+          if (alias.id === selfId) continue;
+          if (i + alias.len > text.length) continue;
+          const slice = text.slice(i, i + alias.len);
+          const eq = alias.fold ? slice.toLowerCase() === alias.fold : slice === alias.name;
+          if (!eq || !boundary(text, i, alias.len)) continue;
+          hit = alias;
+          break;
+        }
+        if (hit) {
+          const raw = text.slice(i, i + hit.len);
+          html += '<a class="xref" href="#' + hit.id + '">' + escapeHtml(raw) + "</a>";
+          i += hit.len;
+        } else {
+          html += escapeHtml(text[i]);
+          i += 1;
+        }
+      }
+      return html;
+    }
+
+    function fieldMeta(id) {
+      return FIELDS.find((f) => f.id === id) || { id, en: id, ko: id };
+    }
+
+    function haystack(term) {
+      const field = fieldMeta(term.field);
+      return [term.term, term.ko, term.summary, term.without, term.with, term.prompt, term.source, field.ko, field.en]
+        .filter(Boolean)
+        .join("\n")
+        .toLowerCase();
+    }
+
+    function visibleTerms() {
+      const q = state.q.trim().toLowerCase();
+      let rows = TERMS.filter((term) => {
+        if (state.field !== "all" && term.field !== state.field) return false;
+        if (q && !haystack(term).includes(q)) return false;
+        return true;
+      });
+      if (state.sort === "new") {
+        rows = rows.slice().sort((a, b) => {
+          if (a.added !== b.added) return a.added < b.added ? 1 : -1;
+          return b._n - a._n;
+        });
+        return rows;
+      }
+      const grouped = [];
+      for (const field of FIELDS) {
+        const items = rows.filter((term) => term.field === field.id);
+        if (items.length) grouped.push({ field, items });
+      }
+      return grouped;
+    }
+
+    function relatedHtml(term) {
+      const ids = Array.isArray(term.related) ? term.related : [];
+      const links = ids.map((id) => TERMS.find((t) => t.id === id)).filter(Boolean);
+      if (!links.length) return "";
+      const body = links.map((t, i) => {
+        const sep = i ? '<span class="dot">·</span>' : "";
+        return sep + '<a class="rel" href="#' + t.id + '">' + escapeHtml(t.term) + "</a>";
+      }).join("");
+      return '<p class="related"><span class="cmp-label">같이 보면</span>' + body + "</p>";
+    }
+
+    function cardHtml(term, index, total) {
+      const field = fieldMeta(term.field);
+      const ko = term.ko ? '<p class="ko">' + escapeHtml(term.ko) + "</p>" : "";
+      return (
+        '<article class="card" id="' + term.id + '" tabindex="-1">' +
+          '<div class="card-top">' +
+            '<span class="idx">' + pad(index) + " / " + pad(total) + "</span>" +
+            '<span class="badge">' + escapeHtml(field.ko) + "</span>" +
+            '<a class="permalink" href="#' + term.id + '" aria-label="' + escapeHtml(term.term) + ' 퍼머링크">#</a>' +
+          "</div>" +
+          "<h2 class=\"term\">" + escapeHtml(term.term) + "</h2>" +
+          ko +
+          '<p class="summary">' + linkify(term.summary, term.id) + "</p>" +
+          '<div class="compare">' +
+            "<div><p class=\"cmp-label\">없으면</p><p>" + linkify(term.without, term.id) + "</p></div>" +
+            "<div><p class=\"cmp-label with\">있으면</p><p>" + linkify(term.with, term.id) + "</p></div>" +
+          "</div>" +
+          '<div class="prompt">' +
+            '<div class="prompt-top"><p class="cmp-label">주문 한 줄</p>' +
+            '<button type="button" data-copy="' + term.id + '">복사</button></div>' +
+            '<p class="prompt-body">' + escapeHtml(term.prompt) + "</p>" +
+          "</div>" +
+          relatedHtml(term) +
+          '<p class="meta">' + escapeHtml(term.source) + " · " + escapeHtml(term.added) + "</p>" +
+        "</article>"
+      );
+    }
+
+    function render() {
+      const view = visibleTerms();
+      const count = state.sort === "new" ? view.length : view.reduce((n, g) => n + g.items.length, 0);
+      counterEl.textContent = pad(count) + " / " + pad(TERMS.length);
+      counterEl.setAttribute("aria-label", TERMS.length + "개 중 " + count + "개 표시");
+
+      if (!count) {
+        listEl.innerHTML = '<p class="empty">맞는 용어가 없다. 검색어를 줄이거나 분야를 전체로 돌려 보자.</p>';
+        return;
+      }
+
+      if (state.sort === "new") {
+        listEl.innerHTML = view.map((term, index) => cardHtml(term, index + 1, count)).join("");
+        return;
+      }
+
+      let running = 0;
+      listEl.innerHTML = view.map((group, index) => {
+        const head =
+          '<p class="group"><span class="idx">' + pad(index + 1) + '</span>' +
+          '<span class="gen">' + escapeHtml(group.field.en) + "</span>" +
+          '<span class="gko">' + escapeHtml(group.field.ko) + " · " + group.items.length + "</span></p>";
+        return head + group.items.map((term) => cardHtml(term, ++running, count)).join("");
+      }).join("");
+    }
+
+    function syncControls() {
+      document.querySelectorAll("[data-field]").forEach((btn) => {
+        btn.setAttribute("aria-selected", btn.dataset.field === state.field ? "true" : "false");
+      });
+      document.querySelectorAll("[data-sort]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", btn.dataset.sort === state.sort ? "true" : "false");
+      });
+    }
+
+    function resetFilters() {
+      state.field = "all";
+      state.q = "";
+      searchEl.value = "";
+      syncControls();
+    }
+
+    function prefersReducedMotion() {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    function flash(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const term = TERMS.find((t) => t.id === id);
+      document.title = term ? term.term + " — WTF Words" : "WTF Words";
+      el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+      el.classList.remove("flash");
+      void el.offsetWidth;
+      el.classList.add("flash");
+    }
+
+    function goTo(id) {
+      if (!TERMS.some((t) => t.id === id)) return;
+      if (!document.getElementById(id)) {
+        resetFilters();
+        render();
+      }
+      if (decodeURIComponent(location.hash.slice(1)) === id) flash(id);
+      else location.hash = id;
+    }
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+      } catch (err) {
+        /* 권한이 없으면 아래 선택 복사로 넘긴다. */
+      }
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.left = "-9999px";
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      area.remove();
+      if (!ok) throw new Error("copy failed");
+    }
+
+    document.addEventListener("click", (event) => {
+      const copyBtn = event.target.closest("[data-copy]");
+      if (copyBtn) {
+        const term = TERMS.find((t) => t.id === copyBtn.dataset.copy);
+        if (!term) return;
+        copyText(term.prompt).then(() => {
+          copyBtn.textContent = "복사됨";
+        }).catch(() => {
+          copyBtn.textContent = "실패";
+        }).finally(() => {
+          setTimeout(() => {
+            if (copyBtn.isConnected) copyBtn.textContent = "복사";
+          }, 1400);
+        });
+        return;
+      }
+
+      const tab = event.target.closest("[data-field]");
+      if (tab) {
+        state.field = tab.dataset.field;
+        syncControls();
+        render();
+        return;
+      }
+
+      const sortBtn = event.target.closest("[data-sort]");
+      if (sortBtn) {
+        state.sort = sortBtn.dataset.sort;
+        syncControls();
+        render();
+        return;
+      }
+
+      const link = event.target.closest('a[href^="#"]');
+      if (!link) return;
+      const id = decodeURIComponent(link.getAttribute("href").slice(1));
+      if (!TERMS.some((t) => t.id === id)) return;
+      event.preventDefault();
+      goTo(id);
+    });
+
+    searchEl.addEventListener("input", () => {
+      state.q = searchEl.value;
+      render();
+    });
+
+    window.addEventListener("hashchange", () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (!id) {
+        document.title = "WTF Words";
+        return;
+      }
+      if (!document.getElementById(id)) {
+        resetFilters();
+        render();
+      }
+      flash(id);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      event.preventDefault();
+      searchEl.focus();
+    });
+
+    function buildAliases() {
+      ALIASES = [];
+      for (const term of TERMS) {
+        for (const name of [term.term, term.ko]) {
+          if (!name) continue;
+          ALIASES.push({
+            name,
+            id: term.id,
+            len: name.length,
+            fold: /[A-Za-z]/.test(name) ? name.toLowerCase() : null
+          });
+        }
+      }
+      ALIASES.sort((a, b) => b.len - a.len || (a.name < b.name ? -1 : 1));
+    }
+
+    async function main() {
+      try {
+        const response = await fetch("terms.json");
+        if (!response.ok) throw new Error(String(response.status));
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error("terms.json must be an array");
+        TERMS = data.map((term, index) => Object.assign({}, term, { _n: index + 1 }));
+        buildAliases();
+        const counts = { all: TERMS.length };
+        for (const field of FIELDS) counts[field.id] = TERMS.filter((t) => t.field === field.id).length;
+        document.querySelectorAll("[data-count]").forEach((el) => {
+          el.textContent = String(counts[el.dataset.count] || 0);
+        });
+        render();
+        const id = decodeURIComponent(location.hash.slice(1));
+        if (id) flash(id);
+      } catch (error) {
+        listEl.innerHTML = '<p class="error">terms.json을 불러오지 못했다. 파일을 직접 열면 막힌다. 정적 서버로 열어 보자.</p>';
+        console.error(error);
+      }
+    }
+
+    main();
+  </script>
+</body>
+</html>
