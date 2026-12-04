@@ -3,22 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#131211">
+  <meta name="theme-color" content="#00463c">
   <meta name="description" content="WTF Words: AI에게 정확히 시키려고 모은 용어집. 게임 연출, 게임 디자인, UI/UX, 백엔드 용어를 움직이는 그림으로 보여 준다.">
   <title>WTF Words</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23131211'/%3E%3Ccircle cx='8' cy='8' r='3' fill='%23ff7a2e'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2300463c'/%3E%3Crect x='3' y='7' width='4' height='2' fill='%23ff6f59'/%3E%3Crect x='9' y='7' width='4' height='2' fill='%23e6f5c8'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
   <header class="top">
     <div class="top-in">
-      <a class="brand" href="#/">WTF <b>Words</b></a>
+      <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span>WTF Words</a>
       <nav class="nav" aria-label="메뉴">
         <a href="#/" data-nav="list">용어집</a>
         <a href="#/cards" data-nav="cards">플래시카드</a>
@@ -28,42 +26,46 @@
   </header>
 
   <main>
-    <section id="view-list" class="wrap" aria-label="용어집">
+    <section id="view-list" aria-label="용어집">
       <div class="hero">
-        <p class="eyebrow">Words To Feed <i>(your AI)</i> · Terms For Vibes</p>
-        <h1>WTF Words</h1>
-        <p class="lead">이름을 알아야 시킬 수 있다. AI에게 ‘그 느낌 있잖아’ 대신 건넬 용어를 모았다. 카드마다 그 개념이 없을 때와 있을 때를 나란히 움직여 보여 준다.</p>
-        <p class="stats" id="stats"></p>
-        <div class="cta">
-          <a class="btn primary" href="#/cards">플래시카드로 외우기</a>
-          <a class="btn" href="#/quiz">퀴즈 풀기</a>
+        <div class="hero-in">
+          <div class="hero-head">
+            <div>
+              <h1>WTF Words</h1>
+              <p class="lead">Words To Feed your AI. ‘그 느낌 있잖아’ 대신 AI에게 건넬 이름을 모은다. 용어마다 그 개념이 없을 때와 있을 때를 나란히 돌려 보여 준다.</p>
+            </div>
+            <dl class="stats" id="stats"></dl>
+          </div>
+          <div class="feature" id="feature"></div>
         </div>
       </div>
       <div class="toolbar">
-        <div class="chips" id="fieldChips" role="group" aria-label="분야"></div>
-        <label class="search">
-          <span class="sr-only">검색</span>
-          <input id="q" type="search" placeholder="용어, 뜻, 프롬프트로 찾기" autocomplete="off" enterkeyhint="search">
-          <span class="kbd" aria-hidden="true">/</span>
-        </label>
-        <div class="seg" role="group" aria-label="정렬">
-          <button type="button" data-sort="field" aria-pressed="true">분야별</button>
-          <button type="button" data-sort="new" aria-pressed="false">최신순</button>
+        <div class="toolbar-in">
+          <div class="chips" id="fieldChips" role="group" aria-label="분야"></div>
+          <label class="search">
+            <span class="sr-only">검색</span>
+            <input id="q" type="search" placeholder="용어, 뜻, 프롬프트로 찾기" autocomplete="off" enterkeyhint="search">
+            <span class="kbd" aria-hidden="true">/</span>
+          </label>
+          <div class="seg" role="group" aria-label="정렬">
+            <button type="button" data-sort="field" aria-pressed="true">분야별</button>
+            <button type="button" data-sort="new" aria-pressed="false">최신순</button>
+          </div>
         </div>
       </div>
       <noscript><p class="empty">용어를 그리려면 자바스크립트가 필요하다.</p></noscript>
-      <div id="list"></div>
+      <div class="wrap" id="list"></div>
     </section>
 
-    <section id="view-term" class="wrap" hidden></section>
+    <section id="view-term" hidden></section>
     <section id="view-cards" class="wrap" hidden></section>
     <section id="view-quiz" class="wrap" hidden></section>
   </main>
 
   <footer>
     <div class="wrap">
-      <span>용어는 <code>terms.json</code>에 있고 그림은 <code>anim</code> 프리셋을 골라 붙인다.</span>
-      <span>lauren과 swyx의 용어 목록에서 시작했다.</span>
+      <span>lauren과 swyx가 X에 올린 용어 목록에서 시작했다.</span>
+      <span>용어는 <code>terms.json</code>에 있고, 그림은 <code>anim</code> 프리셋을 골라 붙인다.</span>
       <a href="https://github.com/itismyfield/wtf-words">GitHub</a>
     </div>
   </footer>

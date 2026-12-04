@@ -120,9 +120,12 @@
     };
   };
 
-  /* impact: 타격. params: windup, hitstop(프레임), fx, sfx(이펙트·소리 어긋남), marks, hits, shake('all'|'last'), meter */
+  /* impact: 타격. params: windup, hitstop(프레임), flash(반전 프레임 수), fx, sfx(이펙트·소리 어긋남), marks, hits, shake */
   P.impact = (d, p) => {
     const hits = p.hits || 1;
+    const fl = p.flash ? d.rect(0, 0, 200, 120, "flashbg") : null;
+    const rays = p.flash ? d.g("flashln") : null;
+    if (rays) for (let k = 0; k < 14; k++) { const a = k * Math.PI / 7 + 0.2, r1 = 22 + (k % 3) * 6; rays.line(138 + r1 * Math.cos(a), 62 + r1 * Math.sin(a), 138 + 140 * Math.cos(a), 62 + 140 * Math.sin(a), ""); }
     const world = d.g();
     world.line(14, 78, 186, 78, "ln");
     const A = world.rect(0, -26, 16, 26, "fill");
@@ -163,6 +166,13 @@
         const sx = c + fx;
         mv(spark, 131, 62);
         fade(spark, t >= sx && t < Math.max(sx, t2) + 0.08 ? 1 : 0);
+        if (fl) {
+          // 반전 프레임: 앞 절반은 흰 바탕에 검은 실루엣, 뒤 절반은 강조색 바탕
+          const fe = c + p.flash * 0.022, on1 = t >= c && t < fe, half = t < (c + fe) / 2;
+          cls(fl, on1 ? (half ? "flashbg is-w" : "flashbg is-a") : "flashbg");
+          fade(rays.el, on1 ? 1 : 0);
+          cls(A, on1 ? "sil" : "fill"); cls(B, on1 ? "sil" : bf ? "fill" : "ink"); cls(spark, on1 ? "sil" : "accf");
+        }
         mv(head, AX(t), 0);
         mk.forEach(([ln, lb, at, label, i]) => {
           txt(lb, label); lb.setAttribute("y", String(94 - 10 * i - 4)); on(ln, t >= at); on(lb, t >= at);

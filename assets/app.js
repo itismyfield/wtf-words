@@ -75,11 +75,12 @@
   }
   function cardHtml(t) {
     const f = fieldMeta(t.field);
-    return '<a class="card" href="#' + t.id + '">' +
-      '<div class="card-viz" data-viz="' + t.id + '"></div>' +
-      '<div class="card-body"><p class="card-meta"><span>' + esc(f.ko) + "</span><span>" + esc(t.added) + "</span></p>" +
-      '<h3 class="card-term">' + esc(t.term) + (t.ko ? '<span class="card-ko">' + esc(t.ko) + "</span>" : "") + "</h3>" +
-      '<p class="card-sum">' + esc(t.summary) + "</p></div></a>";
+    return '<a class="entry" href="#' + t.id + '">' +
+      '<div class="e-text"><h3 class="e-term">' + esc(t.term) + "</h3>" +
+      (t.ko ? '<p class="e-ko">' + esc(t.ko) + "</p>" : "") +
+      '<p class="e-sum">' + esc(t.summary) + "</p>" +
+      '<p class="e-meta">' + esc(f.ko) + ", " + esc(t.added) + " 추가</p></div>" +
+      '<div class="e-viz" data-viz="' + t.id + '"></div></a>';
   }
   function mountVizIn(root, captions) {
     root.querySelectorAll("[data-viz]").forEach((el) => {
@@ -93,13 +94,13 @@
     if (!rows.length) { listEl.innerHTML = '<p class="empty">맞는 용어가 없다. 검색어를 줄이거나 분야를 ‘전체’로 바꿔 보자.</p>'; return; }
     if (state.sort === "new") {
       const sorted = rows.slice().sort((a, b) => (a.added !== b.added ? (a.added < b.added ? 1 : -1) : b._n - a._n));
-      listEl.innerHTML = '<div class="grid list-flat">' + sorted.map(cardHtml).join("") + "</div>";
+      listEl.innerHTML = '<div class="entries list-flat">' + sorted.map(cardHtml).join("") + "</div>";
     } else {
       listEl.innerHTML = FIELDS.map((f) => {
         const items = rows.filter((t) => t.field === f.id);
         if (!items.length) return "";
-        return '<div class="group-h"><h2>' + esc(f.ko) + '</h2><span class="en">' + esc(f.en) + '</span><span class="n">' + items.length + "</span></div>" +
-          '<div class="grid">' + items.map(cardHtml).join("") + "</div>";
+        return '<div class="group-h"><h2>' + esc(f.ko) + '</h2><span class="n">' + items.length + "개</span></div>" +
+          '<div class="entries">' + items.map(cardHtml).join("") + "</div>";
       }).join("");
     }
     mountVizIn(listEl, true);
@@ -115,6 +116,17 @@
     document.querySelectorAll("[data-sort]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sort === state.sort)));
   }
 
+  /* 첫 화면: 가장 최근에 추가한 용어를 크게 돌린다 */
+  function renderFeature(t) {
+    const el = $("#feature");
+    if (!t) { el.hidden = true; return; }
+    el.innerHTML = '<div class="feature-text"><p class="feature-k">새로 들어온 용어</p>' +
+      '<h2><a href="#' + t.id + '">' + esc(t.term) + "</a></h2>" + (t.ko ? '<p class="feature-ko">' + esc(t.ko) + "</p>" : "") +
+      '<p class="feature-sum">' + esc(t.summary) + '</p><p class="feature-cta"><a class="btn primary" href="#' + t.id + '">자세히 보기</a><a class="btn" href="#/cards">플래시카드</a><a class="btn" href="#/quiz">퀴즈</a></p></div>' +
+      '<div class="feature-viz" data-viz="' + t.id + '"></div>';
+    mountVizIn(el, true);
+  }
+
   /* ---------- 상세 ---------- */
   const termEl = $("#view-term");
   function renderTerm(id) {
@@ -123,14 +135,15 @@
     const k = order.indexOf(t), prev = order[(k - 1 + order.length) % order.length], next = order[(k + 1) % order.length];
     const rel = (t.related || []).map((r) => BYID[r]).filter(Boolean);
     termEl.innerHTML =
-      '<article class="term">' +
+      '<div class="term-band"><div class="term-band-in">' +
       '<a class="back" href="#/">← 용어집</a>' +
-      '<p class="term-kicker">' + esc(f.ko) + " <i>/ " + esc(f.en) + "</i></p>" +
+      '<p class="term-kicker">' + esc(f.ko) + "</p>" +
       "<h1>" + esc(t.term) + "</h1>" +
       (t.ko ? '<p class="term-ko">' + esc(t.ko) + "</p>" : "") +
       '<p class="term-sum">' + linkify(t.summary, t.id) + "</p>" +
-      '<div class="term-viz"><div data-viz="' + t.id + '"></div></div>' +
-      '<div class="compare"><div><h2>01 없을 때</h2><p>' + linkify(t.without, t.id) + '</p></div><div class="with"><h2>02 있을 때</h2><p>' + linkify(t.with, t.id) + "</p></div></div>" +
+      '<div class="term-viz"><div data-viz="' + t.id + '"></div></div></div></div>' +
+      '<article class="term">' +
+      '<div class="compare"><div class="without"><h2>없을 때</h2><p>' + linkify(t.without, t.id) + '</p></div><div class="with"><h2>있을 때</h2><p>' + linkify(t.with, t.id) + "</p></div></div>" +
       '<section class="prompt"><div class="prompt-top"><h2 class="block-h">AI에게 이렇게</h2><button type="button" class="copy" data-copy="' + t.id + '">복사</button></div>' +
       '<p class="prompt-text">' + esc(t.prompt) + "</p></section>" +
       (rel.length ? '<section class="related"><h2 class="block-h">같이 보면</h2><div class="chips">' + rel.map((r) => '<a class="chip" href="#' + r.id + '">' + esc(r.term) + "</a>").join("") + "</div></section>" : "") +
@@ -174,7 +187,7 @@
       const front = c.dir === "term" ? termSide + '<p class="hint">눌러서 뒤집기 · Space</p>' : defSide + '<p class="hint">어떤 용어일까? 눌러서 뒤집기 · Space</p>';
       const backHead = c.dir === "term"
         ? '<p class="k">' + esc(t.term) + (t.ko ? " · " + esc(t.ko) : "") + '</p><p class="def">' + esc(t.summary) + "</p>"
-        : '<p class="k">' + esc(f.ko) + '</p><p class="def" style="font-family:var(--serif);font-size:30px;font-weight:600">' + esc(t.term) + (t.ko ? ' <span style="font-family:var(--sans);font-size:16px;font-weight:400;color:var(--muted)">' + esc(t.ko) + "</span>" : "") + "</p>";
+        : '<p class="k">' + esc(f.ko) + '</p><p class="big back-term">' + esc(t.term) + (t.ko ? "<small>" + esc(t.ko) + "</small>" : "") + "</p>";
       stage =
         '<div class="flash"><div class="flash-card' + (fc.flipped ? " is-flipped" : "") + '" data-act="flip" role="button" tabindex="0" aria-label="카드 뒤집기">' +
         '<div class="face face-front"><div class="face-pad">' + front + "</div></div>" +
@@ -361,7 +374,8 @@
     TERMS.forEach((t) => { BYID[t.id] = t; t._hay = haystack(t); });
     buildAliases();
     const last = TERMS.reduce((m, t) => (t.added > m ? t.added : m), "");
-    $("#stats").innerHTML = "<span>용어 " + TERMS.length + "개</span><span>분야 " + FIELDS.length + "개</span><span>마지막 추가 " + esc(last) + "</span>";
+    $("#stats").innerHTML = "<div><dt>용어</dt><dd>" + TERMS.length + "</dd></div><div><dt>분야</dt><dd>" + FIELDS.length + "</dd></div><div><dt>마지막 추가</dt><dd>" + esc(last.slice(5).replace("-", ".")) + "</dd></div>";
+    renderFeature(TERMS.filter((t) => t.added === last).pop());
     fieldChips($("#fieldChips"), state.field, "data-lf");
     renderList();
     route();
