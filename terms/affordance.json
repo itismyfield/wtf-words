@@ -1,0 +1,29 @@
+{
+  "id": "affordance",
+  "term": "Affordance",
+  "ko": "어포던스",
+  "field": "frontend-ux",
+  "summary": "대상이 사용자에게 허용하는 행동, 그리고 그 행동을 겉모습으로 알아볼 수 있게 하는 성질. 행동을 알려 주는 시각적 단서는 따로 시그니파이어(signifier)라고 한다.",
+  "without": "평평한 사각형만 있어 어디가 버튼인지 눌러 봐야 알 수 있다. 드롭다운인 줄 모르고 지나친다.",
+  "with": "화살표 아이콘, 호버 색상, 포인터 커서가 ‘누르면 열린다’는 정보를 전달한다. 사용자는 별도 설명 없이 바로 조작한다.",
+  "prompt": "이 커스텀 드롭다운에 Affordance를 넣어서 열릴 것처럼 보이게 하고 키보드 포커스와 호버 상태도 분명하게 해 줘.",
+  "source": "가붕이",
+  "added": "2026-12-04",
+  "related": [
+    "information-scent",
+    "progressive-disclosure",
+    "diegetic-ui",
+    "layout-shift"
+  ],
+  "anim": {
+    "preset": "affordance",
+    "without": {
+      "cues": false,
+      "caption": "다 같은 사각형이라 눌러 봐야 안다"
+    },
+    "with": {
+      "cues": true,
+      "caption": "화살표와 그림자가 쓰임새를 알린다"
+    }
+  }
+}

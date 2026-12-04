@@ -1,0 +1,32 @@
+{
+  "id": "contact-frame",
+  "term": "Contact frame",
+  "ko": "접촉 프레임",
+  "field": "game-direction",
+  "summary": "공격 모션에서 무기나 신체가 대상에 닿는 프레임. 히트 판정, 이펙트, 효과음의 기준 시점이 된다.",
+  "without": "히트 이펙트가 접촉 전이나 한참 뒤에 표시되고 효과음도 어긋나 적중 시점이 불분명하다.",
+  "with": "히트 판정, 이펙트, 효과음, 히트스톱이 같은 프레임에서 시작해 적중 시점이 명확해진다.",
+  "prompt": "이 베기 모션의 Contact frame을 찾아서 히트 판정과 이펙트, 효과음을 그 프레임에 맞춰 줘.",
+  "source": "가붕이",
+  "added": "2026-12-05",
+  "related": [
+    "hitstop",
+    "impact-frame",
+    "anticipation"
+  ],
+  "anim": {
+    "preset": "impact",
+    "params": {
+      "marks": true
+    },
+    "without": {
+      "fx": -0.08,
+      "sfx": 0.1,
+      "caption": "판정·이펙트·소리가 따로 논다"
+    },
+    "with": {
+      "hitstop": 3,
+      "caption": "세 가지가 한 프레임에 모인다"
+    }
+  }
+}

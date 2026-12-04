@@ -1,0 +1,28 @@
+{
+  "id": "effect-ts",
+  "term": "Effect-TS",
+  "ko": "이펙트 TS",
+  "field": "backend",
+  "summary": "실패, 의존성, 비동기 처리를 타입으로 표현하는 TypeScript 라이브러리. 정식 이름은 Effect다.",
+  "without": "try/catch와 암묵적인 전역 의존성이 섞여 함수 시그니처만으로는 발생할 수 있는 오류를 알 수 없다.",
+  "with": "반환 타입에 성공 값, 오류 종류, 필요한 의존성이 명시된다. 재시도와 시간 제한은 호출하는 쪽에서 정한다.",
+  "prompt": "이 fetch 래퍼를 Effect-TS로 바꿔서 네트워크 실패와 파싱 실패를 타입으로 나누고 재시도 횟수는 호출부에서 정하게 해 줘.",
+  "source": "swyx",
+  "added": "2026-12-04",
+  "related": [
+    "observability",
+    "idempotency-key",
+    "context-layer"
+  ],
+  "anim": {
+    "preset": "signature",
+    "without": {
+      "typed": false,
+      "caption": "시그니처에 없는 에러가 터진다"
+    },
+    "with": {
+      "typed": true,
+      "caption": "에러 종류마다 처리할 자리가 있다"
+    }
+  }
+}

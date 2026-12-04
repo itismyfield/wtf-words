@@ -1,0 +1,32 @@
+{
+  "id": "chaos-engineering",
+  "term": "Chaos engineering",
+  "ko": "카오스 엔지니어링",
+  "field": "backend",
+  "summary": "정상 상태 지표를 정해 두고 의도적으로 작은 장애를 주입해 그 상태가 유지되는지 검증하는 실험 방법론.",
+  "without": "의존 서비스 장애 시의 동작을 실제 장애가 난 뒤에야 처음 확인한다. 폴백 코드가 동작하는지 검증된 적이 없다.",
+  "with": "‘타임아웃 5% 상황에서도 결제 성공률 99% 이상’ 같은 가설을 세우고 장애를 주입한다. 지표가 기준을 벗어나면 실험을 즉시 중단한다.",
+  "prompt": "결제 서비스에 의존성 타임아웃 5%를 Feature flag로 켜고 어떤 지표가 깨지면 멈출지 정한 Chaos engineering 실험을 설계해 줘.",
+  "source": "swyx",
+  "added": "2026-12-04",
+  "related": [
+    "feature-flag",
+    "graceful-degradation",
+    "observability",
+    "anomaly-detection"
+  ],
+  "anim": {
+    "preset": "degrade",
+    "without": {
+      "isolate": false,
+      "clock": "03:00 실전",
+      "caption": "장애를 실전에서 처음 겪는다"
+    },
+    "with": {
+      "isolate": true,
+      "inject": "지연 5%",
+      "guard": true,
+      "caption": "작게 넣고 지표가 선을 넘으면 멈춘다"
+    }
+  }
+}

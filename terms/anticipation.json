@@ -1,0 +1,28 @@
+{
+  "id": "anticipation",
+  "term": "Anticipation",
+  "ko": "예비 동작",
+  "field": "game-direction",
+  "summary": "본동작 직전에 반대 방향으로 힘을 모으는 준비 동작. 애니메이션 12원칙 중 하나다.",
+  "without": "공격이 첫 프레임부터 바로 발동된다. 상대는 회피할 여지가 없고 관찰자는 동작을 인지하지 못한다.",
+  "with": "무기를 뒤로 당기는 몇 프레임이 공격 방향과 시점을 예고한다. 플레이어는 이를 보고 회피하거나 방어한다.",
+  "prompt": "이 점프 공격에 Anticipation 4프레임을 넣어서 몸을 반대로 당겼다가 Contact frame으로 이어지게 해 줘.",
+  "source": "가붕이",
+  "added": "2026-12-04",
+  "related": [
+    "contact-frame",
+    "hitstop",
+    "coyote-time"
+  ],
+  "anim": {
+    "preset": "impact",
+    "without": {
+      "windup": 0,
+      "caption": "예고 없이 바로 날아온다"
+    },
+    "with": {
+      "windup": 1,
+      "caption": "뒤로 당겼다가 친다"
+    }
+  }
+}

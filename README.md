@@ -10,9 +10,16 @@ AI에게 맡길 때, 막연한 형용사 대신 정확한 용어 하나를 넣�
 
 ## 용어 추가
 
-`terms.json`은 배열이다. 맨 끝에 객체를 하나 붙이면 된다. 빌드 단계는 없다.
+용어 하나가 파일 하나다. `terms/<id>.json`을 새로 만들고(비슷한 용어 파일을 복사해 고치는 게 가장 빠르다), 아래처럼 빌드해서 확인한다.
 
-- `id`: 슬러그. 카드 주소가 `#id`가 된다. 영문 소문자, 숫자, 하이픈.
+```bash
+node scripts/build.mjs        # terms/ 검증 후 data/ 생성 (Node 20+, 의존성 없음)
+python3 -m http.server 4173   # http://127.0.0.1:4173 에서 미리 보기
+```
+
+`data/`는 빌드 결과라 커밋하지 않는다(`.gitignore`). 배포 워크플로가 같은 스크립트로 다시 만든다. 빌드는 필수 필드, `field` 값, id 중복, 파일 이름(`<id>.json`), `related`가 가리키는 용어, `anim.preset`이 `assets/viz.js`에 있는지 검사하고, 하나라도 틀리면 실패한다.
+
+- `id`: 슬러그. 파일 이름과 같아야 하고, 카드 주소가 `#id`가 된다. 영문 소문자, 숫자, 하이픈.
 - `term`: 영어 이름.
 - `ko`: 한국어 이름. 없으면 빼도 된다.
 - `field`: `game-direction`(게임연출), `game-design`(게임디자인), `frontend-ux`(프론트엔드 UI/UX), `game-ux`(게임 UI/UX), `backend`(백엔드), `misc`(자유주제) 중 하나.
@@ -38,13 +45,13 @@ AI에게 맡길 때, 막연한 형용사 대신 정확한 용어 하나를 넣�
 
 프리셋(`assets/viz.js`): `jump` `buffer` `impact` `latency` `queue` `retry` `lock` `layout-shift` `reveal` `scent` `degrade` `rollout` `branch` `edge` `signal` `trace` `ledger` `filter` `gate` `pity` `paths` `vacuous` `timebox` `fence` `signature` `hud` `affordance` `race` `stale`. 각 프리셋이 받는 파라미터는 함수 위 주석에 적어 두었다. 비슷한 용어가 있으면 그 용어의 `anim`을 베껴 값만 바꾸는 게 가장 빠르다.
 
-`summary`, `without`, `with` 안에 다른 용어의 영어 이름이나 `ko`가 그대로 들어가면, 페이지가 그 카드로 가는 링크로 바꾼다. 철자가 같아야 한다. 영어는 대소문자를 가리지 않고, 더 긴 이름부터 맞춘다. 카드 안의 ‘같이 보면’은 `related`를 그대로 보여 준다.
+`summary`, `without`, `with` 안에 다른 용어의 영어 이름이나 `ko`가 그대로 들어가면, 빌드가 그 자리를 찾아 두고 페이지가 그 카드로 가는 링크로 바꾼다. 철자가 같아야 한다. 영어는 대소문자를 가리지 않고, 더 긴 이름부터 맞춘다. 카드 안의 ‘같이 보면’은 `related`를 그대로 보여 준다.
 
-정렬의 최신순은 `added`가 늦은 것을 위로 올린다. 날짜가 같으면 파일에서 더 아래에 있는 항목을 최근에 더한 것으로 본다.
+분야별 목록은 분야 안에서 `added`가 이른 순, 같은 날이면 id 알파벳 순이다. 최신순은 `added`가 늦은 것을 위로 올리고, 날짜가 같으면 분야별 순서에서 뒤에 있는 항목을 먼저 둔다.
 
 ## 화면
 
-- 용어집(`#/`): 분야 필터, 검색(`/`), 분야별·최신순.
+- 용어집(`#/`): 분야 필터, 검색(`/`), 분야별·최신순. 검색은 영어 단어의 앞부분과 한글 두 글자 조각으로 찾고, 한 글자만 넣으면 용어 이름에서만 찾는다.
 - 용어 상세(`#<id>`): 그림, 없을 때·있을 때, 프롬프트 복사, 같이 보면.
 - 플래시카드(`#/cards`): 용어 ↔ 뜻 뒤집기, 분야 필터, 섞기, 알아요(→)·다시(←), 모르는 것만.
 - 퀴즈(`#/quiz`): 뜻이나 그림을 보고 4지선다 10문제, 점수와 자주 틀린 용어.
@@ -57,11 +64,20 @@ AI에게 맡길 때, 막연한 형용사 대신 정확한 용어 하나를 넣�
 python3 -m http.server 4173
 ```
 
-브라우저에서 http://127.0.0.1:4173 을 연다. `index.html`을 파일로 직접 열면 `terms.json`을 읽지 못한다.
+먼저 `node scripts/build.mjs`로 `data/`를 만든 다음, 브라우저에서 http://127.0.0.1:4173 을 연다. `index.html`을 파일로 직접 열면 `data/`를 읽지 못한다.
+
+### 데이터 구조와 부하 시험
+
+용어가 수만 개여도 첫 화면은 `data/manifest.json`(분야별 개수, 샤드 정보, 버전)과 `data/recent.json`(최근 50개)만 받는다. 목록은 화면 근처 행만 그리고, 행은 `data/r/<n>.json`(분야별 순서 100개씩)에서 스크롤할 때 받는다. 상세는 id 해시로 나눈 `data/d/<00-ff>.json` 하나, 검색은 토큰별 색인 `data/s/*.json`만 받는다. 모든 요청에 manifest의 버전이 `?v=`로 붙는다.
+
+```bash
+node scripts/gen-fake.mjs 50000 /tmp/wtfw-fake/terms
+node scripts/build.mjs --src /tmp/wtfw-fake/terms --out /tmp/wtfw-fake/data
+```
 
 ## GitHub Pages
 
-`main`에 푸시하면 `.github/workflows/pages.yml`이 저장소 루트를 GitHub Pages로 배포한다. `actions/configure-pages`(enablement: true), `actions/upload-pages-artifact`, `actions/deploy-pages`를 쓴다.
+`main`에 푸시하면 `.github/workflows/pages.yml`이 Node 20으로 `node scripts/build.mjs`를 돌려 `data/`를 만든 뒤 저장소 루트를 GitHub Pages로 배포한다. `actions/configure-pages`(enablement: true), `actions/upload-pages-artifact`, `actions/deploy-pages`를 쓴다.
 
 Pages가 아직 꺼져 있으면 한 번은 저장소 설정에서 켜야 한다.
 

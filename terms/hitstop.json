@@ -1,0 +1,28 @@
+{
+  "id": "hitstop",
+  "term": "Hitstop",
+  "ko": "히트스톱",
+  "field": "game-direction",
+  "summary": "공격이 적중한 순간 공격자와 피격자의 애니메이션을 몇 프레임 정지시키는 연출.",
+  "without": "적중 이펙트와 대미지 수치는 표시되지만 동작이 멈추지 않아 무기가 대상을 통과하는 것처럼 보인다.",
+  "with": "적중 시점에 2~6프레임 정지를 넣어 타격감을 강조한다. 강공격일수록 정지 시간을 길게 둔다.",
+  "prompt": "강공격은 Contact frame에서 Hitstop 5프레임, 약공격은 2프레임이 걸리게 해 줘.",
+  "source": "lauren",
+  "added": "2026-12-04",
+  "related": [
+    "contact-frame",
+    "impact-frame",
+    "screen-shake-trauma"
+  ],
+  "anim": {
+    "preset": "impact",
+    "without": {
+      "hitstop": 0,
+      "caption": "맞아도 멈춤 없이 흘러간다"
+    },
+    "with": {
+      "hitstop": 5,
+      "caption": "맞는 순간 5프레임 멈춘다"
+    }
+  }
+}

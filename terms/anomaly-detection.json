@@ -1,0 +1,28 @@
+{
+  "id": "anomaly-detection",
+  "term": "Anomaly detection",
+  "ko": "이상 탐지",
+  "field": "backend",
+  "summary": "평소 분포에서 벗어난 지표나 이벤트를 사람이 확인하기 전에 자동으로 찾아내는 기법.",
+  "without": "대시보드가 있어도 상시 확인하는 사람이 없다. 오류율이 사흘째 증가해도 알림이 발생하지 않는다.",
+  "with": "지연 급증, 평소와 다른 지역의 로그인, 처음 관측된 오류 유형을 알림으로 보낸다. 배포나 실험처럼 예정된 변화는 기준에서 제외한다.",
+  "prompt": "API 지연이 같은 요일 기준선보다 크게 오를 때만 알리고 배포 직후 10분은 제외하는 Anomaly detection 규칙을 제안해 줘.",
+  "source": "swyx",
+  "added": "2026-12-04",
+  "related": [
+    "observability",
+    "chaos-engineering",
+    "audit-log"
+  ],
+  "anim": {
+    "preset": "signal",
+    "without": {
+      "detect": false,
+      "caption": "튀어도 아무도 모른다"
+    },
+    "with": {
+      "detect": true,
+      "caption": "기준선을 넘으면 알림, 배포 직후는 제외"
+    }
+  }
+}

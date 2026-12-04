@@ -1,0 +1,29 @@
+{
+  "id": "feature-flag",
+  "term": "Feature flag",
+  "ko": "피처 플래그",
+  "field": "backend",
+  "summary": "배포와 기능 공개를 분리하는 설정 스위치. 코드는 미리 배포하고 기능을 켤 대상은 따로 정한다.",
+  "without": "배포가 곧 전체 공개다. 문제가 생기면 롤백이 끝날 때까지 모든 사용자가 결함에 노출된다.",
+  "with": "새 기능을 사용자 1%나 내부 직원에게만 켠다. 문제가 생기면 재배포 없이 즉시 끈다.",
+  "prompt": "새 체크아웃을 Feature flag 뒤에 넣어서 직원에게만 켜지고 끄면 기존 화면으로 돌아가게 해 줘.",
+  "source": "swyx",
+  "added": "2026-12-04",
+  "related": [
+    "graceful-degradation",
+    "chaos-engineering",
+    "neon"
+  ],
+  "anim": {
+    "preset": "rollout",
+    "without": {
+      "killswitch": false,
+      "caption": "배포 즉시 전원에게 켜진다"
+    },
+    "with": {
+      "killswitch": true,
+      "percent": 0.02,
+      "caption": "일부에게만 켜고 문제가 나면 바로 끈다"
+    }
+  }
+}

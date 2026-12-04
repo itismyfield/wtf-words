@@ -298,7 +298,7 @@ footer code { font-size: 13px; color: #fff; }
   .feature { gap: 20px; padding-top: 24px; }
   .feature-sum { font-size: 17px; }
   .toolbar-in { gap: 8px 10px; padding-top: 10px; padding-bottom: 10px; }
-  .toolbar .chips { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gut)); padding: 0 var(--gut); }
+  .toolbar .chips { flex: 1 1 calc(100% + 2 * var(--gut)); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--gut)); padding: 0 var(--gut); }
   .toolbar .chips::-webkit-scrollbar { display: none; }
   .toolbar .chip { flex: 0 0 auto; }
   .search { flex: 1 1 0; }
@@ -321,3 +321,8 @@ footer code { font-size: 13px; color: #fff; }
   .pane-st[data-st="1"]::before { animation: none; }
   .progress .bar i { transition: none; }
 }
+
+/* scale: 가상 목록 (행 묶음 래퍼는 여백을 품고, 아직 안 받은 행은 빈 줄로 둔다) */
+.vlist { overflow-anchor: none; }
+.vrow { display: flow-root; }
+.vph { border-bottom: 1px solid var(--rule); }

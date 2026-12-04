@@ -1,0 +1,49 @@
+{
+  "id": "context-layer",
+  "term": "Context layer",
+  "ko": "컨텍스트 레이어",
+  "field": "backend",
+  "summary": "모델에 입력을 넘기기 직전에 문서, 대화 기록, 권한 정보를 모으고 걸러 내는 계층.",
+  "without": "프롬프트마다 문서와 대화 기록을 따로 붙여 넣어 토큰과 이메일 주소가 그대로 모델에 전달된다.",
+  "with": "검색 결과, 최근 대화, 도구 결과를 한 곳에서 조합한다. 사용자 권한 밖의 문서와 비밀값은 이 단계에서 제외한다.",
+  "prompt": "에이전트 앞에 Context layer를 둬서 문서 검색과 최근 대화, 권한 범위를 조립하고 토큰과 이메일은 빼게 설계해 줘.",
+  "source": "swyx",
+  "added": "2026-12-04",
+  "related": [
+    "pii-redaction",
+    "authn-vs-authz",
+    "observability"
+  ],
+  "anim": {
+    "preset": "filter",
+    "params": {
+      "sink": "모델",
+      "action": "drop",
+      "gate": "레이어",
+      "items": [
+        {
+          "t": "문서 검색"
+        },
+        {
+          "t": "최근 대화"
+        },
+        {
+          "t": "API 토큰",
+          "s": 1
+        },
+        {
+          "t": "남의 문서",
+          "s": 1
+        }
+      ]
+    },
+    "without": {
+      "filter": false,
+      "caption": "붙여 넣은 그대로 모델에 들어간다"
+    },
+    "with": {
+      "filter": true,
+      "caption": "권한 밖 문서와 비밀값은 여기서 뺀다"
+    }
+  }
+}

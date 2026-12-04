@@ -1,0 +1,36 @@
+{
+  "id": "risk-reward-loop",
+  "term": "Risk-reward loop",
+  "ko": "위험-보상 루프",
+  "field": "game-design",
+  "summary": "위험한 선택일수록 기대 보상이 커지도록 설계한 반복 구조.",
+  "without": "안전한 경로가 항상 유리해 아무도 도전하지 않는다. 반대로 위험에 비해 기대값이 낮으면 도전이 손해가 된다.",
+  "with": "엘리트 방에 들어가면 체력을 크게 잃을 수 있지만 유물을 얻는다. 플레이어는 방마다 진입 여부를 판단한다.",
+  "prompt": "엘리트 방의 Risk-reward loop를 짜서 위험한 길의 기대 보상은 안전 루트보다 높되 실패해도 런이 끝나지 않게 해 줘.",
+  "source": "가붕이",
+  "added": "2026-12-04",
+  "related": [
+    "pity-timer",
+    "coyote-time"
+  ],
+  "anim": {
+    "preset": "paths",
+    "without": {
+      "ev": {
+        "safe": 10,
+        "risky": 6
+      },
+      "choose": "safe",
+      "caption": "안전한 길이 늘 이득이다"
+    },
+    "with": {
+      "ev": {
+        "safe": 10,
+        "risky": 16
+      },
+      "choose": "risky",
+      "fallback": true,
+      "caption": "위험한 길의 기대값이 더 크다"
+    }
+  }
+}

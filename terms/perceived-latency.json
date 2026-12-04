@@ -1,0 +1,31 @@
+{
+  "id": "perceived-latency",
+  "term": "Perceived latency",
+  "ko": "체감 지연",
+  "field": "frontend-ux",
+  "summary": "실제 처리 시간과 별개로 사용자가 체감하는 대기 시간.",
+  "without": "서버 응답은 120ms 안에 오지만 버튼에 시각적 변화가 없다. 사용자는 입력이 누락됐다고 판단해 다시 누른다.",
+  "with": "입력 즉시 버튼 상태를 바꾸고 결과는 응답이 온 뒤 채운다. 처리 시간이 같아도 사용자는 더 빠르다고 체감한다.",
+  "prompt": "저장 버튼의 Perceived latency를 줄이게 누르자마자 반영하고 실패하면 되돌린 뒤 이유를 한 줄로 보여 줘.",
+  "source": "lauren",
+  "added": "2026-12-04",
+  "related": [
+    "optimistic-ui",
+    "layout-shift",
+    "input-buffering",
+    "local-first"
+  ],
+  "anim": {
+    "preset": "latency",
+    "without": {
+      "mode": "wait",
+      "rtt": 0.5,
+      "caption": "응답 올 때까지 화면이 그대로다"
+    },
+    "with": {
+      "mode": "optimistic",
+      "rtt": 0.5,
+      "caption": "누르자마자 바뀌고 응답은 뒤따른다"
+    }
+  }
+}

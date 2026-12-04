@@ -1,0 +1,31 @@
+{
+  "id": "optimistic-ui",
+  "term": "Optimistic UI",
+  "ko": "낙관적 UI",
+  "field": "frontend-ux",
+  "summary": "서버 응답을 기다리지 않고 요청이 성공했다고 가정해 화면을 먼저 갱신하는 UI 방식.",
+  "without": "좋아요를 누를 때마다 로딩 표시가 나타나 반응 속도가 네트워크 왕복 시간에 묶인다.",
+  "with": "탭하는 즉시 체크 표시가 바뀐다. 서버가 요청을 거절한 경우에만 이전 상태로 되돌리고 사유를 표시한다.",
+  "prompt": "할 일 체크를 Optimistic UI로 바꾸고 서버가 거절하면 체크를 되돌리며 이유를 보여 줘.",
+  "source": "lauren",
+  "added": "2026-12-04",
+  "related": [
+    "perceived-latency",
+    "local-first",
+    "graceful-degradation"
+  ],
+  "anim": {
+    "preset": "latency",
+    "without": {
+      "mode": "spinner",
+      "rtt": 0.45,
+      "caption": "체크마다 스피너가 돈다"
+    },
+    "with": {
+      "mode": "optimistic",
+      "rtt": 0.45,
+      "fail": true,
+      "caption": "먼저 체크하고 거절되면 되돌린다"
+    }
+  }
+}

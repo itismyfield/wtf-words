@@ -1,0 +1,32 @@
+{
+  "id": "local-first",
+  "term": "Local-first",
+  "ko": "로컬 퍼스트",
+  "field": "backend",
+  "summary": "데이터를 사용자 기기에 먼저 저장하고 서버와는 나중에 동기화하는 애플리케이션 구조.",
+  "without": "비행기 모드에서 앱이 동작하지 않는다. 글자를 입력할 때마다 서버 응답을 기다린다.",
+  "with": "오프라인에서도 편집 내용이 즉시 저장되고 연결이 복구되면 동기화된다. 두 기기가 같은 줄을 수정했을 때의 충돌 해결 규칙을 미리 정한다.",
+  "prompt": "이 메모 앱을 Local-first로 설계해서 오프라인 편집과 재접속 동기화, 같은 줄 충돌 규칙까지 넣어 줘.",
+  "source": "swyx",
+  "added": "2026-12-04",
+  "related": [
+    "optimistic-ui",
+    "perceived-latency",
+    "event-sourcing",
+    "durable-objects"
+  ],
+  "anim": {
+    "preset": "latency",
+    "params": {
+      "offline": true
+    },
+    "without": {
+      "mode": "wait",
+      "caption": "오프라인이면 저장이 안 된다"
+    },
+    "with": {
+      "mode": "local",
+      "caption": "기기에 먼저 쓰고 나중에 동기화"
+    }
+  }
+}

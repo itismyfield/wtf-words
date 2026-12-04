@@ -1,0 +1,37 @@
+{
+  "id": "information-scent",
+  "term": "Information scent",
+  "ko": "정보 향기",
+  "field": "frontend-ux",
+  "summary": "링크나 버튼의 라벨이 이동할 곳의 내용을 얼마나 정확히 예고하는지를 나타내는 정도. 정보 탐색 이론의 개념이다.",
+  "without": "링크 라벨이 ‘여기’, ‘더 보기’뿐이라 사용자가 목적지를 예측하지 못하고 잘못된 메뉴를 연다.",
+  "with": "‘장비 강화 확률표 (12종)’처럼 목적지와 내용을 라벨에 명시한다. 사용자는 이동하기 전에 원하는 경로인지 판단한다.",
+  "prompt": "이 카드 목록의 Information scent를 높이게, 각 링크에 목적지 이름과 거기서 볼 내용을 한 줄씩 적어 줘.",
+  "source": "lauren",
+  "added": "2026-12-04",
+  "related": [
+    "progressive-disclosure",
+    "affordance",
+    "diegetic-ui"
+  ],
+  "anim": {
+    "preset": "scent",
+    "without": {
+      "labels": [
+        "여기",
+        "더 보기",
+        "자세히"
+      ],
+      "caption": "라벨만 봐서는 어디로 가는지 모른다"
+    },
+    "with": {
+      "labels": [
+        "강화 확률표 · 12종",
+        "환불 규정",
+        "패치 노트 2.4"
+      ],
+      "target": 0,
+      "caption": "라벨이 목적지를 먼저 말한다"
+    }
+  }
+}
