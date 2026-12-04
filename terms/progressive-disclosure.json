@@ -1,0 +1,28 @@
+{
+  "id": "progressive-disclosure",
+  "term": "Progressive disclosure",
+  "ko": "점진적 공개",
+  "field": "frontend-ux",
+  "summary": "지금 필요한 선택지만 먼저 보이고 나머지는 한 단계 뒤에 두는 설계.",
+  "without": "설정 항목 28개가 한 화면에 깔린다. 처음 온 사용자는 무엇부터 건드릴지 몰라 창을 닫는다.",
+  "with": "첫 화면에는 필수 항목 3개만 있고 나머지는 ‘고급 설정’을 열어야 보인다. 대부분은 기본값으로 끝낸다.",
+  "prompt": "이 폼을 Progressive disclosure로 나눠서 필수 항목 3개만 먼저 보이고 나머지는 ‘고급 설정’ 안에 넣어 줘.",
+  "source": "lauren",
+  "added": "2026-12-04",
+  "related": [
+    "information-scent",
+    "affordance",
+    "diegetic-ui"
+  ],
+  "anim": {
+    "preset": "reveal",
+    "without": {
+      "mode": "all",
+      "caption": "항목 28개가 한 번에 깔린다"
+    },
+    "with": {
+      "mode": "step",
+      "caption": "필수 3개만 먼저, 나머지는 접어 둔다"
+    }
+  }
+}

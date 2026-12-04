@@ -1,4 +1,4 @@
-/* WTF Words 시각화: terms.json의 anim {preset, params, without, with}를 두 패널 SVG로 그린다. */
+/* WTF Words 시각화: 용어의 anim {preset, params, without, with}를 두 패널 SVG로 그린다. */
 (function () {
   "use strict";
 
@@ -1022,9 +1022,23 @@
   }
   function wake() { if (!raf && live.size) raf = requestAnimationFrame(tick); }
 
+  // 동시에 도는 그림은 MAXLIVE개까지: 화면에 많이 드러난 순으로 고르고, 나머지는 끝 장면(t=1)으로 세워 둔다
+  const MAXLIVE = 8, seen = new Map();
+  let pick = 0;
+  function rebalance() {
+    pick = 0;
+    const top = new Set([...seen].sort((a, b) => b[1] - a[1]).slice(0, MAXLIVE).map((x) => x[0]));
+    seen.forEach((r, c) => c.visible(top.has(c)));
+  }
+  const schedule = () => { if (!pick) pick = requestAnimationFrame(rebalance); };
   const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
-    entries.forEach((e) => { const c = e.target.__viz; if (c) c.visible(e.isIntersecting); });
-  }, { rootMargin: "80px" }) : null;
+    entries.forEach((e) => {
+      const c = e.target.__viz;
+      if (!c) return;
+      if (e.isIntersecting) seen.set(c, e.intersectionRatio); else { seen.delete(c); c.visible(false, true); }
+    });
+    schedule();
+  }, { rootMargin: "80px", threshold: [0, 0.25, 0.5, 0.75, 1] }) : null;
 
   function buildPane(side, n, label, caption) {
     const fig = document.createElement("figure");
@@ -1054,7 +1068,7 @@
       const update = P[anim.preset](new Draw(svg), p, side);
       return { fig, st: fig.querySelector(".pane-st"), update };
     });
-    let start = 0, shown = false, once = false, phase = -1;
+    let start = 0, mode = "", once = false, phase = -1;
     const ctrl = {
       frame(now) {
         if (!start) start = now;
@@ -1065,14 +1079,15 @@
         if (e < IDLE) { t = 0; ph = 0; } else if (e < IDLE + PLAY) { t = (e - IDLE) / PLAY; ph = 1; } else { t = 1; ph = 2; }
         render(t, ph);
       },
-      visible(v) {
-        shown = v;
-        if (reduce.matches) return;
-        if (v) { start = 0; live.add(ctrl); wake(); } else live.delete(ctrl);
+      visible(v, off) {
+        const m = v ? "run" : off ? "off" : "still";
+        if (reduce.matches || m === mode) return;
+        mode = m;
+        if (v) { start = 0; live.add(ctrl); wake(); } else { live.delete(ctrl); if (!off) render(1, 2); }
       },
       play() { start = 0; once = reduce.matches; live.add(ctrl); wake(); },
       seek(t) { live.delete(ctrl); render(t, t >= 1 ? 2 : t > 0 ? 1 : 0); },
-      destroy() { live.delete(ctrl); if (io) io.unobserve(host); }
+      destroy() { live.delete(ctrl); if (io) io.unobserve(host); if (seen.delete(ctrl)) schedule(); }
     };
     function render(t, ph) {
       panes.forEach((pn) => pn.update(t));
@@ -1089,7 +1104,6 @@
       host.addEventListener("click", (ev) => { if (!ev.target.closest("a,button")) ctrl.play(); });
     } else if (io) io.observe(host);
     else { live.add(ctrl); wake(); }
-    void shown;
     return ctrl;
   }
 

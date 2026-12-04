@@ -1,0 +1,28 @@
+{
+  "id": "coyote-time",
+  "term": "Coyote time",
+  "ko": "코요테 타임",
+  "field": "game-design",
+  "summary": "발판 끝을 지난 직후 몇 프레임 동안 점프를 허용하는 유예 구간.",
+  "without": "캐릭터가 모서리를 1프레임만 지나도 점프가 안 나간다. 플레이어는 분명 눌렀는데 떨어졌다고 항의한다.",
+  "with": "발판을 벗어나고 6~8프레임 안에 누른 점프는 성공한다. 플레이어는 판정이 느슨해진 줄 모르고 조작이 손에 붙는다고 느낀다.",
+  "prompt": "플랫폼 점프에 Coyote time 8프레임을 넣어서 발판을 벗어난 직후 누른 점프도 나가게 해 줘.",
+  "source": "lauren",
+  "added": "2026-12-04",
+  "related": [
+    "input-buffering",
+    "perceived-latency",
+    "anticipation"
+  ],
+  "anim": {
+    "preset": "jump",
+    "without": {
+      "grace": 0,
+      "caption": "발판을 지나 누른 점프는 무시된다"
+    },
+    "with": {
+      "grace": 8,
+      "caption": "8프레임 유예 안이면 점프가 나간다"
+    }
+  }
+}

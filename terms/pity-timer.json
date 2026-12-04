@@ -1,0 +1,27 @@
+{
+  "id": "pity-timer",
+  "term": "Pity timer",
+  "ko": "천장",
+  "field": "game-design",
+  "summary": "계속 실패하면 확률을 올리거나 N회째에 보상을 확정해 주는 장치.",
+  "without": "확률만 있으면 운 나쁜 플레이어는 수백 번을 돌려도 빈손이다. 운이 아니라 속았다고 느낀다.",
+  "with": "70회부터 확률이 오르고 90회에 확정된다. 최악의 경우에도 들어가는 횟수에 상한이 생긴다.",
+  "prompt": "가챠에 Pity timer를 넣어서 70회까지는 확률을 유지하고 그 뒤로 선형으로 올려 90회에 확정되게 해 줘.",
+  "source": "가붕이",
+  "added": "2026-12-04",
+  "related": [
+    "risk-reward-loop"
+  ],
+  "anim": {
+    "preset": "pity",
+    "without": {
+      "caption": "90번 돌려도 빈손일 수 있다"
+    },
+    "with": {
+      "soft": 70,
+      "hard": 90,
+      "hit": 90,
+      "caption": "70회부터 오르고 90회에 확정"
+    }
+  }
+}

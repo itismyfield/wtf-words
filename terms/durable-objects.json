@@ -1,0 +1,29 @@
+{
+  "id": "durable-objects",
+  "term": "Durable Objects",
+  "ko": "듀러블 오브젝트",
+  "field": "backend",
+  "summary": "Cloudflare의 상태 있는 객체. id마다 하나만 존재하고 요청을 한 스레드에서 처리한다.",
+  "without": "Workers 함수는 요청이 끝나면 상태를 잊는다. 채팅방 인원이나 카운터를 지키려면 매번 외부 DB에서 경합한다.",
+  "with": "채팅방이나 레이트 리밋처럼 하나만 있어야 하는 상태를 방 id별 객체 하나에 둔다. 같은 방 요청은 그 객체가 차례로 받는다.",
+  "prompt": "방 단위 접속자 수를 Durable Objects로 세고 같은 방의 증감은 한 객체에서 차례로 처리하는 스케치를 해 줘.",
+  "source": "swyx",
+  "added": "2026-12-04",
+  "related": [
+    "cloudflare-workers",
+    "linearizability",
+    "deadlock-freedom",
+    "local-first"
+  ],
+  "anim": {
+    "preset": "race",
+    "without": {
+      "serial": false,
+      "caption": "동시에 읽고 써서 증가가 사라진다"
+    },
+    "with": {
+      "serial": true,
+      "caption": "방 객체 하나가 차례로 처리한다"
+    }
+  }
+}

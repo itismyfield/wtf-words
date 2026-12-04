@@ -1,0 +1,49 @@
+{
+  "id": "pii-redaction",
+  "term": "PII/secret redaction",
+  "ko": "민감정보 가리기",
+  "field": "backend",
+  "summary": "로그와 트레이스, 프롬프트에 남기기 전에 개인정보와 비밀값을 지우거나 가리는 일.",
+  "without": "디버그 로그에 이메일과 액세스 토큰, 카드 번호가 평문으로 남는다. 로그를 볼 수 있는 사람은 모두 그 값을 본다.",
+  "with": "로거 앞단에서 이메일은 앞 한 글자, 카드 번호는 끝 4자리만 남긴다. 가릴 항목을 규칙으로 정해 모든 출력에 건다.",
+  "prompt": "로거 앞에 PII/secret redaction을 넣어서 이메일과 카드 번호, Bearer 토큰을 마스킹하고 원문은 어떤 로그에도 남기지 말아 줘.",
+  "source": "swyx",
+  "added": "2026-12-04",
+  "related": [
+    "audit-log",
+    "context-layer",
+    "observability"
+  ],
+  "anim": {
+    "preset": "filter",
+    "params": {
+      "sink": "로그",
+      "action": "mask",
+      "gate": "가림",
+      "items": [
+        {
+          "t": "GET /me"
+        },
+        {
+          "t": "a@b.com",
+          "s": 1
+        },
+        {
+          "t": "Bearer eyJ",
+          "s": 1
+        },
+        {
+          "t": "200 OK"
+        }
+      ]
+    },
+    "without": {
+      "filter": false,
+      "caption": "이메일과 토큰이 평문으로 남는다"
+    },
+    "with": {
+      "filter": true,
+      "caption": "로거 앞에서 가린 뒤 남긴다"
+    }
+  }
+}

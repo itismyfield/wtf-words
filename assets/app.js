@@ -1,6 +1,7 @@
 (function () {
   "use strict";
 
+  // scripts/build.mjs의 FIELDS와 순서가 같아야 한다 (샤드에는 분야 번호가 들어간다)
   const FIELDS = [
     { id: "game-direction", en: "Game direction", ko: "게임연출" },
     { id: "game-design", en: "Game design", ko: "게임디자인" },
@@ -14,102 +15,243 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
   const viz = window.WTFViz;
 
-  /* 진행 기록: localStorage 한 키에 모은다. */
+  /* 진행 기록: localStorage 한 키에 배열로 두고, 메모리에서는 Set으로 찾는다. kf는 알아요 카드의 분야(분야별 남은 수 계산용) */
   const KEY = "wtfw:v1";
   const store = (() => {
     let s = {};
     try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { s = {}; }
-    s.cards = Object.assign({ known: [], again: [], field: "all", dir: "term", onlyNew: true }, s.cards);
+    s.cards = Object.assign({ known: [], again: [], kf: {}, field: "all", dir: "term", onlyNew: true }, s.cards);
     s.quiz = Object.assign({ field: "all", kind: "mix", played: 0, answered: 0, correct: 0, best: 0, miss: {} }, s.quiz);
     return s;
   })();
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* 저장 불가(사파리 개인 모드 등)면 세션 안에서만 기억한다 */ } }
+  const known = new Set(store.cards.known), again = new Set(store.cards.again);
+  function save() {
+    store.cards.known = [...known]; store.cards.again = [...again];
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* 저장 불가(사파리 개인 모드 등)면 세션 안에서만 기억한다 */ }
+  }
 
-  let TERMS = [], BYID = {}, ALIASES = [];
+  /* ---------- 데이터: data/ 샤드를 필요할 때만 받는다 ---------- */
+  let M = null;
   const state = { field: "all", sort: "field", q: "", listY: 0, view: "" };
-
-  /* 설명 안의 다른 용어 이름을 그 카드로 잇는다 */
-  const isLatin = (c) => /[A-Za-z0-9]/.test(c || "");
-  const isHangul = (c) => /[가-힣]/.test(c || "");
-  function boundary(text, i, len) {
-    const prev = text[i - 1], next = text[i + len], first = text[i], last = text[i + len - 1];
-    if (isLatin(prev) && isLatin(first)) return false;
-    if (isHangul(prev) && isHangul(first)) return false;
-    if (isLatin(last) && isLatin(next)) return false;
-    return true;
-  }
-  function linkify(text, selfId) {
-    let html = "", i = 0;
-    while (i < text.length) {
-      let hit = null;
-      for (const a of ALIASES) {
-        if (a.id === selfId || i + a.len > text.length) continue;
-        const slice = text.slice(i, i + a.len);
-        if ((a.fold ? slice.toLowerCase() === a.fold : slice === a.name) && boundary(text, i, a.len)) { hit = a; break; }
-      }
-      if (hit) { html += '<a class="xref" href="#' + hit.id + '">' + esc(text.slice(i, i + hit.len)) + "</a>"; i += hit.len; }
-      else { html += esc(text[i]); i += 1; }
+  const cache = new Map(), ROWS = new Map(), BYID = new Map(), DET = new Map();
+  function getJSON(path) {
+    const url = "data/" + path + "?v=" + M.v;
+    if (!cache.has(url)) {
+      const p = fetch(url).then((r) => { if (!r.ok) throw new Error(url + " " + r.status); return r.json(); });
+      p.catch(() => cache.delete(url));
+      cache.set(url, p);
+      if (cache.size > 600) cache.delete(cache.keys().next().value);
     }
-    return html;
+    return cache.get(url);
   }
-  function buildAliases() {
-    ALIASES = [];
-    TERMS.forEach((t) => [t.term, t.ko].forEach((name) => {
-      if (name) ALIASES.push({ name, id: t.id, len: name.length, fold: /[A-Za-z]/.test(name) ? name.toLowerCase() : null });
-    }));
-    ALIASES.sort((a, b) => b.len - a.len);
+  function addRow(o, a) {
+    const t = { o, id: a[0], term: a[1], ko: a[2], field: FIELDS[a[3]].id, added: a[4], summary: a[5], anim: a[6] };
+    ROWS.set(o, t); BYID.set(t.id, t);
+    return t;
+  }
+  const chunks = new Map();
+  function loadChunk(k) {
+    if (!chunks.has(k)) {
+      const p = getJSON("r/" + k + ".json").then((arr) => { arr.forEach((a, i) => { if (!ROWS.has(k * M.chunk + i)) addRow(k * M.chunk + i, a); }); });
+      p.catch(() => chunks.delete(k));
+      chunks.set(k, p);
+    }
+    return chunks.get(k);
+  }
+  async function rowsOf(ords) {
+    const ks = new Set(ords.filter((o) => !ROWS.has(o)).map((o) => Math.floor(o / M.chunk)));
+    await Promise.all([...ks].map(loadChunk));
+    return ords.map((o) => ROWS.get(o));
+  }
+  const fieldRanges = (id) => (id === "all" ? M.fields : M.fields.filter((f) => f.id === id));
+  async function loadTerm(id) {
+    if (DET.has(id)) return DET.get(id);
+    const shard = await getJSON("d/" + (fnv(id) & (M.dshards - 1)).toString(16).padStart(2, "0") + ".json");
+    const rec = Object.prototype.hasOwnProperty.call(shard, id) ? shard[id] : null;
+    if (rec) DET.set(id, rec);
+    return rec;
+  }
+  const nameOf = (id) => BYID.get(id) || DET.get(id);
+
+  /* 날짜 구간으로 최신순(added 내림차순, 같은 날은 ord 내림차순) 위치 ↔ ord를 계산한다 */
+  let DT = null, dtP = null;
+  function loadDates() {
+    return dtP || (dtP = getJSON("dates.json").then((flat) => {
+      const runs = [];
+      for (let i = 0, s = 0; i < flat.length; i += 3) { runs.push({ f: flat[i], day: flat[i + 1], n: flat[i + 2], s }); s += flat[i + 2]; }
+      const byNew = runs.slice().sort((a, b) => b.day - a.day || b.f - a.f);
+      byNew.reduce((p, r) => { r.p = p; return p + r.n; }, 0);
+      DT = { runs, byNew };
+    }).catch((e) => { dtP = null; throw e; }));
+  }
+  function bsearch(arr, x, key) { let lo = 0, hi = arr.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (key(arr[m]) <= x) lo = m; else hi = m - 1; } return arr[lo]; }
+  const newOrd = (p) => { const r = bsearch(DT.byNew, p, (r) => r.p); return r.s + r.n - 1 - (p - r.p); };
+  const dayOf = (o) => bsearch(DT.runs, o, (r) => r.s).day;
+
+  /* ---------- 검색: 라틴 단어는 앞글자 일치, 한글은 2-gram 교집합 ---------- */
+  const decode = (d) => { const out = new Array(d.length); for (let i = 0, x = 0; i < d.length; i++) { x += d[i]; out[i] = x; } return out; };
+  function union(lists) {
+    if (lists.length < 2) return lists[0] || [];
+    const all = Int32Array.from(lists.flat()).sort(), out = [];
+    for (let i = 0; i < all.length; i++) if (!i || all[i] !== all[i - 1]) out.push(all[i]);
+    return out;
+  }
+  function intersect(a, b) { const out = []; for (let i = 0, j = 0; i < a.length && j < b.length;) { if (a[i] === b[j]) { out.push(a[i]); i++; j++; } else if (a[i] < b[j]) i++; else j++; } return out; }
+  const exact = (shard, tok) => getJSON("s/" + shard + ".json").then((s) => (Object.prototype.hasOwnProperty.call(s, tok) ? decode(s[tok]) : []));
+  async function search(q) {
+    q = q.toLowerCase();
+    const jobs = [];
+    for (const w of q.match(/[a-z0-9]+/g) || []) {
+      if (w.length === 1) jobs.push(exact("c" + fnv(w) % M.cb, w));
+      else jobs.push(getJSON("s/a" + fnv(w.slice(0, 2)) % M.lb + ".json").then((s) => union(Object.keys(s).filter((k) => k.startsWith(w)).map((k) => decode(s[k])))));
+    }
+    for (const r of q.match(/[가-힣]+/g) || []) {
+      if (r.length === 1) jobs.push(exact("c" + fnv(r) % M.cb, r));
+      else for (let i = 0; i + 1 < r.length; i++) jobs.push(exact("h" + fnv(r.slice(i, i + 2)) % M.hb, r.slice(i, i + 2)));
+    }
+    if (!jobs.length) return [];
+    const lists = (await Promise.all(jobs)).sort((a, b) => a.length - b.length);
+    return lists.reduce((acc, l) => intersect(acc, l));
   }
 
-  /* ---------- 목록 ---------- */
+  /* ---------- 목록: 보이는 근처 행만 그리는 가상 목록 ---------- */
   const listEl = $("#list"), qEl = $("#q");
+  const OVER = 700, MAXROWS = 80;
+  const L = { groups: [], heads: new Set(), S: 0, h: null, off: null, est: 0, hEst: 90, a: 0, b: 0, nodes: [], seq: 0, top: null, bot: null, win: null, w: 0, lt: 0, raf: 0 };
 
-  function haystack(t) {
-    const f = fieldMeta(t.field);
-    return [t.term, t.ko, t.summary, t.without, t.with, t.prompt, t.source, f.ko, f.en].join("\n").toLowerCase();
-  }
-  function filtered() {
-    const q = state.q.trim().toLowerCase();
-    return TERMS.filter((t) => (state.field === "all" || t.field === state.field) && (!q || t._hay.includes(q)));
-  }
   function cardHtml(t) {
     const f = fieldMeta(t.field);
-    return '<a class="entry" href="#' + t.id + '">' +
+    return '<a class="entry" href="#' + esc(t.id) + '">' +
       '<div class="e-text"><h3 class="e-term">' + esc(t.term) + "</h3>" +
       (t.ko ? '<p class="e-ko">' + esc(t.ko) + "</p>" : "") +
       '<p class="e-sum">' + esc(t.summary) + "</p>" +
       '<p class="e-meta">' + esc(f.ko) + ", " + esc(t.added) + " 추가</p></div>" +
-      '<div class="e-viz" data-viz="' + t.id + '"></div></a>';
+      '<div class="e-viz"></div></a>';
   }
-  function mountVizIn(root, captions) {
-    root.querySelectorAll("[data-viz]").forEach((el) => {
-      const t = BYID[el.dataset.viz];
-      if (t) viz.mount(el, t.anim, { captions });
-    });
-  }
-  function renderList() {
-    viz.unmountAll(listEl);
-    const rows = filtered();
-    if (!rows.length) { listEl.innerHTML = '<p class="empty">맞는 용어가 없다. 검색어를 줄이거나 분야를 ‘전체’로 바꿔 보자.</p>'; return; }
-    if (state.sort === "new") {
-      const sorted = rows.slice().sort((a, b) => (a.added !== b.added ? (a.added < b.added ? 1 : -1) : b._n - a._n));
-      listEl.innerHTML = '<div class="entries list-flat">' + sorted.map(cardHtml).join("") + "</div>";
-    } else {
-      listEl.innerHTML = FIELDS.map((f) => {
-        const items = rows.filter((t) => t.field === f.id);
-        if (!items.length) return "";
-        return '<div class="group-h"><h2>' + esc(f.ko) + '</h2><span class="n">' + items.length + "개</span></div>" +
-          '<div class="entries">' + items.map(cardHtml).join("") + "</div>";
-      }).join("");
+  async function buildModel() {
+    const seq = ++L.seq, fs = fieldRanges(state.field), q = state.q.trim();
+    let groups;
+    try {
+      if (q) {
+        let ords = await search(q);
+        if (state.field !== "all") ords = ords.filter((o) => o >= fs[0].s && o < fs[0].s + fs[0].n);
+        if (state.sort === "new") {
+          await loadDates();
+          ords = ords.slice().sort((a, b) => dayOf(b) - dayOf(a) || b - a);
+          groups = [{ f: null, n: ords.length, at: (k) => ords[k] }];
+        } else groups = fs.map((f) => { const sub = ords.filter((o) => o >= f.s && o < f.s + f.n); return { f, n: sub.length, at: (k) => sub[k] }; });
+      } else if (state.sort === "new") {
+        if (state.field === "all") { await loadDates(); groups = [{ f: null, n: M.total, at: newOrd }]; }
+        else groups = [{ f: null, n: fs[0].n, at: (k) => fs[0].s + fs[0].n - 1 - k }];
+      } else groups = fs.map((f) => ({ f, n: f.n, at: (k) => f.s + k }));
+    } catch (e) {
+      console.error(e);
+      if (seq === L.seq) { clearList(); listEl.innerHTML = '<p class="empty">목록을 불러오지 못했다. 잠시 뒤 다시 시도해 보자.</p>'; }
+      return;
     }
-    mountVizIn(listEl, true);
+    if (seq !== L.seq) return;
+    setModel(groups.filter((g) => g.n));
   }
+  function clearList() { L.nodes.forEach((n) => viz.unmountAll(n)); L.nodes = []; L.S = 0; listEl.innerHTML = ""; }
+  function setModel(groups) {
+    clearList();
+    if (!groups.length) { listEl.innerHTML = '<p class="empty">맞는 용어가 없다. 검색어를 줄이거나 분야를 ‘전체’로 바꿔 보자.</p>'; return; }
+    let S = 0;
+    groups.forEach((g) => { g.slot = S; S += g.n + (g.f ? 1 : 0); });
+    Object.assign(L, { groups, S, h: new Float32Array(S), off: new Float64Array(S + 1), a: 0, b: 0, heads: new Set(groups.filter((g) => g.f).map((g) => g.slot)) });
+    listEl.innerHTML = '<div class="vlist' + (groups[0].f ? "" : " list-flat") + '"><div class="vsp"></div><div class="vwin"></div><div class="vsp"></div></div>';
+    [L.top, L.win, L.bot] = listEl.querySelector(".vlist").children;
+    layout(); update();
+  }
+  function slotAt(i) {
+    let g = L.groups[0];
+    for (const x of L.groups) { if (x.slot <= i) g = x; else break; }
+    const k = i - g.slot - (g.f ? 1 : 0);
+    return k < 0 ? { g, head: true } : { g, o: g.at(k) };
+  }
+  function layout() {
+    const est = L.est || 220;
+    for (let i = 0, y = 0; i < L.S; i++) { L.off[i] = y; y += L.h[i] || (L.heads.has(i) ? L.hEst : est); L.off[i + 1] = y; }
+    L.top.style.height = L.off[L.a] + "px";
+    L.bot.style.height = (L.off[L.S] - L.off[L.b]) + "px";
+  }
+  function findSlot(y) { let lo = 0, hi = L.S - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (L.off[m] <= y) lo = m; else hi = m - 1; } return lo; }
+  function makeNode(i) {
+    const el = document.createElement("div");
+    el.className = "vrow";
+    const s = slotAt(i);
+    if (s.head) {
+      el.innerHTML = '<div class="group-h"><h2>' + esc(fieldMeta(s.g.f.id).ko) + '</h2><span class="n">' + s.g.n + "개</span></div>";
+    } else {
+      const t = ROWS.get(s.o);
+      if (!t) { el.classList.add("vph"); el.style.height = (L.h[i] || L.est || 220) + "px"; el.dataset.o = s.o; return el; }
+      el.innerHTML = cardHtml(t);
+      viz.mount(el.querySelector(".e-viz"), t.anim, { captions: true });
+    }
+    return el;
+  }
+  const drop = (el) => { viz.unmountAll(el); el.remove(); };
+  function update() {
+    if (state.view !== "list" || !L.S) return;
+    for (let pass = 0; pass < 4; pass++) {
+      const base = listEl.getBoundingClientRect().top + window.scrollY;
+      const y = window.scrollY - base;
+      let a = findSlot(Math.max(0, y - OVER)), b = Math.min(L.S, findSlot(y + window.innerHeight + OVER) + 1);
+      if (b - a > MAXROWS) b = a + MAXROWS;
+      if (a >= L.b || b <= L.a) { L.nodes.forEach(drop); L.nodes = []; L.a = L.b = a; }
+      while (L.a < a) { drop(L.nodes.shift()); L.a++; }
+      while (L.b > b) { drop(L.nodes.pop()); L.b--; }
+      while (L.a > a) { const n = makeNode(--L.a); L.win.prepend(n); L.nodes.unshift(n); }
+      while (L.b < b) { const n = makeNode(L.b++); L.win.append(n); L.nodes.push(n); }
+      L.top.style.height = L.off[L.a] + "px";
+      L.bot.style.height = (L.off[L.S] - L.off[L.b]) + "px";
+      if (!measure(y)) break;
+    }
+    // 스크롤 중에도 80ms마다 한 번은 보이는 묶음을 받는다 (멈출 때까지 미루면 빠르게 넘길 때 빈 줄만 남는다)
+    if (!L.lt) L.lt = setTimeout(() => { L.lt = 0; loadVisible(); }, 80);
+  }
+  // 그린 행의 실제 높이를 기록하고, 위쪽 높이가 바뀌어 화면이 밀리면 스크롤로 되돌린다
+  function measure(y) {
+    let changed = false, sum = 0, cnt = 0;
+    L.nodes.forEach((n, j) => {
+      if (n.classList.contains("vph")) return;
+      const i = L.a + j, h = n.offsetHeight;
+      if (!L.heads.has(i)) { sum += h; cnt++; }
+      if (h && Math.abs(L.h[i] - h) > 0.5) { L.h[i] = h; changed = true; }
+    });
+    if (!L.est && cnt) { L.est = Math.round(sum / cnt); changed = true; }
+    if (!changed) return false;
+    const anchor = findSlot(Math.max(0, y)), before = L.off[anchor];
+    layout();
+    const d = L.off[anchor] - before;
+    if (d && y > 0) window.scrollBy(0, d);
+    return true;
+  }
+  function loadVisible() {
+    const need = new Set();
+    L.nodes.forEach((n) => { if (n.dataset.o) need.add(Math.floor(Number(n.dataset.o) / M.chunk)); });
+    if (!need.size) return;
+    const seq = L.seq;
+    Promise.all([...need].map(loadChunk)).then(() => {
+      if (seq !== L.seq) return;
+      L.nodes.forEach((n, j) => { if (n.dataset.o && ROWS.has(Number(n.dataset.o))) { const m = makeNode(L.a + j); n.replaceWith(m); L.nodes[j] = m; } });
+      update();
+    }).catch((e) => console.error(e));
+  }
+  window.addEventListener("scroll", () => { if (!L.raf) L.raf = requestAnimationFrame(() => { L.raf = 0; update(); }); }, { passive: true });
+  window.addEventListener("resize", () => {
+    if (!L.S || window.innerWidth === L.w) return;
+    L.w = window.innerWidth; L.h.fill(0); L.est = 0; layout(); update();
+  });
+
   function fieldChips(el, current, attr) {
-    const counts = { all: TERMS.length };
-    FIELDS.forEach((f) => { counts[f.id] = TERMS.filter((t) => t.field === f.id).length; });
+    const counts = { all: M.total };
+    M.fields.forEach((f) => { counts[f.id] = f.n; });
     el.innerHTML = [{ id: "all", ko: "전체" }].concat(FIELDS).map((f) =>
-      '<button type="button" class="chip" ' + attr + '="' + f.id + '" aria-pressed="' + (f.id === current) + '">' + esc(f.ko) + '<span class="n">' + counts[f.id] + "</span></button>").join("");
+      '<button type="button" class="chip" ' + attr + '="' + f.id + '" aria-pressed="' + (f.id === current) + '">' + esc(f.ko) + '<span class="n">' + (counts[f.id] || 0) + "</span></button>").join("");
   }
   function syncListControls() {
     document.querySelectorAll("[data-lf]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lf === state.field)));
@@ -121,47 +263,81 @@
     const el = $("#feature");
     if (!t) { el.hidden = true; return; }
     el.innerHTML = '<div class="feature-text"><p class="feature-k">새로 들어온 용어</p>' +
-      '<h2><a href="#' + t.id + '">' + esc(t.term) + "</a></h2>" + (t.ko ? '<p class="feature-ko">' + esc(t.ko) + "</p>" : "") +
-      '<p class="feature-sum">' + esc(t.summary) + '</p><p class="feature-cta"><a class="btn primary" href="#' + t.id + '">자세히 보기</a><a class="btn" href="#/cards">플래시카드</a><a class="btn" href="#/quiz">퀴즈</a></p></div>' +
-      '<div class="feature-viz" data-viz="' + t.id + '"></div>';
-    mountVizIn(el, true);
+      '<h2><a href="#' + esc(t.id) + '">' + esc(t.term) + "</a></h2>" + (t.ko ? '<p class="feature-ko">' + esc(t.ko) + "</p>" : "") +
+      '<p class="feature-sum">' + esc(t.summary) + '</p><p class="feature-cta"><a class="btn primary" href="#' + esc(t.id) + '">자세히 보기</a><a class="btn" href="#/cards">플래시카드</a><a class="btn" href="#/quiz">퀴즈</a></p></div>' +
+      '<div class="feature-viz"></div>';
+    viz.mount($(".feature-viz", el), t.anim, { captions: true });
   }
 
-  /* ---------- 상세 ---------- */
+  /* ---------- 상세: 해당 샤드 하나만 받는다. 링크 위치는 빌드 때 계산해 둔다 ---------- */
   const termEl = $("#view-term");
-  function renderTerm(id) {
-    const t = BYID[id], f = fieldMeta(t.field);
-    const order = TERMS.slice().sort((a, b) => FIELDS.findIndex((x) => x.id === a.field) - FIELDS.findIndex((x) => x.id === b.field) || a._n - b._n);
-    const k = order.indexOf(t), prev = order[(k - 1 + order.length) % order.length], next = order[(k + 1) % order.length];
-    const rel = (t.related || []).map((r) => BYID[r]).filter(Boolean);
+  let CUR = null;
+  function linked(text, links) {
+    let h = "", i = 0;
+    (links || []).forEach(([s, l, id]) => { h += esc(text.slice(i, s)) + '<a class="xref" href="#' + esc(id) + '">' + esc(text.substr(s, l)) + "</a>"; i = s + l; });
+    return h + esc(text.slice(i));
+  }
+  function renderTerm(t) {
+    const f = fieldMeta(t.field), [prev, next] = t.nav, L2 = t.links || {};
+    CUR = t;
     termEl.innerHTML =
       '<div class="term-band"><div class="term-band-in">' +
       '<a class="back" href="#/">← 용어집</a>' +
       '<p class="term-kicker">' + esc(f.ko) + "</p>" +
       "<h1>" + esc(t.term) + "</h1>" +
       (t.ko ? '<p class="term-ko">' + esc(t.ko) + "</p>" : "") +
-      '<p class="term-sum">' + linkify(t.summary, t.id) + "</p>" +
-      '<div class="term-viz"><div data-viz="' + t.id + '"></div></div></div></div>' +
+      '<p class="term-sum">' + linked(t.summary, L2.summary) + "</p>" +
+      '<div class="term-viz"><div class="term-viz-host"></div></div></div></div>' +
       '<article class="term">' +
-      '<div class="compare"><div class="without"><h2>없을 때</h2><p>' + linkify(t.without, t.id) + '</p></div><div class="with"><h2>있을 때</h2><p>' + linkify(t.with, t.id) + "</p></div></div>" +
-      '<section class="prompt"><div class="prompt-top"><h2 class="block-h">AI에게 이렇게</h2><button type="button" class="copy" data-copy="' + t.id + '">복사</button></div>' +
+      '<div class="compare"><div class="without"><h2>없을 때</h2><p>' + linked(t.without, L2.without) + '</p></div><div class="with"><h2>있을 때</h2><p>' + linked(t.with, L2.with) + "</p></div></div>" +
+      '<section class="prompt"><div class="prompt-top"><h2 class="block-h">AI에게 이렇게</h2><button type="button" class="copy" data-copy="' + esc(t.id) + '">복사</button></div>' +
       '<p class="prompt-text">' + esc(t.prompt) + "</p></section>" +
-      (rel.length ? '<section class="related"><h2 class="block-h">같이 보면</h2><div class="chips">' + rel.map((r) => '<a class="chip" href="#' + r.id + '">' + esc(r.term) + "</a>").join("") + "</div></section>" : "") +
+      (t.rel.length ? '<section class="related"><h2 class="block-h">같이 보면</h2><div class="chips">' + t.rel.map(([id, term]) => '<a class="chip" href="#' + esc(id) + '">' + esc(term) + "</a>").join("") + "</div></section>" : "") +
       '<p class="meta">출처 ' + esc(t.source) + " · " + esc(t.added) + " 추가</p>" +
-      '<nav class="pager" aria-label="이전·다음 용어"><a href="#' + prev.id + '"><small>← 이전</small><span>' + esc(prev.term) + '</span></a><a class="next" href="#' + next.id + '"><small>다음 →</small><span>' + esc(next.term) + "</span></a></nav>" +
+      '<nav class="pager" aria-label="이전·다음 용어"><a href="#' + esc(prev[0]) + '"><small>← 이전</small><span>' + esc(prev[1]) + '</span></a><a class="next" href="#' + esc(next[0]) + '"><small>다음 →</small><span>' + esc(next[1]) + "</span></a></nav>" +
       "</article>";
-    mountVizIn(termEl, true);
+    viz.mount($(".term-viz-host", termEl), t.anim, { captions: true });
     document.title = t.term + " · WTF Words";
   }
 
-  /* ---------- 플래시카드 ---------- */
+  /* ---------- 플래시카드: 섞은 ord 순서에서 필요한 만큼만 행을 받는다 ---------- */
   const cardsEl = $("#view-cards");
-  const fc = { deck: [], i: 0, flipped: false };
-  function cardsPool() {
-    const c = store.cards;
-    return TERMS.filter((t) => (c.field === "all" || t.field === c.field) && (!c.onlyNew || !c.known.includes(t.id))).map((t) => t.id);
+  const fc = { order: null, p: 0, list: [], tail: [], i: 0, flipped: false, total: 0, seq: 0, busy: false };
+  const fcAt = (i) => (!fc.order ? undefined : i < fc.list.length ? fc.list[i] : fc.p >= fc.order.length ? fc.tail[i - fc.list.length] : undefined);
+  async function fcEnsure(k) {
+    const seq = fc.seq;
+    while (seq === fc.seq && fc.list.length <= k && fc.p < fc.order.length) {
+      const batch = Array.from(fc.order.subarray(fc.p, fc.p + 6));
+      const rs = await rowsOf(batch);
+      if (seq !== fc.seq) return;
+      fc.p += batch.length;
+      rs.forEach((t) => { if (t && !(store.cards.onlyNew && known.has(t.id))) fc.list.push(t.id); });
+    }
+    if (fc.p >= fc.order.length) fc.total = fc.list.length + fc.tail.length;
   }
-  function cardsStart() { fc.deck = shuffle(cardsPool()); fc.i = 0; fc.flipped = false; renderCards(); }
+  async function resolveKnownFields() {
+    // 예전 기록(v1)에는 분야가 없어서 상세 샤드로 한 번 채운다. 사라진 용어는 기록에서 뺀다
+    const miss = [...known].filter((id) => !store.cards.kf[id]);
+    if (!miss.length) return;
+    const recs = await Promise.all(miss.map((id) => loadTerm(id).catch(() => undefined)));
+    recs.forEach((r, i) => { if (r) store.cards.kf[miss[i]] = r.field; else if (r === null) known.delete(miss[i]); });
+    save();
+  }
+  async function cardsStart() {
+    const c = store.cards, seq = ++fc.seq;
+    cardsEl.innerHTML = '<div class="study"><h1>플래시카드</h1><p class="lead">카드를 섞는 중…</p></div>';
+    await resolveKnownFields();
+    if (seq !== fc.seq) return;
+    const fs = fieldRanges(c.field), n = fs.reduce((s, f) => s + f.n, 0), order = new Int32Array(n);
+    let j = 0;
+    fs.forEach((f) => { for (let o = f.s; o < f.s + f.n; o++) order[j++] = o; });
+    for (let i = n - 1; i > 0; i--) { const r = Math.floor(Math.random() * (i + 1)); const x = order[i]; order[i] = order[r]; order[r] = x; }
+    let kn = 0;
+    if (c.onlyNew) known.forEach((id) => { if (c.field === "all" || c.kf[id] === c.field) kn++; });
+    Object.assign(fc, { order, p: 0, list: [], tail: [], i: 0, flipped: false, total: Math.max(0, n - kn) });
+    await fcEnsure(1);
+    if (seq === fc.seq) renderCards();
+  }
   function mask(text, t) {
     let out = text;
     const names = [t.term, t.ko].concat(t.term.split(/[^A-Za-z]+/).filter((w) => w.length >= 3 && !/^(vs|the|and|time)$/i.test(w)));
@@ -173,13 +349,13 @@
   function renderCards() {
     const c = store.cards;
     viz.unmountAll(cardsEl);
-    const total = fc.deck.length, cur = fc.deck[fc.i], t = BYID[cur];
-    const knownN = c.known.length;
+    const total = fc.total, cur = fcAt(fc.i), t = cur && BYID.get(cur);
+    const knownN = known.size;
     let stage;
     if (!total) {
       stage = '<div class="done"><h2>남은 카드가 없다</h2><p>이 분야는 전부 ‘알아요’로 표시했다. ‘모르는 것만’을 끄거나 기록을 지우면 다시 나온다.</p></div>';
-    } else if (fc.i >= total) {
-      stage = '<div class="done"><h2>한 바퀴 끝</h2><p>지금까지 ‘알아요’ ' + knownN + "개 / 전체 " + TERMS.length + '개</p><div class="cta"><button type="button" class="btn primary" data-act="restart">다시 섞어서 시작</button><a class="btn" href="#/quiz">퀴즈로 확인하기</a></div></div>';
+    } else if (fc.i >= total || !t) {
+      stage = '<div class="done"><h2>한 바퀴 끝</h2><p>지금까지 ‘알아요’ ' + knownN + "개 / 전체 " + M.total + '개</p><div class="cta"><button type="button" class="btn primary" data-act="restart">다시 섞어서 시작</button><a class="btn" href="#/quiz">퀴즈로 확인하기</a></div></div>';
     } else {
       const f = fieldMeta(t.field);
       const termSide = '<p class="k">' + esc(f.ko) + '</p><p class="big">' + esc(t.term) + (t.ko ? "<small>" + esc(t.ko) + "</small>" : "") + "</p>";
@@ -191,7 +367,7 @@
       stage =
         '<div class="flash"><div class="flash-card' + (fc.flipped ? " is-flipped" : "") + '" data-act="flip" role="button" tabindex="0" aria-label="카드 뒤집기">' +
         '<div class="face face-front"><div class="face-pad">' + front + "</div></div>" +
-        '<div class="face face-back"><div class="face-pad">' + backHead + '<p class="more"><a href="#' + t.id + '">자세히 보기 →</a></p></div><div data-viz="' + t.id + '"></div></div>' +
+        '<div class="face face-back"><div class="face-pad">' + backHead + '<p class="more"><a href="#' + esc(t.id) + '">자세히 보기 →</a></p></div><div class="card-viz"></div></div>' +
         "</div></div>" +
         '<div class="actions"><button type="button" class="btn" data-act="again">← 다시</button><button type="button" class="btn" data-act="flip">뒤집기</button><button type="button" class="btn known" data-act="known">알아요 →</button></div>';
     }
@@ -206,44 +382,71 @@
       '<div class="progress"><span>' + Math.min(fc.i + (total && fc.i < total ? 1 : 0), total) + " / " + total + '</span><span class="bar"><i style="width:' + pct + '%"></i></span><span>알아요 ' + knownN + "</span></div>" +
       stage + "</div>";
     fieldChips($("#cardChips"), c.field, "data-cf");
-    mountVizIn(cardsEl, true);
+    const host = $(".card-viz", cardsEl);
+    if (host && t) viz.mount(host, t.anim, { captions: true });
   }
-  function cardsAct(act) {
-    const c = store.cards, id = fc.deck[fc.i];
+  async function cardsAct(act) {
+    const c = store.cards, id = fcAt(fc.i);
     if (act === "flip" && id) { fc.flipped = !fc.flipped; const el = $(".flash-card", cardsEl); if (el) el.classList.toggle("is-flipped", fc.flipped); return; }
-    if ((act === "known" || act === "again") && id) {
-      c.known = c.known.filter((x) => x !== id); c.again = c.again.filter((x) => x !== id);
-      if (act === "known") c.known.push(id);
-      else { c.again.push(id); if (fc.deck.indexOf(id, fc.i + 1) < 0) fc.deck.push(id); }
-      save(); fc.i += 1; fc.flipped = false; renderCards(); return;
+    if ((act === "known" || act === "again") && id && !fc.busy) {
+      known.delete(id); again.delete(id);
+      if (act === "known") { known.add(id); c.kf[id] = BYID.get(id).field; }
+      else {
+        again.add(id);
+        if (fc.tail.indexOf(id, Math.max(0, fc.i + 1 - fc.list.length)) < 0) { fc.tail.push(id); fc.total += 1; }
+      }
+      save(); fc.i += 1; fc.flipped = false;
+      fc.busy = true;
+      try { await fcEnsure(fc.i + 1); } finally { fc.busy = false; }
+      renderCards(); return;
     }
     if (act === "restart") { cardsStart(); return; }
-    if (act === "reset") { c.known = []; c.again = []; save(); cardsStart(); }
+    if (act === "reset") { known.clear(); again.clear(); c.kf = {}; save(); cardsStart(); }
   }
 
-  /* ---------- 퀴즈 ---------- */
+  /* ---------- 퀴즈: 정답 10개가 든 행 묶음만 받아 그 안에서 보기를 고른다 ---------- */
   const quizEl = $("#view-quiz");
-  const qz = { qs: [], i: 0, score: 0, picked: -1, wrong: [], running: false };
-  function quizStart() {
-    const z = store.quiz;
-    const pool = TERMS.filter((t) => z.field === "all" || t.field === z.field);
-    const n = Math.min(10, pool.length);
-    qz.qs = shuffle(pool).slice(0, n).map((t) => {
-      const kind = z.kind === "mix" ? (Math.random() < 0.5 ? "def" : "demo") : z.kind;
-      // 그림 문제에서 같은 프리셋끼리 보기로 나오면 그림만으로 가를 수 없다
-      const ok = (x) => x.id !== t.id && !(kind === "demo" && x.anim && t.anim && x.anim.preset === t.anim.preset);
-      const same = shuffle(TERMS.filter((x) => ok(x) && x.field === t.field));
-      const other = shuffle(TERMS.filter((x) => ok(x) && x.field !== t.field));
-      const opts = shuffle([t].concat(same.concat(other).slice(0, 3)));
-      return { id: t.id, kind, opts: opts.map((o) => o.id) };
-    });
-    Object.assign(qz, { i: 0, score: 0, picked: -1, wrong: [], running: true });
-    z.played += 1; save();
-    renderQuiz();
+  const qz = { qs: [], i: 0, score: 0, picked: -1, wrong: [], running: false, starting: false };
+  async function quizStart() {
+    if (qz.starting) return;
+    qz.starting = true;
+    try {
+      const z = store.quiz, fs = fieldRanges(z.field), n = fs.reduce((s, f) => s + f.n, 0);
+      const at = (k) => { for (const f of fs) { if (k < f.n) return f.s + k; k -= f.n; } return -1; };
+      const picked = new Set();
+      while (picked.size < Math.min(10, n)) picked.add(at(Math.floor(Math.random() * n)));
+      const ans = await rowsOf([...picked]);
+      // 보기 후보: 정답이 든 묶음들. 모자라면 옆 묶음을 더 받는다
+      const ks = new Set([...picked].map((o) => Math.floor(o / M.chunk)));
+      const last = Math.floor((M.total - 1) / M.chunk);
+      if (M.total > 4) for (const k of [...ks]) { const lo = k * M.chunk, hi = Math.min(M.total, lo + M.chunk); if (hi - lo < 8) { if (k > 0) ks.add(k - 1); if (k < last) ks.add(k + 1); } }
+      await Promise.all([...ks].map(loadChunk));
+      const pool = [];
+      ks.forEach((k) => { for (let o = k * M.chunk; o < Math.min(M.total, (k + 1) * M.chunk); o++) if (ROWS.has(o)) pool.push(ROWS.get(o)); });
+      qz.qs = shuffle(ans).map((t) => {
+        const kind = z.kind === "mix" ? (Math.random() < 0.5 ? "def" : "demo") : z.kind;
+        // 그림 문제에서 같은 프리셋끼리 보기로 나오면 그림만으로 가를 수 없다
+        const ok = (x) => x.id !== t.id && !(kind === "demo" && x.anim && t.anim && x.anim.preset === t.anim.preset);
+        const same = shuffle(pool.filter((x) => ok(x) && x.field === t.field));
+        const other = shuffle(pool.filter((x) => ok(x) && x.field !== t.field));
+        const opts = shuffle([t].concat(same.concat(other).slice(0, 3)));
+        return { id: t.id, kind, opts: opts.map((o) => o.id) };
+      });
+      Object.assign(qz, { i: 0, score: 0, picked: -1, wrong: [], running: true });
+      z.played += 1; save();
+      if (state.view === "quiz") renderQuiz();
+    } catch (e) { console.error(e); } finally { qz.starting = false; }
   }
+  const missTried = new Set();
   function quizSetup() {
     const z = store.quiz, acc = z.answered ? Math.round(100 * z.correct / z.answered) : 0;
-    const misses = Object.entries(z.miss).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, n]) => BYID[id] && '<li><a href="#' + id + '">' + esc(BYID[id].term) + '</a><p class="kbd">' + n + "번 틀림</p></li>").filter(Boolean).join("");
+    const top = Object.entries(z.miss).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const lack = top.map(([id]) => id).filter((id) => !nameOf(id) && !missTried.has(id));
+    if (lack.length) {
+      lack.forEach((id) => missTried.add(id));
+      Promise.all(lack.map((id) => loadTerm(id).catch(() => null))).then(() => { if (state.view === "quiz" && !qz.running) renderQuiz(); });
+    }
+    const misses = top.map(([id, n]) => nameOf(id) && '<li><a href="#' + esc(id) + '">' + esc(nameOf(id).term) + '</a><p class="kbd">' + n + "번 틀림</p></li>").filter(Boolean).join("");
     return '<div class="study-bar"><div class="chips" id="quizChips"></div>' +
       '<div class="seg" role="group" aria-label="문제 종류">' +
       [["mix", "섞어서"], ["def", "뜻 보고"], ["demo", "그림 보고"]].map(([k, l]) => '<button type="button" data-kind="' + k + '" aria-pressed="' + (z.kind === k) + '">' + l + "</button>").join("") +
@@ -254,20 +457,21 @@
   }
   function renderQuiz() {
     viz.unmountAll(quizEl);
-    let body;
+    let body, demo = null;
     if (!qz.running) body = quizSetup();
     else if (qz.i >= qz.qs.length) {
       const n = qz.qs.length, pct = Math.round(100 * qz.score / n);
       body = '<div class="done"><h2>' + qz.score + " / " + n + "</h2><p>" + (pct === 100 ? "전부 맞혔다." : "틀린 용어는 아래에서 다시 보자.") + " 최고 점수 " + store.quiz.best + "%</p>" +
-        (qz.wrong.length ? '<ul class="review">' + qz.wrong.map((id) => '<li><a href="#' + id + '">' + esc(BYID[id].term) + "</a><p>" + esc(BYID[id].summary) + "</p></li>").join("") + "</ul>" : "") +
+        (qz.wrong.length ? '<ul class="review">' + qz.wrong.map((id) => '<li><a href="#' + esc(id) + '">' + esc(BYID.get(id).term) + "</a><p>" + esc(BYID.get(id).summary) + "</p></li>").join("") + "</ul>" : "") +
         '<div class="cta" style="margin-top:28px"><button type="button" class="btn primary" data-act="qstart">한 판 더 <kbd>Enter</kbd></button><button type="button" class="btn" data-act="qhome">설정으로</button></div></div>';
     } else {
-      const q = qz.qs[qz.i], t = BYID[q.id], done = qz.picked >= 0;
+      const q = qz.qs[qz.i], t = BYID.get(q.id), done = qz.picked >= 0;
+      if (q.kind !== "def") demo = t;
       const ask = q.kind === "def"
         ? '<div class="face-pad"><p class="ask">이 설명에 맞는 용어는?</p><p class="def">' + mask(t.summary, t) + "</p></div>"
-        : '<div class="face-pad"><p class="ask">이 그림이 보여 주는 용어는? 왼쪽이 없을 때, 오른쪽이 있을 때다.</p></div><div data-viz="' + t.id + '"></div>';
+        : '<div class="face-pad"><p class="ask">이 그림이 보여 주는 용어는? 왼쪽이 없을 때, 오른쪽이 있을 때다.</p></div><div class="quiz-viz"></div>';
       const opts = q.opts.map((id, k) => {
-        const o = BYID[id];
+        const o = BYID.get(id);
         let c = "opt";
         if (done && id === q.id) c += " right"; else if (done && k === qz.picked) c += " wrong";
         return '<button type="button" class="' + c + '" data-pick="' + k + '"' + (done ? " disabled" : "") + '><span class="num">' + (k + 1) + '</span><span><span class="nm">' + esc(o.term) + "</span>" + (o.ko ? ' <span class="ko">' + esc(o.ko) + "</span>" : "") + "</span></button>";
@@ -279,7 +483,7 @@
     }
     quizEl.innerHTML = '<div class="study"><h1>퀴즈</h1><p class="lead">뜻이나 그림을 보고 네 개 중 맞는 용어를 고른다. 점수와 자주 틀린 용어는 이 브라우저에 남는다.</p>' + body + "</div>";
     if (!qz.running) fieldChips($("#quizChips"), store.quiz.field, "data-qf");
-    mountVizIn(quizEl, true);
+    if (demo) viz.mount($(".quiz-viz", quizEl), demo.anim, { captions: true });
   }
   function quizPick(k) {
     if (!qz.running || qz.i >= qz.qs.length || qz.picked >= 0) return;
@@ -294,12 +498,19 @@
   /* ---------- 라우팅 ---------- */
   const views = { list: $("#view-list"), term: termEl, cards: cardsEl, quiz: quizEl };
   history.scrollRestoration = "manual";
-  function route() {
-    const h = decodeURIComponent(location.hash.slice(1));
-    let name = "list", id = null;
+  let routeSeq = 0;
+  async function route() {
+    const seq = ++routeSeq;
+    let h = "";
+    try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { h = ""; }
+    let name = "list", rec = null;
     if (h === "/cards") name = "cards";
     else if (h === "/quiz") name = "quiz";
-    else if (h && h !== "/" && BYID[h]) { name = "term"; id = h; }
+    else if (h && h !== "/") {
+      rec = await loadTerm(h).catch((e) => { console.error(e); return null; });
+      if (seq !== routeSeq) return;
+      if (rec) name = "term";
+    }
     if (state.view === "list" && name !== "list") state.listY = window.scrollY;
     ["term", "cards", "quiz"].forEach((v) => { if (v !== name) { viz.unmountAll(views[v]); views[v].innerHTML = ""; } });
     Object.keys(views).forEach((v) => { views[v].hidden = v !== name; });
@@ -307,9 +518,9 @@
       if (a.dataset.nav === (name === "term" ? "list" : name)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     const was = state.view; state.view = name;
-    if (name === "list") { document.title = "WTF Words"; if (was && was !== "list") window.scrollTo(0, state.listY); }
+    if (name === "list") { document.title = "WTF Words"; if (was && was !== "list") window.scrollTo(0, state.listY); update(); }
     else {
-      if (name === "term") renderTerm(id);
+      if (name === "term") renderTerm(rec);
       if (name === "cards") { document.title = "플래시카드 · WTF Words"; cardsStart(); }
       if (name === "quiz") { document.title = "퀴즈 · WTF Words"; qz.running = false; renderQuiz(); }
       window.scrollTo(0, 0);
@@ -329,10 +540,10 @@
     if (!el || (link && el.contains(link))) return;
     const d = el.dataset;
     if (d.copy) {
-      copyText(BYID[d.copy].prompt).then(() => { el.textContent = "복사됨"; }).catch(() => { el.textContent = "복사 실패"; })
+      copyText(CUR && CUR.id === d.copy ? CUR.prompt : "").then(() => { el.textContent = "복사됨"; }).catch(() => { el.textContent = "복사 실패"; })
         .finally(() => setTimeout(() => { if (el.isConnected) el.textContent = "복사"; }, 1400));
-    } else if (d.lf) { state.field = d.lf; syncListControls(); renderList(); }
-    else if (d.sort) { state.sort = d.sort; syncListControls(); renderList(); }
+    } else if (d.lf) { state.field = d.lf; syncListControls(); buildModel(); }
+    else if (d.sort) { state.sort = d.sort; syncListControls(); buildModel(); }
     else if (d.cf) { store.cards.field = d.cf; save(); cardsStart(); }
     else if (d.dir) { store.cards.dir = d.dir; save(); fc.flipped = false; renderCards(); }
     else if (d.qf) { store.quiz.field = d.qf; save(); renderQuiz(); }
@@ -345,14 +556,15 @@
     else if (e.target.closest("a")) return;
     else cardsAct(d.act);
   });
-  qEl.addEventListener("input", () => { state.q = qEl.value; renderList(); });
+  let qTimer = 0;
+  qEl.addEventListener("input", () => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = qEl.value; buildModel(); }, 120); });
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = document.activeElement && document.activeElement.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA") return;
     if (state.view === "list" && e.key === "/") { e.preventDefault(); qEl.focus(); return; }
     if (state.view === "cards") {
-      if (e.key === " " || e.key === "Enter") { e.preventDefault(); cardsAct(fc.i >= fc.deck.length ? "restart" : "flip"); }
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); cardsAct(fc.order && fc.i >= fc.total ? "restart" : "flip"); }
       else if (e.key === "ArrowRight") cardsAct("known");
       else if (e.key === "ArrowLeft") cardsAct("again");
     }
@@ -367,20 +579,18 @@
   });
   window.addEventListener("hashchange", route);
 
-  /* ---------- 시작 ---------- */
-  fetch("terms.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((data) => {
-    if (!Array.isArray(data)) throw new Error("terms.json은 배열이어야 한다");
-    TERMS = data.map((t, i) => Object.assign({}, t, { _n: i + 1 }));
-    TERMS.forEach((t) => { BYID[t.id] = t; t._hay = haystack(t); });
-    buildAliases();
-    const last = TERMS.reduce((m, t) => (t.added > m ? t.added : m), "");
-    $("#stats").innerHTML = "<div><dt>용어</dt><dd>" + TERMS.length + "</dd></div><div><dt>분야</dt><dd>" + FIELDS.length + "</dd></div><div><dt>마지막 추가</dt><dd>" + esc(last.slice(5).replace("-", ".")) + "</dd></div>";
-    renderFeature(TERMS.filter((t) => t.added === last).pop());
+  /* ---------- 시작: manifest와 최근 50개만으로 첫 화면을 그린다 ---------- */
+  fetch("data/manifest.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("manifest " + r.status); return r.json(); }).then(async (m) => {
+    M = m; L.w = window.innerWidth;
+    const recent = await getJSON("recent.json");
+    const rows = recent.map((a) => addRow(a[0], a.slice(1)));
+    $("#stats").innerHTML = "<div><dt>용어</dt><dd>" + M.total.toLocaleString("ko-KR") + "</dd></div><div><dt>분야</dt><dd>" + FIELDS.length + "</dd></div><div><dt>마지막 추가</dt><dd>" + esc(M.last.slice(5).replace("-", ".")) + "</dd></div>";
+    renderFeature(rows[0]);
     fieldChips($("#fieldChips"), state.field, "data-lf");
-    renderList();
     route();
+    buildModel();
   }).catch((err) => {
-    listEl.innerHTML = '<p class="empty">terms.json을 불러오지 못했다. 파일을 직접 열었다면 정적 서버로 열어 보자.</p>';
+    listEl.innerHTML = '<p class="empty">용어 데이터를 불러오지 못했다. 파일을 직접 열었다면 정적 서버로 열고, 로컬에서는 먼저 <code>node scripts/build.mjs</code>를 돌리자.</p>';
     console.error(err);
   });
 })();

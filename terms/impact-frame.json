@@ -1,0 +1,28 @@
+{
+  "id": "impact-frame",
+  "term": "Impact frame",
+  "ko": "임팩트 프레임",
+  "field": "game-direction",
+  "summary": "타격 순간 1~3프레임을 흑백 반전이나 실루엣, 집중선 그림으로 바꿔 끼워 충격을 과장하는 연출.",
+  "without": "강공격이 맞아도 화면은 평소 그림 그대로다. 필살기와 일반 공격이 이펙트 크기 말고는 구분되지 않는다.",
+  "with": "맞는 순간 화면이 반전되고 인물이 검은 실루엣으로 바뀌었다가 2~3프레임 뒤 돌아온다. 눈이 그 한 방을 따로 기억한다.",
+  "prompt": "필살기 마지막 타격에만 Impact frame을 넣어 줘. 3프레임 동안 흑백 반전과 실루엣, 집중선을 번갈아 보여 주고 일반 공격에는 쓰지 마.",
+  "source": "lauren",
+  "added": "2026-12-04",
+  "related": [
+    "contact-frame",
+    "hitstop",
+    "screen-shake-trauma"
+  ],
+  "anim": {
+    "preset": "impact",
+    "without": {
+      "caption": "맞아도 평소 그림 그대로다"
+    },
+    "with": {
+      "flash": 3,
+      "hitstop": 3,
+      "caption": "맞는 순간 반전 프레임을 끼운다"
+    }
+  }
+}

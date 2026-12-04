@@ -1,0 +1,27 @@
+{
+  "id": "vacuously-true",
+  "term": "Vacuously true",
+  "ko": "공허한 참",
+  "field": "misc",
+  "summary": "대상이 0개이거나 전제가 거짓이라 아무 내용 없이 참이 되는 명제.",
+  "without": "빈 큐에서 ‘모든 작업이 1초 안에 끝난다’ 테스트가 통과한다. CI는 초록인데 검사한 작업은 0건이다.",
+  "with": "검사 대상이 0건이면 테스트를 실패시킨다. 통과했다면 실제로 무언가를 확인했다는 뜻이 된다.",
+  "prompt": "이 속성 테스트에서 Vacuously true로 통과하는 빈 입력을 찾고 대상이 0건이면 실패하게 고쳐 줘.",
+  "source": "lauren",
+  "added": "2026-12-04",
+  "related": [
+    "liveness",
+    "chestertons-fence"
+  ],
+  "anim": {
+    "preset": "vacuous",
+    "without": {
+      "guard": false,
+      "caption": "대상 0건으로 테스트가 통과한다"
+    },
+    "with": {
+      "guard": true,
+      "caption": "대상이 없으면 실패로 처리한다"
+    }
+  }
+}

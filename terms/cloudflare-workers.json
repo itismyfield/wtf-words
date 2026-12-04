@@ -1,0 +1,28 @@
+{
+  "id": "cloudflare-workers",
+  "term": "Cloudflare Workers",
+  "ko": "클라우드플레어 워커스",
+  "field": "backend",
+  "summary": "사용자와 가까운 엣지 서버의 V8 아이솔레이트에서 코드를 돌리는 Cloudflare 런타임.",
+  "without": "모든 요청이 멀리 있는 오리진 서버 한 곳까지 갔다 온다. 해외 사용자는 그 왕복만큼 늦다.",
+  "with": "인증 확인과 라우팅, 캐시 응답을 사용자 근처에서 끝낸다. 오리진은 캐시에 없는 요청만 받는다.",
+  "prompt": "캐시 가능한 GET 요청을 Cloudflare Workers로 옮겨서 캐시에 있으면 엣지에서 응답하고 없을 때만 오리진을 호출해 줘.",
+  "source": "swyx",
+  "added": "2026-12-04",
+  "related": [
+    "durable-objects",
+    "feature-flag",
+    "observability"
+  ],
+  "anim": {
+    "preset": "edge",
+    "without": {
+      "edge": false,
+      "caption": "모든 요청이 오리진까지 간다"
+    },
+    "with": {
+      "edge": true,
+      "caption": "가까운 엣지가 답하고 미스만 오리진으로"
+    }
+  }
+}

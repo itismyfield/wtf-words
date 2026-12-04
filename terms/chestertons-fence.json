@@ -1,0 +1,27 @@
+{
+  "id": "chestertons-fence",
+  "term": "Chesterton's fence",
+  "ko": "체스터턴의 울타리",
+  "field": "misc",
+  "summary": "왜 있는지 모르는 것은 이유를 알아내기 전까지 없애지 말라는 원칙.",
+  "without": "쓸모없어 보이는 날짜 체크를 지웠더니 윤년 2월 29일에만 청구가 두 번 나간다.",
+  "with": "지우기 전에 커밋 기록과 호출 경로를 보고 이 코드가 막던 실패를 찾는다. 이유를 확인한 뒤에는 지워도 된다.",
+  "prompt": "이 가드를 지우기 전에 Chesterton's fence로 검토해서 막던 실패를 추측하지 말고 호출 경로와 커밋 기록에서 찾아 줘.",
+  "source": "가붕이",
+  "added": "2026-12-04",
+  "related": [
+    "bikeshedding",
+    "vacuously-true"
+  ],
+  "anim": {
+    "preset": "fence",
+    "without": {
+      "inspect": false,
+      "caption": "이유를 모른 채 지운다"
+    },
+    "with": {
+      "inspect": true,
+      "caption": "막던 실패를 먼저 찾는다"
+    }
+  }
+}

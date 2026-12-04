@@ -1,0 +1,28 @@
+{
+  "id": "diegetic-ui",
+  "term": "Diegetic UI",
+  "ko": "디제틱 UI",
+  "field": "game-ux",
+  "summary": "게임 세계 안에 실제로 있는 UI. 캐릭터도 그 정보를 볼 수 있다.",
+  "without": "체력바와 탄약 수가 화면 모서리에 떠 있다. 긴장되는 장면에서도 시선이 계속 구석으로 간다.",
+  "with": "체력은 헬멧 유리의 금으로, 탄약은 총 옆면 숫자로 보인다. 플레이어는 시선을 장면 안에 둔 채 상태를 읽는다.",
+  "prompt": "우주선 조종석을 Diegetic UI로 잡아서 산소와 속도는 계기판에 두고 위험할 때만 화면 위에 경고를 덧대 줘.",
+  "source": "가붕이",
+  "added": "2026-12-04",
+  "related": [
+    "affordance",
+    "progressive-disclosure",
+    "information-scent"
+  ],
+  "anim": {
+    "preset": "hud",
+    "without": {
+      "diegetic": false,
+      "caption": "체력바를 보려면 모서리를 봐야 한다"
+    },
+    "with": {
+      "diegetic": true,
+      "caption": "게이지가 캐릭터 몸에 붙어 있다"
+    }
+  }
+}

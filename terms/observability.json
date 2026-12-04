@@ -1,0 +1,29 @@
+{
+  "id": "observability",
+  "term": "Observability",
+  "ko": "관측 가능성",
+  "field": "backend",
+  "summary": "로그와 메트릭과 트레이스로 시스템 내부 상태를 밖에서 물어볼 수 있는 정도.",
+  "without": "장애가 나면 재현될 때까지 기다리는 수밖에 없다. ‘느리다’는 제보 말고는 증거가 없다.",
+  "with": "느린 요청 하나의 트레이스를 열면 어느 구간에서 몇 ms를 썼는지 나온다. 원인을 짐작하지 않고 찾는다.",
+  "prompt": "이 결제 API에 Observability를 최소한으로 붙여서 트레이스 id와 지연 히스토그램, 실패 로그를 남길 위치를 짚어 줘.",
+  "source": "swyx",
+  "added": "2026-12-04",
+  "related": [
+    "anomaly-detection",
+    "audit-log",
+    "chaos-engineering",
+    "perceived-latency"
+  ],
+  "anim": {
+    "preset": "trace",
+    "without": {
+      "spans": false,
+      "caption": "느리다는 것만 안다"
+    },
+    "with": {
+      "spans": true,
+      "caption": "트레이스가 느린 구간을 가리킨다"
+    }
+  }
+}

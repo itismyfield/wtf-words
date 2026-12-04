@@ -1,0 +1,29 @@
+{
+  "id": "linearizability",
+  "term": "Linearizability",
+  "ko": "선형화 가능성",
+  "field": "backend",
+  "summary": "동시 연산이 호출과 응답 사이 한 순간에 원자적으로 실행된 것처럼 보이는 일관성.",
+  "without": "쓰기 응답을 받은 뒤에 읽었는데 예전 값이 나온다. 다른 기기에서 보면 순서가 또 다르다.",
+  "with": "완료된 쓰기 뒤에 시작한 읽기는 그 값이나 더 새 값을 본다. 재고 차감 로직을 순서 걱정 없이 짠다.",
+  "prompt": "이 카운터 API에서 Linearizability가 깨지는 호출 순서를 예로 들고 지키려면 어디를 한 곳으로 모아야 하는지 알려 줘.",
+  "source": "lauren",
+  "added": "2026-12-04",
+  "related": [
+    "liveness",
+    "deadlock-freedom",
+    "durable-objects",
+    "event-sourcing"
+  ],
+  "anim": {
+    "preset": "stale",
+    "without": {
+      "leader": false,
+      "caption": "복제본에서 읽어 옛 값이 나온다"
+    },
+    "with": {
+      "leader": true,
+      "caption": "쓰기가 끝난 뒤의 읽기는 새 값을 본다"
+    }
+  }
+}

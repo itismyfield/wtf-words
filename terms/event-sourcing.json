@@ -1,0 +1,28 @@
+{
+  "id": "event-sourcing",
+  "term": "Event sourcing",
+  "ko": "이벤트 소싱",
+  "field": "backend",
+  "summary": "현재 값을 덮어쓰지 않고 사건 로그를 쌓은 뒤 재생해 상태를 만드는 방식.",
+  "without": "UPDATE 한 번에 이전 값이 사라진다. 잔액이 왜 이 숫자인지 아무도 설명하지 못한다.",
+  "with": "이벤트를 처음부터 재생하면 어느 시점의 상태든 다시 만든다. 잔액이 왜 이 숫자인지 이벤트 목록이 설명한다.",
+  "prompt": "주문 상태를 Event sourcing으로 모델링해서 생성·결제·취소 이벤트와 이를 현재 상태로 접는 함수를 보여 줘.",
+  "source": "swyx",
+  "added": "2026-12-04",
+  "related": [
+    "audit-log",
+    "idempotency-key",
+    "linearizability"
+  ],
+  "anim": {
+    "preset": "ledger",
+    "without": {
+      "mode": "overwrite-events",
+      "caption": "잔액을 덮어써 과정이 사라진다"
+    },
+    "with": {
+      "mode": "events",
+      "caption": "사건을 쌓고 원하는 시점까지 재생한다"
+    }
+  }
+}

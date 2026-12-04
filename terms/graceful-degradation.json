@@ -1,0 +1,28 @@
+{
+  "id": "graceful-degradation",
+  "term": "Graceful degradation",
+  "ko": "우아한 저하",
+  "field": "frontend-ux",
+  "summary": "일부 기능이 죽어도 핵심 기능은 낮은 수준으로 계속 돌게 하는 설계.",
+  "without": "추천 API 하나가 타임아웃 나면 상점 페이지 전체가 흰 화면이 된다. 결제 버튼까지 사라진다.",
+  "with": "추천 칸만 비고 검색과 결제는 그대로 동작한다. 사용자는 추천 목록이 안 보이는 것 말고는 차이를 모른다.",
+  "prompt": "추천 영역에 Graceful degradation을 적용해서 실패하면 그 칸만 숨기고 나머지 페이지는 그대로 둬 줘.",
+  "source": "lauren",
+  "added": "2026-12-04",
+  "related": [
+    "feature-flag",
+    "optimistic-ui",
+    "progressive-disclosure"
+  ],
+  "anim": {
+    "preset": "degrade",
+    "without": {
+      "isolate": false,
+      "caption": "추천 하나 죽자 페이지 전체가 멈춘다"
+    },
+    "with": {
+      "isolate": true,
+      "caption": "추천 칸만 숨기고 결제는 살린다"
+    }
+  }
+}

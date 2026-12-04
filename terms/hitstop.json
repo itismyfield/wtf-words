@@ -1,0 +1,28 @@
+{
+  "id": "hitstop",
+  "term": "Hitstop",
+  "ko": "히트스톱",
+  "field": "game-direction",
+  "summary": "공격이 맞는 순간 공격자와 피격자를 몇 프레임 멈추는 연출.",
+  "without": "이펙트와 데미지 숫자는 뜨는데 칼이 몸을 그냥 통과하는 것처럼 보인다.",
+  "with": "맞는 순간 2~6프레임 정지가 들어가 칼이 걸리는 손맛이 생긴다. 강공격일수록 정지를 길게 잡는다.",
+  "prompt": "강공격은 Contact frame에서 Hitstop 5프레임, 약공격은 2프레임이 걸리게 해 줘.",
+  "source": "lauren",
+  "added": "2026-12-04",
+  "related": [
+    "contact-frame",
+    "impact-frame",
+    "screen-shake-trauma"
+  ],
+  "anim": {
+    "preset": "impact",
+    "without": {
+      "hitstop": 0,
+      "caption": "맞아도 멈춤 없이 흘러간다"
+    },
+    "with": {
+      "hitstop": 5,
+      "caption": "맞는 순간 5프레임 멈춘다"
+    }
+  }
+}

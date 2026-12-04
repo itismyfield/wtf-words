@@ -1,0 +1,28 @@
+{
+  "id": "authn-vs-authz",
+  "term": "Authn vs Authz",
+  "ko": "인증과 인가",
+  "field": "backend",
+  "summary": "인증(Authn)은 누구인지 확인하고 인가(Authz)는 무엇을 해도 되는지 정한다.",
+  "without": "로그인만 하면 URL의 id를 바꿔 남의 청구서를 연다. ‘로그인했다’와 ‘권한이 있다’를 같은 검사로 처리했다.",
+  "with": "미들웨어는 신원만 확인하고 각 자원 핸들러가 소유자인지 따로 검사한다. 남의 문서 요청은 403을 받는다.",
+  "prompt": "이 라우트를 Authn vs Authz로 나눠서 세션으로 신원을 확인하고 문서 소유자만 수정하게 하는 인가 함수를 따로 둬 줘.",
+  "source": "swyx",
+  "added": "2026-12-04",
+  "related": [
+    "context-layer",
+    "audit-log",
+    "idempotency-key"
+  ],
+  "anim": {
+    "preset": "gate",
+    "without": {
+      "authz": false,
+      "caption": "로그인만 하면 남의 것도 열린다"
+    },
+    "with": {
+      "authz": true,
+      "caption": "자원마다 소유자인지 다시 묻는다"
+    }
+  }
+}

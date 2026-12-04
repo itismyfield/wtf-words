@@ -321,3 +321,8 @@ footer code { font-size: 13px; color: #fff; }
   .pane-st[data-st="1"]::before { animation: none; }
   .progress .bar i { transition: none; }
 }
+
+/* scale: 가상 목록 (행 묶음 래퍼는 여백을 품고, 아직 안 받은 행은 빈 줄로 둔다) */
+.vlist { overflow-anchor: none; }
+.vrow { display: flow-root; }
+.vph { border-bottom: 1px solid var(--rule); }

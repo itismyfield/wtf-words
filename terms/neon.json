@@ -1,0 +1,27 @@
+{
+  "id": "neon",
+  "term": "Neon",
+  "ko": "네온",
+  "field": "backend",
+  "summary": "스토리지와 컴퓨트를 분리한 서버리스 Postgres. 데이터베이스 브랜치를 몇 초 만에 만든다.",
+  "without": "프리뷰 배포들이 스테이징 DB 하나를 같이 쓴다. 한 PR의 마이그레이션 실험이 다른 PR의 테스트를 깨뜨린다.",
+  "with": "PR마다 copy-on-write 브랜치를 만들어 실데이터 사본에서 마이그레이션을 시험한다. main DB는 건드리지 않는다.",
+  "prompt": "프리뷰 배포마다 Neon 브랜치를 만들고 마이그레이션은 그 브랜치에만 적용해서 main 데이터베이스는 그대로 둬 줘.",
+  "source": "swyx",
+  "added": "2026-12-04",
+  "related": [
+    "feature-flag",
+    "audit-log"
+  ],
+  "anim": {
+    "preset": "branch",
+    "without": {
+      "branches": false,
+      "caption": "스테이징 DB 하나를 같이 쓴다"
+    },
+    "with": {
+      "branches": true,
+      "caption": "PR마다 DB 브랜치를 따로 판다"
+    }
+  }
+}

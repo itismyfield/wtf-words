@@ -1,0 +1,28 @@
+{
+  "id": "deadlock-freedom",
+  "term": "Deadlock freedom",
+  "ko": "교착 부재",
+  "field": "backend",
+  "summary": "서로 상대 자원을 기다리며 영원히 멈추는 상황이 설계상 생기지 않는 성질.",
+  "without": "함수마다 락 잡는 순서가 달라 드물게 두 요청이 서로를 기다린다. 에러 로그 하나 없이 서버가 멈춘다.",
+  "with": "락을 항상 같은 순서로 잡거나 상태를 한 곳에서만 바꾸게 한다. 순환 대기가 생길 경로가 없어진다.",
+  "prompt": "두 계좌 이체 코드가 Deadlock freedom을 지키는지 보고 락을 항상 같은 순서로 잡도록 고쳐 줘.",
+  "source": "lauren",
+  "added": "2026-12-04",
+  "related": [
+    "liveness",
+    "linearizability",
+    "durable-objects"
+  ],
+  "anim": {
+    "preset": "lock",
+    "without": {
+      "order": "crossed",
+      "caption": "서로 상대 락을 기다리며 멈춘다"
+    },
+    "with": {
+      "order": "same",
+      "caption": "R1 → R2 순서를 지켜 차례로 끝난다"
+    }
+  }
+}
