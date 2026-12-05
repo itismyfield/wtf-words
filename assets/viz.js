@@ -1009,6 +1009,69 @@
     };
   };
 
+  /* window: 동작 중 판정이 꺼지는 구간. params: band([시작, 끝] 0~1, 없으면 구간 없음), act(동작 시작), hit(공격 도착), actLabel, bandLabel */
+  P.window = (d, p) => {
+    const band = p.band, act = p.act == null ? 0.3 : p.act, hit = p.hit == null ? 0.5 : p.hit;
+    const safe = !!band && hit >= band[0] && hit <= band[1];
+    const hx = (t) => 46 + 44 * ease(seg(t, act, act + 0.35));
+    d.line(14, 70, 186, 70, "ln");
+    d.rect(160, 50, 12, 20, "ink");
+    d.line(14, 96, 186, 96, "ln");
+    if (band) {
+      d.rect(AX(band[0]), 93, AX(band[1]) - AX(band[0]), 6, "accf soft");
+      d.text((AX(band[0]) + AX(band[1])) / 2, 88, p.bandLabel || "무적", "ta", "middle");
+    }
+    d.line(AX(act), 92, AX(act), 100, "ink"); d.text(AX(act), 112, p.actLabel || "구르기", "t", "middle");
+    d.line(AX(hit), 92, AX(hit), 100, "ink"); d.text(AX(hit), 112, "공격", "t", "middle");
+    const head = d.line(0, 92, 0, 100, "ln");
+    const hero = d.g("");
+    const body = hero.rect(-6, -12, 12, 12, "fill");
+    const shot = d.circle(0, 62, 3, "ink");
+    const ring = d.ring();
+    const res = d.text(186, 22, "", "ti", "end");
+    return (t) => {
+      const x = hx(t), rolling = t >= act && t <= act + 0.35;
+      hero.el.setAttribute("transform", "translate(" + x.toFixed(2) + " 70) rotate(" + (rolling ? 360 * seg(t, act, act + 0.35) : 0).toFixed(1) + " 0 -6)");
+      cls(body, band && t >= band[0] && t <= band[1] ? "accf" : "fill");
+      const fx = lerp(156, hx(hit), seg(t, hit - 0.2, hit));
+      mv(shot, safe && t > hit ? lerp(hx(hit), 14, seg(t, hit, hit + 0.2)) : fx, 0);
+      on(shot, t >= hit - 0.2 && (safe ? t < hit + 0.2 : t < hit));
+      const r = seg(t, hit, hit + 0.1);
+      ring.setAttribute("cx", String(hx(hit))); ring.setAttribute("cy", "62");
+      ring.setAttribute("r", String(4 + 10 * r)); fade(ring, t >= hit && !safe ? 1 - r : 0);
+      mv(head, AX(t), 0);
+      txt(res, t >= hit ? (safe ? "피해 0" : "피격") : "");
+    };
+  };
+
+  /* deadzone: 손을 뗀 스틱의 작은 기울기. params: zone(반경 0~1, 0이면 없음), rest(손 뗀 기울기) */
+  P.deadzone = (d, p) => {
+    const zone = p.zone || 0, rest = p.rest || 0.15, R = 30, cx = 46, cy = 56, K = 150;
+    const stick = (t) => {
+      const push = ease(seg(t, 0.55, 0.65)) * (1 - ease(seg(t, 0.82, 0.9)));
+      const m = lerp(rest, 0.6, push);
+      return [m + 0.03 * Math.sin(t * 90) * (1 - push), 0.03 * Math.cos(t * 70) * (1 - push) - 0.08 * (1 - push)];
+    };
+    const out = (v) => { const m = Math.hypot(v[0], v[1]); return m <= zone ? 0 : v[0] / m * (m - zone) / (1 - zone); };
+    d.circle(cx, cy, R, "ln");
+    d.line(cx - 4, cy, cx + 4, cy, "ln"); d.line(cx, cy - 4, cx, cy + 4, "ln");
+    if (zone) { d.circle(cx, cy, R * zone, "acc dash"); d.text(cx, 112, "데드존 " + zone, "ta", "middle"); }
+    d.text(cx, 100, "스틱", "t", "middle");
+    d.line(98, 80, 190, 80, "ink");
+    const dot = d.circle(0, 0, 3, "fill");
+    const hero = d.rect(-5, -10, 10, 10, zone ? "accf" : "fill");
+    const res = d.text(186, 22, "", "ti", "end");
+    return (t) => {
+      const v = stick(t);
+      mv(dot, cx + v[0] * R, cy + v[1] * R);
+      let x = 0; const n = Math.max(1, Math.ceil(t * 80));
+      for (let i = 0; i < n; i++) x += out(stick((i + 0.5) * t / n)) * t / n;
+      mv(hero, 110 + K * x, 80);
+      const moving = Math.abs(out(v)) > 0.001;
+      txt(res, t < 0.1 ? "" : t >= 0.57 && t < 0.86 ? "밀기 · 이동" : moving ? "손 뗌 · 미끄러짐" : "손 뗌 · 정지");
+    };
+  };
+
   /* ---- 마운트와 재생 ---- */
   const STATUS = ["대기", "재생 중", "완료"];
   const live = new Set();

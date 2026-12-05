@@ -1,0 +1,19 @@
+{
+  "id": "i-frames",
+  "term": "I-frames",
+  "ko": "무적 프레임",
+  "field": "game-design",
+  "summary": "회피나 피격 직후에 공격을 맞아도 피해를 받지 않는 프레임 구간이다. 몇 프레임째에 켜져 얼마나 이어지는지가 회피 난이도를 정한다.",
+  "without": "구르기 모션은 나오지만 판정이 그대로 남아 공격을 뚫고 지나가도 피해를 받는다.",
+  "with": "구르기 몇 프레임 뒤부터 정해진 길이만큼 피격 판정이 꺼져 타이밍을 맞추면 공격이 몸을 지나간다.",
+  "prompt": "구르기 4~15프레임에 I-frames를 넣어 피격 판정을 꺼 줘.",
+  "source": "wtfw",
+  "added": "2026-12-05",
+  "related": ["input-buffering", "coyote-time"],
+  "anim": {
+    "preset": "window",
+    "params": { "act": 0.3, "hit": 0.5 },
+    "without": { "caption": "구르는 중에도 공격에 맞는다" },
+    "with": { "band": [0.38, 0.62], "caption": "켜진 구간에 온 공격은 피해가 없다" }
+  }
+}
