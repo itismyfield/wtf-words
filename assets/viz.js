@@ -714,7 +714,7 @@
     };
   };
 
-  /* filter: 지나가는 값 거르기. params: items[{t,s}], action('mask'|'drop'), filter, gate, sink */
+  /* filter: 지나가는 값 거르기. params: items[{t,s}], action('mask'|'drop'), filter, gate, sink, done(걸렀을 때 결과 문구), left(못 걸렀을 때 결과 문구) */
   P.filter = (d, p) => {
     const items = p.items || [{ t: "GET /me" }, { t: "a@b.com", s: 1 }, { t: "Bearer eyJ", s: 1 }, { t: "200 OK" }];
     const f = !!p.filter, drop = p.action === "drop", sink = p.sink || "로그";
@@ -737,7 +737,7 @@
         } else { fade(o.g, 1); txt(o.label, o.it.t); cls(o.label, o.it.s ? "ti" : "t"); }
         if (o.it.s && u >= 1 && !f) leaked++;
       });
-      txt(res, f ? (t > 0.8 ? (drop ? "비밀은 빠짐" : "가린 채 남음") : "") : leaked ? "그대로 남음 " + leaked + "건" : "");
+      txt(res, f ? (t > 0.8 ? p.done || (drop ? "비밀은 빠짐" : "가린 채 남음") : "") : leaked ? (p.left || "그대로 남음") + " " + leaked + "건" : "");
     };
   };
 
@@ -1069,6 +1069,60 @@
       mv(hero, 110 + K * x, 80);
       const moving = Math.abs(out(v)) > 0.001;
       txt(res, t < 0.1 ? "" : t >= 0.57 && t < 0.86 ? "밀기 · 이동" : moving ? "손 뗌 · 미끄러짐" : "손 뗌 · 정지");
+    };
+  };
+
+  /* offscreen: 화면 밖에서 다가오는 적. params: indicator(가장자리 화살표) */
+  P.offscreen = (d, p) => {
+    const ind = !!p.indicator, L = 44, R = 156, T = 18, B = 96, px = 100, py = 70;
+    d.rect(40, 14, 120, 86, "ln", 2); d.text(46, 26, "화면", "t");
+    const en = (t) => { const u = ease(seg(t, 0.1, 0.78)); return [lerp(194, ind ? 102 : 106, u), lerp(24, 64, u)]; };
+    const dodge = (t) => (ind ? -26 * ease(seg(t, 0.5, 0.62)) : 0);
+    const hero = d.rect(-6, -12, 12, 12, "fill");
+    const foe = d.rect(-5, -5, 10, 10, "ink");
+    const arrow = d.g("");
+    arrow.path("M6 0 L-4 -5 L-4 5 Z", "accf");
+    const ring = d.ring();
+    const res = d.text(186, 112, "", "ti", "end");
+    return (t) => {
+      const [ex, ey] = en(t), hx = px + dodge(t);
+      mv(hero, hx, py + 6); mv(foe, ex, ey);
+      const out = ex > 160;
+      cls(foe, out ? "ink dim" : "ink");
+      const dx = ex - hx, dy = ey - py;
+      const s = Math.min(dx > 0 ? (R - hx) / dx : dx < 0 ? (L - hx) / dx : 9, dy < 0 ? (T - py) / dy : dy > 0 ? (B - py) / dy : 9);
+      arrow.el.setAttribute("transform", "translate(" + (hx + dx * s).toFixed(2) + " " + (py + dy * s).toFixed(2) + ") rotate(" + (Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) + ")");
+      fade(arrow.el, ind && out && t >= 0.15 ? 0.55 + 0.45 * Math.abs(Math.sin(t * 24)) : 0);
+      const hit = !ind && t >= 0.78, r = seg(t, 0.78, 0.9);
+      ring.setAttribute("cx", String(px)); ring.setAttribute("cy", String(py));
+      ring.setAttribute("r", String(5 + 12 * r)); fade(ring, hit ? 1 - r : 0);
+      txt(res, t >= 0.8 ? (ind ? "미리 비켜섬" : "갑자기 맞음") : out && t >= 0.15 ? (ind ? "오른쪽 위에 적" : "") : "");
+    };
+  };
+
+  /* catchup: 두 주자의 격차. params: band(뒤처진 쪽 가속 세기 0~1, 0이면 없음) */
+  P.catchup = (d, p) => {
+    const k = 7 * (p.band || 0), dv = 0.36, ys = [40, 78];
+    d.line(14, 60, 186, 60, "ln dash"); d.line(182, 26, 182, 94, "ink");
+    d.text(14, 24, "선두", "t"); d.text(14, 104, "추격", "t");
+    const gap = (u) => (k ? dv / k * (1 - Math.exp(-k * u)) : dv * u);
+    const lead = d.rect(-6, -6, 12, 12, "fill");
+    const tail = d.rect(-6, -6, 12, 12, "fill");
+    const trail = d.line(0, 0, 0, 0, "acc");
+    const br = d.line(0, 60, 0, 60, k ? "acc" : "ink");
+    const gl = d.text(0, 56, "", k ? "ta" : "t", "middle");
+    const res = d.text(186, 116, "", "ti", "end");
+    return (t) => {
+      const u = seg(t, 0.06, 0.88), lx = 20 + 150 * u, g = gap(u) * 150, tx = lx - g;
+      mv(lead, lx, ys[0]); mv(tail, tx, ys[1]);
+      const boost = k && g > 4 && u > 0 && u < 1;
+      cls(tail, boost ? "accf" : "fill");
+      trail.setAttribute("x1", String(tx - 18)); trail.setAttribute("x2", String(tx - 9));
+      trail.setAttribute("y1", String(ys[1])); trail.setAttribute("y2", String(ys[1])); fade(trail, boost ? 1 : 0);
+      br.setAttribute("x1", String(tx)); br.setAttribute("x2", String(lx));
+      const wide = g > 40; gl.setAttribute("x", String(wide ? (tx + lx) / 2 : tx - 10)); gl.setAttribute("text-anchor", wide ? "middle" : "end");
+      txt(gl, g > 3 ? "격차 " + Math.round(g) : "");
+      txt(res, t >= 0.88 ? (k ? "끝까지 접전" : "격차가 계속 벌어짐") : "");
     };
   };
 
