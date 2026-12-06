@@ -43,7 +43,7 @@ python3 -m http.server 4173   # http://127.0.0.1:4173 에서 미리 보기
 
 `params`는 두 패널에 같이 들어가고, `without`·`with`가 패널별로 덮어쓴다. `caption`은 패널 아래 한 줄이다. 그림은 01 없을 때 / 02 있을 때 두 패널로 약 5초마다 돌고, 배지가 대기 → 재생 중 → 완료로 바뀐다. 화면 밖 카드는 멈추고, `prefers-reduced-motion`이면 마지막 장면만 보여 주고 누를 때 한 번 재생한다.
 
-프리셋(`assets/viz.js`): `jump` `buffer` `impact` `latency` `queue` `retry` `lock` `layout-shift` `reveal` `scent` `degrade` `rollout` `branch` `edge` `signal` `trace` `ledger` `filter` `gate` `pity` `paths` `vacuous` `timebox` `fence` `signature` `hud` `affordance` `race` `stale` `window` `deadzone`. 각 프리셋이 받는 파라미터는 함수 위 주석에 적어 두었다. 비슷한 용어가 있으면 그 용어의 `anim`을 베껴 값만 바꾸는 게 가장 빠르다.
+프리셋(`assets/viz.js`): `jump` `buffer` `impact` `latency` `queue` `retry` `lock` `layout-shift` `reveal` `scent` `degrade` `rollout` `branch` `edge` `signal` `trace` `ledger` `filter` `gate` `pity` `paths` `vacuous` `timebox` `fence` `signature` `hud` `affordance` `race` `stale` `window` `deadzone` `offscreen` `catchup`. 각 프리셋이 받는 파라미터는 함수 위 주석에 적어 두었다. 비슷한 용어가 있으면 그 용어의 `anim`을 베껴 값만 바꾸는 게 가장 빠르다.
 
 `summary`, `without`, `with` 안에 다른 용어의 영어 이름이나 `ko`가 그대로 들어가면, 빌드가 그 자리를 찾아 두고 페이지가 그 카드로 가는 링크로 바꾼다. 철자가 같아야 한다. 영어는 대소문자를 가리지 않고, 더 긴 이름부터 맞춘다. 카드 안의 ‘같이 보면’은 `related`를 그대로 보여 준다.
 

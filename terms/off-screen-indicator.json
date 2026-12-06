@@ -1,0 +1,26 @@
+{
+  "id": "off-screen-indicator",
+  "term": "Off-screen indicator",
+  "ko": "화면 밖 표시",
+  "field": "game-ux",
+  "summary": "화면 밖에 있는 적이나 목표의 방향을 화면 가장자리에 화살표로 띄우는 표시다.",
+  "without": "카메라 밖에서 다가오는 적은 화면에 들어오기 전까지 보이지 않는다. 플레이어는 맞고 나서야 적의 위치를 안다.",
+  "with": "적이 있는 쪽 화면 가장자리에 화살표가 붙어 적을 따라 움직인다. 적이 화면에 들어오기 전에 돌아서거나 피할 수 있다.",
+  "prompt": "화면 밖 적의 방향을 가장자리 화살표로 가리키는 Off-screen indicator를 넣고 가까운 적일수록 크게 그려 줘.",
+  "source": "wtfw",
+  "added": "2026-12-06",
+  "related": [
+    "diegetic-ui"
+  ],
+  "anim": {
+    "preset": "offscreen",
+    "params": {},
+    "without": {
+      "caption": "적이 화면에 들어온 뒤에야 보인다"
+    },
+    "with": {
+      "indicator": true,
+      "caption": "가장자리 화살표가 적이 있는 쪽을 가리킨다"
+    }
+  }
+}

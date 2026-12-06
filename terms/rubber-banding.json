@@ -1,0 +1,23 @@
+{
+  "id": "rubber-banding",
+  "term": "Rubber banding",
+  "ko": "러버밴딩",
+  "field": "game-design",
+  "summary": "뒤처진 쪽은 빨라지고 앞선 쪽은 느려지게 해서 격차를 고무줄처럼 당기는 보정이다. 레이싱 게임 AI에 흔히 쓴다.",
+  "without": "초반에 앞선 차가 계속 멀어진다. 중반부터 순위가 굳어 뒤처진 플레이어는 따라잡을 방법이 없다.",
+  "with": "격차가 클수록 뒤쪽 차의 최고 속도를 올려 선두와 일정 거리 안에 붙여 둔다. 결승선 직전까지 순위 다툼이 남는다.",
+  "prompt": "AI 차량에 Rubber banding을 넣어 선두와 격차가 벌어질수록 뒤처진 차의 최고 속도를 최대 10%까지 올려 줘.",
+  "source": "wtfw",
+  "added": "2026-12-06",
+  "anim": {
+    "preset": "catchup",
+    "params": {},
+    "without": {
+      "caption": "선두와의 격차가 계속 벌어진다"
+    },
+    "with": {
+      "band": 1,
+      "caption": "뒤처질수록 빨라져 격차가 좁게 유지된다"
+    }
+  }
+}
