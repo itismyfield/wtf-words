@@ -1,0 +1,23 @@
+{
+  "id": "safe-area",
+  "term": "Safe area",
+  "ko": "세이프 영역",
+  "field": "game-ux",
+  "summary": "TV 테두리나 휴대폰 노치에 가려지지 않는다고 보장되는 화면 안쪽 영역이다. 중요한 UI는 이 안에 둔다.",
+  "without": "점수와 체력 바를 화면 모서리에 딱 붙여 둔다. TV가 가장자리를 잘라 내거나 노치가 있는 폰에서는 숫자 일부가 가려진다.",
+  "with": "점수와 체력 바가 가장자리에서 일정 비율 안쪽에 들어간다. 기기마다 테두리가 달라도 UI가 온전히 보인다.",
+  "prompt": "HUD의 점수와 체력 바를 Safe area 안으로 옮기고 화면 가장자리에서 5% 이상 띄워 줘.",
+  "source": "wtfw",
+  "added": "2026-12-07",
+  "anim": {
+    "preset": "safearea",
+    "params": {},
+    "without": {
+      "caption": "테두리가 잘리면 모서리의 UI도 같이 잘린다"
+    },
+    "with": {
+      "inset": true,
+      "caption": "안쪽에 둔 UI는 테두리가 잘려도 남는다"
+    }
+  }
+}
