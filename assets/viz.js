@@ -1126,6 +1126,74 @@
     };
   };
 
+  /* lead: 앞 몇 줄만 읽는 독자와 결론의 위치. params: first(결론을 맨 위에), key(결론 줄 이름) */
+  P.lead = (d, p) => {
+    const first = !!p.first, k = first ? 0 : 5, read = 3, wd = [112, 96, 104, 70, 100, 88];
+    const ys = wd.map((_, i) => 22 + i * 13);
+    d.rect(40, 12, 130, 84, "box", 3);
+    ys.forEach((y, i) => d.line(50, y, 50 + wd[i], y, i === k ? "acc w2" : "ln"));
+    d.text(36, ys[k] + 3, p.key || "결론", "ta", "end");
+    const bar = d.rect(44, -5, 122, 10, "hatch", 1);
+    const stop = d.line(40, ys[read - 1] + 7, 170, ys[read - 1] + 7, "ink dash");
+    const stopL = d.text(36, ys[read - 1] + 10, "멈춤", "t", "end");
+    const ok = d.check(178, ys[k], "acc");
+    const res = d.text(186, 114, "", "ti", "end");
+    return (t) => {
+      const i = Math.min(Math.floor(seg(t, 0.08, 0.7) * read), read - 1);
+      mv(bar, 0, ys[i]); fade(bar, t >= 0.08 && t < 0.74 ? 1 : 0);
+      on(stop, t >= 0.74); on(stopL, t >= 0.74);
+      on(ok, k < read && t >= 0.08 + (0.62 / read) * k + 0.04);
+      txt(res, t >= 0.76 ? (first ? "첫 줄에서 요점 파악" : "결론까지 못 읽음") : "");
+    };
+  };
+
+  /* safearea: 화면 테두리가 잘려 보일 때 UI 위치. params: inset(세이프 영역 안에 배치) */
+  P.safearea = (d, p) => {
+    const ins = !!p.inset, X0 = 14, Y0 = 10, W = 172, H = 88, M = 13;
+    d.rect(X0, Y0, W, H, "ln", 2);
+    if (ins) { d.rect(X0 + 18, Y0 + 16, W - 36, H - 32, "ln dash"); d.text(X0 + W - 22, Y0 + 26, "세이프 영역", "t", "end"); }
+    d.rect(94, 58, 12, 16, "fill");
+    const ux = ins ? X0 + 22 : X0 + 4, top = ins ? Y0 + 26 : Y0 + 10, bot = ins ? Y0 + H - 22 : Y0 + H - 6;
+    const ui = d.g("");
+    ui.text(ux, top, "점수 1200", "ta");
+    ui.rect(ux, bot - 4, 36, 4, "accf");
+    const bands = [0, 1, 2, 3].map(() => d.rect(0, 0, 0, 0, "hatch"));
+    const set = (el, x, y, w, h) => { el.setAttribute("x", x); el.setAttribute("y", y); el.setAttribute("width", Math.max(w, 0)); el.setAttribute("height", Math.max(h, 0)); };
+    const res = d.text(186, 114, "", "ti", "end");
+    return (t) => {
+      const m = M * ease(seg(t, 0.15, 0.6));
+      set(bands[0], X0, Y0, W, m); set(bands[1], X0, Y0 + H - m, W, m);
+      set(bands[2], X0, Y0 + m, m, H - 2 * m); set(bands[3], X0 + W - m, Y0 + m, m, H - 2 * m);
+      fade(ui.el, !ins && m > 6 ? 0.3 : 1);
+      txt(res, t >= 0.66 ? (ins ? "UI가 모두 보임" : "점수와 체력이 잘림") : "");
+    };
+  };
+
+  /* squash: 튀는 공의 모양. params: squash(떨어질 때 늘이고 닿을 때 찌그러뜨림, 넓이 유지) */
+  P.squash = (d, p) => {
+    const sq = !!p.squash, G = 96, r = 7, H = 66;
+    d.line(14, G, 186, G, "ln");
+    const ball = d.circle(0, 0, r, sq ? "accf" : "fill");
+    const tag = d.text(14, 22, "", "ta");
+    const res = d.text(186, 114, "", "ti", "end");
+    const h = (u) => Math.exp(-1.1 * u) * Math.abs(Math.cos(Math.PI * 2.5 * u));
+    let hold = -1;
+    return (t) => {
+      const u = seg(t, 0.05, 0.85), y = h(u), x = lerp(30, 170, u);
+      const v = Math.abs(h(Math.min(u + 0.005, 1)) - h(Math.max(u - 0.005, 0))) / 0.01;
+      let b = y * H, sy = 1;
+      if (sq) {
+        b -= u < 1 ? 8 * Math.exp(-1.1 * u) : 6 * (1 - seg(t, 0.85, 0.93));
+        sy = b < 0 ? Math.max(0.6, 1 + b / (2 * r)) : 1 + Math.min(0.35, v * 0.045) * clamp(b / 4);
+      }
+      const cy = b < 0 ? G - r * sy : G - r * sy - b;
+      ball.setAttribute("transform", "translate(" + x.toFixed(2) + " " + cy.toFixed(2) + ") scale(" + (1 / sy).toFixed(3) + " " + sy.toFixed(3) + ")");
+      if (sq && sy < 0.9) hold = t;
+      txt(tag, !sq || t >= 0.93 ? "" : hold >= 0 && t - hold < 0.06 && t >= hold ? "찌그러짐" : sy > 1.15 ? "늘어남" : "");
+      txt(res, t >= 0.92 ? (sq ? "무게와 탄력이 보임" : "모양이 그대로라 딱딱함") : "");
+    };
+  };
+
   /* ---- 마운트와 재생 ---- */
   const STATUS = ["대기", "재생 중", "완료"];
   const live = new Set();
