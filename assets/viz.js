@@ -1194,6 +1194,102 @@
     };
   };
 
+  /* partition: 전체를 몇 칸으로 나누기. params: parts[[이름, 시작, 끝]](0~1), whole(전체 이름). 겹친 곳과 빠진 곳을 표시 */
+  P.partition = (d, p) => {
+    const parts = p.parts || [], X = (u) => 14 + 172 * u, BY = 90, show = (i) => 0.08 + 0.17 * i;
+    d.text(14, 18, p.whole || "전체", "t");
+    d.rect(14, BY, 172, 8, "ln");
+    const lanes = parts.map((q, i) => {
+      const g = d.g("");
+      g.rect(X(q[1]), 26 + i * 18, X(q[2]) - X(q[1]), 12, "box", 1);
+      g.text(X(q[1]) + 4, 35 + i * 18, q[0], "t");
+      return g.el;
+    });
+    const cov = parts.map((q) => d.rect(X(q[1]), BY, X(q[2]) - X(q[1]), 8, "fill dim"));
+    const cuts = [0, 1, ...parts.flatMap((q) => [q[1], q[2]])].sort((a, b) => a - b);
+    const over = [], gaps = [];
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const a = cuts[i], b = cuts[i + 1], m = (a + b) / 2;
+      if (b - a < 1e-6) continue;
+      const n = parts.filter((q) => q[1] <= m && m <= q[2]).length;
+      if (n > 1) over.push([a, b]); else if (n === 0) gaps.push([a, b]);
+    }
+    const marks = [
+      ...over.map((r) => { const g = d.g(""); g.rect(X(r[0]), BY, X(r[1]) - X(r[0]), 8, "accf"); g.text((X(r[0]) + X(r[1])) / 2, 110, "겹침", "ta", "middle"); return g.el; }),
+      ...gaps.map((r) => { const g = d.g(""); g.rect(X(r[0]), BY, X(r[1]) - X(r[0]), 8, "acc dash"); g.text((X(r[0]) + X(r[1])) / 2, 110, "빠짐", "ta", "middle"); return g.el; }),
+    ];
+    const res = d.text(186, 18, "", "ti", "end");
+    const end = show(parts.length) + 0.04;
+    return (t) => {
+      lanes.forEach((el, i) => { const u = seg(t, show(i), show(i) + 0.1); fade(el, u); mv(el, -10 * (1 - u), 0); });
+      cov.forEach((el, i) => on(el, t >= show(i) + 0.1));
+      marks.forEach((el) => on(el, t >= end));
+      txt(res, t >= end ? "겹침 " + over.length + " · 빠짐 " + gaps.length : "");
+    };
+  };
+
+  /* stack: 같은 효과를 여러 개 쌓을 때. params: per(개당 증가 0~1), n(개수), dr(남은 몫에 곱해 쌓기), stat(능력치 이름) */
+  P.stack = (d, p) => {
+    const per = p.per || 0.15, n = p.n || 8, dr = !!p.dr, X = (i) => 36 + 144 * i / n, Y = (v) => 96 - 70 * v;
+    const val = (i) => (dr ? 1 - Math.pow(1 - per, i) : per * i);
+    d.line(36, 96, 186, 96, "ln"); d.line(36, 26, 186, 26, "ln dash");
+    d.text(32, 29, "100%", "t", "end"); d.text(32, 99, "0", "t", "end");
+    d.text(36, 110, "쌓은 개수", "t");
+    const line = d.path("M" + X(0) + " " + Y(0), dr ? "acc" : "ink");
+    const dots = [];
+    for (let i = 1; i <= n; i++) dots.push(d.circle(X(i), Y(val(i)), 2, dr ? "accf" : "fill"));
+    const inc = d.text(0, 0, "", dr ? "ta" : "t", "end");
+    const res = d.text(186, 114, "", "ti", "end");
+    return (t) => {
+      const k = Math.min(n, Math.floor(seg(t, 0.05, 0.8) * (n + 1)));
+      let s = "M" + X(0) + " " + Y(0);
+      for (let i = 1; i <= k; i++) s += " L" + X(i).toFixed(1) + " " + Y(val(i)).toFixed(1);
+      line.setAttribute("d", s);
+      dots.forEach((c, i) => on(c, i < k));
+      inc.setAttribute("x", String(X(k) - 5)); inc.setAttribute("y", String(Y(val(k)) - 4));
+      txt(inc, k ? "+" + Math.round((val(k) - val(k - 1)) * 100) + "%" : "");
+      txt(res, t >= 0.82 ? n + "개 · " + (p.stat || "효과") + " " + Math.round(val(n) * 100) + "%" : "");
+    };
+  };
+
+  /* assist: 스틱으로 움직이는 표적 겨누기. params: assist(표적 근처에서 조준점이 느려지고 표적 쪽으로 붙음) */
+  P.assist = (d, p) => {
+    const as = !!p.assist, ty = 52, fire = 0.72, R = 20;
+    const tx = (t) => 104 + 36 * Math.sin(Math.min(t, fire) * Math.PI * 1.6);
+    const raw = (t) => {
+      const u = Math.min(t, fire), w = seg(u, 0.3, 1);
+      return [lerp(26, tx(u), ease(seg(u, 0.05, 0.55))) + 30 * Math.sin(u * 19) * w, lerp(96, ty, ease(seg(u, 0.05, 0.55))) + 6 * Math.cos(u * 13) * w];
+    };
+    const aim = (t) => {
+      const r = raw(t), k = as ? 0.86 * ease(seg(Math.min(t, fire), 0.32, 0.48)) : 0;
+      return [lerp(r[0], tx(t), k), lerp(r[1], ty, k)];
+    };
+    const hitOk = (() => { const a = aim(fire); return Math.hypot(a[0] - tx(fire), a[1] - ty) <= 8; })();
+    const trail = d.path("", "ln dash");
+    const tg = d.g("");
+    if (as) tg.circle(0, 0, R, "acc dash");
+    const body = tg.circle(0, 0, 8, "ink");
+    tg.circle(0, 0, 1.5, "fill");
+    const ret = d.g("");
+    ret.circle(0, 0, 5, "ln"); ret.line(-8, 0, -3, 0, "ink"); ret.line(3, 0, 8, 0, "ink"); ret.line(0, -8, 0, -3, "ink"); ret.line(0, 3, 0, 8, "ink");
+    const ring = d.ring();
+    const miss = d.cross(0, 0, "ink");
+    const res = d.text(186, 18, "", "ti", "end");
+    return (t) => {
+      const x = tx(t), a = aim(t);
+      mv(tg.el, x, ty); mv(ret.el, a[0], a[1]);
+      let s = "";
+      for (let i = 0; i <= 24; i++) { const q = aim(Math.max(0, Math.min(t, fire) - 0.3 + 0.3 * i / 24)); s += (i ? " L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); }
+      trail.setAttribute("d", s);
+      cls(body, as && hitOk && t >= fire ? "accf" : "ink");
+      const r = seg(t, fire, fire + 0.12);
+      ring.setAttribute("cx", String(a[0])); ring.setAttribute("cy", String(a[1]));
+      ring.setAttribute("r", String(4 + 10 * r)); fade(ring, t >= fire && hitOk ? 1 - r : 0);
+      mv(miss, a[0], a[1]); on(miss, t >= fire && !hitOk);
+      txt(res, t >= fire ? (hitOk ? "명중" : "빗나감") : "");
+    };
+  };
+
   /* ---- 마운트와 재생 ---- */
   const STATUS = ["대기", "재생 중", "완료"];
   const live = new Set();

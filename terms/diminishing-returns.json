@@ -1,0 +1,27 @@
+{
+  "id": "diminishing-returns",
+  "term": "Diminishing returns",
+  "ko": "수확 체감",
+  "field": "game-design",
+  "summary": "같은 효과를 쌓을수록 한 개당 오르는 양이 줄어들게 만드는 규칙이다. 능력치 하나에 몰아 넣는 빌드를 막는다.",
+  "without": "치명타 15% 장신구를 여덟 개 끼면 120%가 된다. 모든 공격이 치명타로 들어가 다른 장신구를 고를 이유가 없다.",
+  "with": "남은 확률에 15%씩 곱해 쌓아서 여덟 개를 껴도 73%에 그친다. 두 번째 능력치에 투자할 이유가 생긴다.",
+  "prompt": "치명타 장신구 중첩에 Diminishing returns를 적용해서 개수가 늘수록 오르는 폭이 줄게 해 줘.",
+  "source": "wtfw",
+  "added": "2026-12-08",
+  "anim": {
+    "preset": "stack",
+    "params": {
+      "per": 0.15,
+      "n": 8,
+      "stat": "치명타"
+    },
+    "without": {
+      "caption": "쌓은 만큼 그대로 더해져 100%를 넘는다"
+    },
+    "with": {
+      "dr": true,
+      "caption": "쌓을수록 오르는 폭이 줄어든다"
+    }
+  }
+}
