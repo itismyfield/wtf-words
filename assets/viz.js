@@ -1290,6 +1290,87 @@
     };
   };
 
+  /* telegraph: 위에서 내려치는 공격과 바닥 예고. params: warn(예고가 뜨는 시점 0~1, 없으면 예고 없음), hit(공격 시점) */
+  P.telegraph = (d, p) => {
+    const warn = p.warn, hit = p.hit == null ? 0.62 : p.hit, G = 76, zx = 82, zw = 44, has = warn != null;
+    const dodge = has ? Math.min(warn + 0.16, hit - 0.14) : 2, safe = dodge < hit;
+    d.line(14, G, 186, G, "ln");
+    const zone = has ? d.rect(zx, G - 3, zw, 6, "accf soft") : null;
+    const slam = d.rect(zx, 0, zw, 10, "ink");
+    const hero = d.rect(-5, G - 14, 10, 14, "fill");
+    d.line(14, 100, 186, 100, "ln");
+    if (has) { d.rect(AX(warn), 97, AX(hit) - AX(warn), 6, "accf soft"); d.text((AX(warn) + AX(hit)) / 2, 93, "예고", "ta", "middle"); }
+    d.line(AX(hit), 96, AX(hit), 104, "ink"); d.text(AX(hit), 114, "공격", "t", "middle");
+    const head = d.line(0, 96, 0, 104, "ln");
+    const ring = d.ring();
+    const res = d.text(186, 18, "", "ti", "end");
+    return (t) => {
+      if (zone) fade(zone, t >= warn ? 1 : 0);
+      const x = lerp(104, 46, ease(seg(t, dodge, dodge + 0.12)));
+      mv(hero, x, 0);
+      mv(slam, 0, lerp(4, G - 10, seg(t, hit - 0.07, hit)));
+      fade(slam, t >= hit - 0.07 ? 1 - seg(t, hit + 0.14, hit + 0.24) : 0);
+      const r = seg(t, hit, hit + 0.12);
+      ring.setAttribute("cx", String(x)); ring.setAttribute("cy", String(G - 7));
+      ring.setAttribute("r", String(4 + 10 * r)); fade(ring, t >= hit && !safe ? 1 - r : 0);
+      mv(head, AX(t), 0);
+      txt(res, t >= hit ? (safe ? "보고 피함" : "피격") : "");
+    };
+  };
+
+  /* follow: 달리다 멈추는 몸과 망토. params: follow(몸이 선 뒤에도 망토가 앞으로 쏠렸다가 가라앉음) */
+  P.follow = (d, p) => {
+    const fo = !!p.follow, G = 92, stop = 0.5, N = 400;
+    const bx = (t) => lerp(34, 132, ease(seg(t, 0.08, stop)));
+    // 망토 끝의 가로 어긋남: 몸의 가속에 끌려가는 감쇠 스프링
+    const off = new Float32Array(N + 1);
+    if (fo) {
+      let o = 0, v = 0; const h = 1 / N;
+      for (let i = 1; i <= N; i++) {
+        const t = i * h, a = (bx(t + h) - 2 * bx(t) + bx(t - h)) / (h * h);
+        v += (-650 * o - 7 * v - 1.3 * a) * h; o += v * h; off[i] = clamp(o, -24, 24) * (1 - seg(t, 0.88, 1));
+      }
+    }
+    d.line(14, G, 186, G, "ln");
+    d.line(132, G + 4, 132, G + 10, "ink"); d.text(132, G + 20, "정지", "t", "middle");
+    const body = d.rect(0, G - 32, 16, 32, "fill");
+    const cape = d.path("", fo ? "acc w2" : "ink w2");
+    const res = d.text(186, 18, "", "ti", "end");
+    return (t) => {
+      const x = bx(t), o = -8 + off[Math.round(clamp(t) * N)], ax = x - 8, ay = G - 30;
+      mv(body, x - 8, 0);
+      cape.setAttribute("d", "M" + ax.toFixed(1) + " " + ay + " Q" + (ax + o * 0.3).toFixed(1) + " " + (ay + 14) + " " + (ax + o).toFixed(1) + " " + (G - 4));
+      txt(res, t >= 0.86 ? (fo ? "망토가 늦게 가라앉음" : "몸과 망토가 같이 멈춤") : "");
+    };
+  };
+
+  /* premortem: 계획선 위의 실패 원인. params: pre(시작 전에 실패를 가정하고 원인을 먼저 꺼냄), causes(원인 이름 3개) */
+  P.premortem = (d, p) => {
+    const pre = !!p.pre, cs = p.causes || ["일정", "의존", "연동"], Y = 72, xs = [68, 104, 140];
+    const t0 = pre ? 0.44 : 0.08, t1 = pre ? 0.86 : 0.8, mx = (t) => lerp(24, 176, seg(t, t0, t1));
+    d.line(24, Y, 176, Y, "ln");
+    d.line(24, Y - 4, 24, Y + 4, "ink"); d.text(24, Y + 18, "시작", "t", "middle");
+    d.line(176, Y - 4, 176, Y + 4, "ink"); d.text(176, Y + 18, "출시", "t", "middle");
+    const arc = pre ? d.path("M176 " + (Y - 8) + " Q100 " + (Y - 56) + " 24 " + (Y - 8), "acc dash") : null;
+    const arcL = pre ? d.text(100, 32, "실패했다고 가정", "ta", "middle") : null;
+    const items = xs.map((x, i) => {
+      const g = d.g("");
+      g.rect(x - 4, Y - 4, 8, 8, pre ? "acc" : "hatch");
+      g.text(x, Y - 10, cs[i], pre ? "ta" : "t", "middle");
+      const mark = pre ? d.check(x, Y + 12, "acc") : d.cross(x, Y + 12, "ink");
+      return { g: g.el, mark, at: pre ? 0.24 + 0.06 * i : t0 + (t1 - t0) * (x - 24) / 152 };
+    });
+    const dot = d.circle(0, Y, 3, "fill");
+    const res = d.text(186, 114, "", "ti", "end");
+    return (t) => {
+      if (arc) { fade(arc, seg(t, 0.04, 0.16)); fade(arcL, seg(t, 0.04, 0.16)); }
+      const x = mx(t);
+      mv(dot, x, 0);
+      items.forEach((it, i) => { on(it.g, t >= it.at); on(it.mark, x >= xs[i]); });
+      txt(res, t >= t1 + 0.02 ? (pre ? "원인 3개를 미리 막음" : "가는 길에 원인 3개가 터짐") : "");
+    };
+  };
+
   /* ---- 마운트와 재생 ---- */
   const STATUS = ["대기", "재생 중", "완료"];
   const live = new Set();

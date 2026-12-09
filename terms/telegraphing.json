@@ -1,0 +1,29 @@
+{
+  "id": "telegraphing",
+  "term": "Telegraphing",
+  "ko": "공격 예고",
+  "field": "game-design",
+  "summary": "적이 공격하기 전에 예비 동작·소리·바닥 표시로 언제 어디를 칠지 미리 알려 주는 설계다. 예고가 길수록 피하기 쉽다.",
+  "without": "보스가 아무 신호 없이 바로 내려친다. 플레이어는 맞고 나서야 공격이 온 줄 안다.",
+  "with": "내려치기 0.6초 전에 바닥에 맞을 범위가 뜬다. 플레이어는 범위를 보고 밖으로 빠져나간다.",
+  "prompt": "보스 공격마다 Telegraphing을 넣어 0.6초 전에 바닥에 맞을 범위를 표시해 줘.",
+  "source": "wtfw",
+  "added": "2026-12-09",
+  "related": [
+    "anticipation",
+    "i-frames"
+  ],
+  "anim": {
+    "preset": "telegraph",
+    "params": {
+      "hit": 0.62
+    },
+    "without": {
+      "caption": "신호 없이 내려쳐서 맞는다"
+    },
+    "with": {
+      "warn": 0.2,
+      "caption": "범위가 먼저 떠서 보고 피한다"
+    }
+  }
+}
