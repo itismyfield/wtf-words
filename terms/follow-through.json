@@ -1,0 +1,26 @@
+{
+  "id": "follow-through",
+  "term": "Follow-through",
+  "ko": "팔로스루",
+  "field": "game-direction",
+  "summary": "몸이 멈춘 뒤에도 머리카락·망토·무기 끝 같은 부속이 조금 더 움직이다가 늦게 멈추는 애니메이션 원칙이다.",
+  "without": "캐릭터가 달리다 서면 망토도 같은 프레임에 딱 멈춘다. 몸과 옷이 한 덩어리처럼 보인다.",
+  "with": "몸이 선 뒤에 망토가 앞으로 쏠렸다가 두세 번 흔들리고 가라앉는다. 멈춘 속도와 옷감의 무게가 보인다.",
+  "prompt": "달리기 정지 모션에 Follow-through를 넣어 망토가 0.3초 동안 앞으로 쏠렸다가 가라앉게 해 줘.",
+  "source": "wtfw",
+  "added": "2026-12-09",
+  "related": [
+    "anticipation",
+    "squash-and-stretch"
+  ],
+  "anim": {
+    "preset": "follow",
+    "without": {
+      "caption": "몸이 서면 망토도 바로 선다"
+    },
+    "with": {
+      "follow": true,
+      "caption": "몸이 선 뒤 망토가 흔들리다 가라앉는다"
+    }
+  }
+}
