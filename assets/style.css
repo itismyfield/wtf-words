@@ -1,9 +1,3 @@
-/* VOICE everyday study tool, used daily
-   IDEA a technical reference manual: slate fields, bold grotesque, apricot marks "without", pale blue marks "with"
-   PICTURE the newest term's two live panels, drawn large on the green band
-   COLOUR slate #33404b ground up top, white below; pale blue #c3d3df for "with"; apricot #dba57f for "without"
-   TYPE Inter Tight 700 for headwords, Inter + Pretendard for text
-   LAYOUT laptop: title and figures across the top, feature text left and panels right; phone: title, panels, text */
 
 :root {
   color-scheme: light dark;
@@ -40,7 +34,6 @@ button { cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .wrap { max-width: calc(var(--wide) + 2 * var(--gut)); margin: 0 auto; padding: 0 var(--gut); }
 
-/* 상단 */
 .top { position: sticky; top: 0; z-index: 10; background: var(--green); color: var(--lime); }
 .top-in { max-width: calc(var(--wide) + 2 * var(--gut)); margin: 0 auto; padding: 0 var(--gut); height: 56px; display: flex; align-items: center; gap: 20px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font: 700 19px/1 var(--head); letter-spacing: -0.02em; color: #fff; }
@@ -52,7 +45,6 @@ button { cursor: pointer; }
 .nav a:hover { color: #fff; }
 .nav a[aria-current="page"] { color: var(--green-deep); background: var(--lime); }
 
-/* 첫 화면 */
 .hero { background: var(--green); color: #fff; padding: 36px var(--gut) 48px; }
 .hero-in { max-width: var(--wide); margin: 0 auto; }
 .hero-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 48px; align-items: end; padding-bottom: 28px; border-bottom: 1px solid rgba(195, 211, 223, 0.22); }
@@ -84,7 +76,6 @@ button { cursor: pointer; }
 .hero .btn.primary:hover { background: #fff; }
 .btn kbd, .kbd { font: 500 12px var(--text); opacity: 0.6; }
 
-/* 도구줄 */
 .toolbar { position: sticky; top: 56px; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--rule); }
 .toolbar-in { max-width: calc(var(--wide) + 2 * var(--gut)); margin: 0 auto; padding: 12px var(--gut); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -101,7 +92,6 @@ button { cursor: pointer; }
 .seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 4px; font-size: 14px; font-weight: 500; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 
-/* 목록: 사전처럼 한 줄에 한 용어 */
 .group-h { display: flex; align-items: baseline; gap: 12px; margin: 48px 0 0; padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
 .group-h h2 { margin: 0; font: 700 26px/1.1 var(--head); letter-spacing: -0.02em; }
 .group-h .n { font-size: 14px; color: var(--muted); }
@@ -115,7 +105,6 @@ button { cursor: pointer; }
 .e-viz .viz { border-radius: 8px; overflow: hidden; }
 .empty { padding: 72px 0; color: var(--muted); text-align: center; }
 
-/* 시각화 패널: 페이지 테마와 무관하게 늘 어두운 화면 */
 .viz {
   --v-bg: #1f272e; --v-bg2: #27313a; --v-line: rgba(195, 211, 223, 0.18); --v-ink: #dde6ed; --v-ink2: #aab8c4; --v-muted: #7f8d99; --v-acc: #dba57f;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1px; background: var(--v-line);
@@ -163,7 +152,6 @@ button { cursor: pointer; }
 .viz text.big2 { font-family: var(--head); font-size: 18px; font-weight: 700; fill: var(--v-ink); }
 .viz text.big3 { font-family: var(--head); font-size: 15px; font-weight: 600; fill: var(--v-ink); }
 
-/* 상세 */
 .term-band { background: var(--green); color: #fff; padding: 28px var(--gut) 40px; }
 .term-band-in { max-width: var(--wide); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 0 40px; align-items: end; }
 .term-band-in > :not(.term-viz) { grid-column: 1; }
@@ -206,7 +194,6 @@ button { cursor: pointer; }
 .pager span { font: 700 19px/1.2 var(--head); letter-spacing: -0.01em; }
 .pager .next { text-align: right; }
 
-/* 학습(플래시카드·퀴즈) */
 .study { max-width: 760px; margin: 0 auto; padding: 44px 0 80px; }
 .study h1 { margin: 0; font: 700 clamp(34px, 5vw, 48px)/1.05 var(--head); letter-spacing: -0.03em; }
 .study .lead { color: var(--ink2); font-size: 17px; margin-top: 10px; }
@@ -322,7 +309,6 @@ footer code { font-size: 13px; color: #fff; }
   .progress .bar i { transition: none; }
 }
 
-/* scale: 가상 목록 (행 묶음 래퍼는 여백을 품고, 아직 안 받은 행은 빈 줄로 둔다) */
 .vlist { overflow-anchor: none; }
 .vrow { display: flow-root; }
 .vph { border-bottom: 1px solid var(--rule); }
