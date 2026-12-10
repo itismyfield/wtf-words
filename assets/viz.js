@@ -1,4 +1,3 @@
-/* WTF Words 시각화: 용어의 anim {preset, params, without, with}를 두 패널 SVG로 그린다. */
 (function () {
   "use strict";
 
@@ -42,12 +41,10 @@
   };
   Draw.prototype.ring = function (c) { return this.circle(0, 0, 7, c || "acc"); };
 
-  // 가로 시간축: x(t)
   const AX = (t) => 14 + 172 * t;
 
   const P = {};
 
-  /* jump: 발판 끝에서 늦게 누른 점프. params: grace(프레임), press(누르는 시점 0~1) */
   P.jump = (d, p) => {
     const grace = p.grace || 0, v = 190, edge = 0.05 + (92 - 18) / v, press = p.press || 0.52;
     const gEnd = edge + grace * 0.016, ok = grace > 0 && press <= gEnd;
@@ -86,7 +83,6 @@
     };
   };
 
-  /* buffer: 경직 중 입력. params: frames, lock, press, buffer, retry */
   P.buffer = (d, p) => {
     const N = p.frames || 20, lock = p.lock || 12, press = p.press || 8, buf = p.buffer || 0, again = p.retry || 17;
     const w = 172 / N, y = 72, buffered = buf > 0 && lock - press <= buf, fire = buffered ? lock : again;
@@ -120,7 +116,6 @@
     };
   };
 
-  /* impact: 타격. params: windup, hitstop(프레임), flash(반전 프레임 수), fx, sfx(이펙트·소리 어긋남), marks, hits, shake */
   P.impact = (d, p) => {
     const hits = p.hits || 1;
     const fl = p.flash ? d.rect(0, 0, 200, 120, "flashbg") : null;
@@ -167,7 +162,6 @@
         mv(spark, 131, 62);
         fade(spark, t >= sx && t < Math.max(sx, t2) + 0.08 ? 1 : 0);
         if (fl) {
-          // 반전 프레임: 앞 절반은 흰 바탕에 검은 실루엣, 뒤 절반은 강조색 바탕
           const fe = c + p.flash * 0.022, on1 = t >= c && t < fe, half = t < (c + fe) / 2;
           cls(fl, on1 ? (half ? "flashbg is-w" : "flashbg is-a") : "flashbg");
           fade(rays.el, on1 ? 1 : 0);
@@ -181,7 +175,6 @@
         txt(res, t >= t2 + 0.05 ? (p.result || "") : "");
       };
     }
-    // 연타: power[i]만큼 흔들림. shake 'flat'은 매번 같은 세기, 'trauma'는 값을 쌓고 줄이며 trauma²로 흔든다.
     const power = p.power || Array(hits).fill(0.3), decay = p.decay || 1.1, trauma = p.shake === "trauma";
     const at = Array.from({ length: hits }, (_, i) => 0.14 + i * (0.6 / (hits - 1)));
     d.text(14, 104, trauma ? "trauma" : "세기", "t");
@@ -211,7 +204,6 @@
     };
   };
 
-  /* latency: 버튼 반응. params: mode('wait'|'spinner'|'optimistic'|'local'), rtt, fail, offline */
   P.latency = (d, p) => {
     const mode = p.mode || "wait", rtt = p.rtt || 0.4, fail = !!p.fail, off = !!p.offline;
     const c = 0.16, out = c + rtt / 2, back = c + rtt, online = 0.62;
@@ -271,7 +263,6 @@
     };
   };
 
-  /* queue: 생산→큐→소비. params: policy('grow'|'block'|'drop'|'stall'|'settle'), cap, rate, out, count */
   P.queue = (d, p) => {
     const policy = p.policy || "grow", cap = p.cap || 6, rate = p.rate || 14, outRate = p.out || 6, count = p.count || 40;
     const QX = 46, SW = 13, QY = 46;
@@ -353,7 +344,6 @@
     };
   };
 
-  /* retry: 타임아웃 뒤 재시도. params: key */
   P.retry = (d, p) => {
     const key = !!p.key;
     d.rect(10, 38, 34, 24, "box", 3); d.text(27, 53, "앱", "t", "middle");
@@ -382,7 +372,6 @@
     };
   };
 
-  /* lock: 두 작업자와 두 락. params: order('crossed'|'same') */
   P.lock = (d, p) => {
     const crossed = p.order === "crossed";
     const pos = { A: [36, 34], B: [36, 86], R1: [150, 34], R2: [150, 86] };
@@ -419,7 +408,6 @@
     };
   };
 
-  /* layout-shift: 늦게 끼어든 광고. params: reserve */
   P["layout-shift"] = (d, p) => {
     const reserve = !!p.reserve, H = 30, adT = 0.46;
     d.rect(40, 6, 120, 108, "box", 3);
@@ -445,7 +433,6 @@
     };
   };
 
-  /* reveal: 한 번에 다 보여 주기 vs 단계별. params: mode('all'|'step') */
   P.reveal = (d, p) => {
     const step = p.mode === "step";
     d.rect(14, 8, 172, 104, "box", 3);
@@ -481,7 +468,6 @@
     };
   };
 
-  /* scent: 링크 라벨. params: labels[], target */
   P.scent = (d, p) => {
     const labels = p.labels || ["여기", "더 보기", "자세히"], target = p.target != null ? p.target : -1;
     d.rect(14, 8, 172, 104, "box", 3);
@@ -503,7 +489,6 @@
     };
   };
 
-  /* degrade: 모듈 하나가 죽을 때. params: isolate, inject(문구), clock(문구), guard */
   P.degrade = (d, p) => {
     const iso = !!p.isolate, failT = 0.4;
     const page = d.g();
@@ -546,7 +531,6 @@
     };
   };
 
-  /* rollout: 배포와 공개. params: percent(0~1), killswitch */
   P.rollout = (d, p) => {
     const all = !p.killswitch, n = 48, pick = all ? n : Math.max(1, Math.round(n * (p.percent || 0.02)));
     const dots = [];
@@ -574,7 +558,6 @@
     };
   };
 
-  /* branch: PR마다 DB 브랜치. params: branches */
   P.branch = (d, p) => {
     const br = !!p.branches, xs = [40, 100, 160];
     d.line(14, 20, 186, 20, "ink"); d.text(14, 14, "main", "t");
@@ -601,7 +584,6 @@
     };
   };
 
-  /* edge: 가까운 곳에서 응답. params: edge */
   P.edge = (d, p) => {
     const e = !!p.edge, ys = [26, 60, 94];
     ys.forEach((y) => d.circle(18, y, 5, "ink"));
@@ -624,7 +606,6 @@
     };
   };
 
-  /* signal: 지표 감시. params: detect */
   P.signal = (d, p) => {
     const det = !!p.detect;
     d.line(14, 96, 186, 96, "ln");
@@ -645,7 +626,6 @@
     };
   };
 
-  /* trace: 요청 하나를 구간별로. params: spans */
   P.trace = (d, p) => {
     const spans = p.spans ? (p.spanList || [["auth", 0, 0.04], ["db", 0.04, 0.14], ["card-api", 0.14, 0.93, 1], ["render", 0.93, 1]]) : null;
     d.text(14, 14, p.title || "POST /pay  1.8s", "ti");
@@ -668,7 +648,6 @@
     };
   };
 
-  /* ledger: 값 변경 기록. params: mode('overwrite'|'audit'|'events'|'events-replay') */
   P.ledger = (d, p) => {
     const mode = p.mode || "overwrite";
     const res = d.text(186, 112, "", "ti", "end");
@@ -714,7 +693,6 @@
     };
   };
 
-  /* filter: 지나가는 값 거르기. params: items[{t,s}], action('mask'|'drop'), filter, gate, sink, done(걸렀을 때 결과 문구), left(못 걸렀을 때 결과 문구) */
   P.filter = (d, p) => {
     const items = p.items || [{ t: "GET /me" }, { t: "a@b.com", s: 1 }, { t: "Bearer eyJ", s: 1 }, { t: "200 OK" }];
     const f = !!p.filter, drop = p.action === "drop", sink = p.sink || "로그";
@@ -741,7 +719,6 @@
     };
   };
 
-  /* gate: 인증 뒤 인가. params: authz */
   P.gate = (d, p) => {
     const z = !!p.authz;
     d.line(62, 16, 62, 104, "ink"); d.text(62, 12, "로그인", "t", "middle");
@@ -766,7 +743,6 @@
     };
   };
 
-  /* pity: 확률 + 천장. params: soft, hard */
   P.pity = (d, p) => {
     const soft = p.soft || 0, hard = p.hard || 0, N = 90, cells = 45, w = 172 / cells;
     const hitAt = hard ? (p.hit || hard) : 0;
@@ -788,7 +764,6 @@
     };
   };
 
-  /* paths: 안전한 길과 위험한 길. params: ev{safe, risky}, choose, fallback */
   P.paths = (d, p) => {
     const ev = p.ev || { safe: 10, risky: 6 }, risky = p.choose === "risky";
     const S = [14, 60], E = [186, 60], top = [100, 14], bot = [100, 106];
@@ -808,7 +783,6 @@
     };
   };
 
-  /* vacuous: 빈 입력에서 통과. params: guard */
   P.vacuous = (d, p) => {
     const g = !!p.guard;
     d.text(14, 22, "tasks = []", "ti");
@@ -826,7 +800,6 @@
     };
   };
 
-  /* timebox: 회의 시간 배분. params: segs[[이름, 분, hot]], box(분) */
   P.timebox = (d, p) => {
     const segs = p.segs || [["버튼 모서리", 48], ["데이터 모델", 4], ["기타", 8]];
     const X = (m) => 14 + 172 * m / 60;
@@ -846,7 +819,6 @@
     };
   };
 
-  /* fence: 이유 모를 가드. params: inspect */
   P.fence = (d, p) => {
     const ins = !!p.inspect;
     d.line(14, 74, 186, 74, "ln");
@@ -871,7 +843,6 @@
     };
   };
 
-  /* signature: 실패가 타입에 보이는가. params: typed */
   P.signature = (d, p) => {
     const ty = !!p.typed;
     d.rect(10, 36, 90, 34, "box", 3); d.text(16, 50, p.fn || "fetchUser(id)", "ti");
@@ -895,7 +866,6 @@
     };
   };
 
-  /* hud: 화면 위 UI vs 세계 안 UI. params: diegetic */
   P.hud = (d, p) => {
     const dg = !!p.diegetic;
     d.rect(8, 8, 184, 104, "ln", 3); d.line(8, 90, 192, 90, "ln");
@@ -917,7 +887,6 @@
     };
   };
 
-  /* affordance: 눌릴 것처럼 보이는가. params: cues */
   P.affordance = (d, p) => {
     const cue = !!p.cues;
     const cur = d.cursor();
@@ -948,7 +917,6 @@
     };
   };
 
-  /* race: 동시 증가. params: serial */
   P.race = (d, p) => {
     const s = !!p.serial, ys = [26, 60, 94];
     ys.forEach((y, i) => { d.circle(16, y, 5, "ink"); d.text(26, y - 8, "+1", "t"); void i; });
@@ -984,7 +952,6 @@
     };
   };
 
-  /* stale: 쓰기 뒤 읽기. params: leader */
   P.stale = (d, p) => {
     const L = !!p.leader;
     d.circle(16, 60, 6, "ink"); d.text(16, 80, "앱", "t", "middle");
@@ -1009,7 +976,6 @@
     };
   };
 
-  /* window: 동작 중 판정이 꺼지는 구간. params: band([시작, 끝] 0~1, 없으면 구간 없음), act(동작 시작), hit(공격 도착), actLabel, bandLabel */
   P.window = (d, p) => {
     const band = p.band, act = p.act == null ? 0.3 : p.act, hit = p.hit == null ? 0.5 : p.hit;
     const safe = !!band && hit >= band[0] && hit <= band[1];
@@ -1044,7 +1010,6 @@
     };
   };
 
-  /* deadzone: 손을 뗀 스틱의 작은 기울기. params: zone(반경 0~1, 0이면 없음), rest(손 뗀 기울기) */
   P.deadzone = (d, p) => {
     const zone = p.zone || 0, rest = p.rest || 0.15, R = 30, cx = 46, cy = 56, K = 150;
     const stick = (t) => {
@@ -1072,7 +1037,6 @@
     };
   };
 
-  /* offscreen: 화면 밖에서 다가오는 적. params: indicator(가장자리 화살표) */
   P.offscreen = (d, p) => {
     const ind = !!p.indicator, L = 44, R = 156, T = 18, B = 96, px = 100, py = 70;
     d.rect(40, 14, 120, 86, "ln", 2); d.text(46, 26, "화면", "t");
@@ -1100,7 +1064,6 @@
     };
   };
 
-  /* catchup: 두 주자의 격차. params: band(뒤처진 쪽 가속 세기 0~1, 0이면 없음) */
   P.catchup = (d, p) => {
     const k = 7 * (p.band || 0), dv = 0.36, ys = [40, 78];
     d.line(14, 60, 186, 60, "ln dash"); d.line(182, 26, 182, 94, "ink");
@@ -1126,7 +1089,6 @@
     };
   };
 
-  /* lead: 앞 몇 줄만 읽는 독자와 결론의 위치. params: first(결론을 맨 위에), key(결론 줄 이름) */
   P.lead = (d, p) => {
     const first = !!p.first, k = first ? 0 : 5, read = 3, wd = [112, 96, 104, 70, 100, 88];
     const ys = wd.map((_, i) => 22 + i * 13);
@@ -1147,7 +1109,6 @@
     };
   };
 
-  /* safearea: 화면 테두리가 잘려 보일 때 UI 위치. params: inset(세이프 영역 안에 배치) */
   P.safearea = (d, p) => {
     const ins = !!p.inset, X0 = 14, Y0 = 10, W = 172, H = 88, M = 13;
     d.rect(X0, Y0, W, H, "ln", 2);
@@ -1169,7 +1130,6 @@
     };
   };
 
-  /* squash: 튀는 공의 모양. params: squash(떨어질 때 늘이고 닿을 때 찌그러뜨림, 넓이 유지) */
   P.squash = (d, p) => {
     const sq = !!p.squash, G = 96, r = 7, H = 66;
     d.line(14, G, 186, G, "ln");
@@ -1194,7 +1154,6 @@
     };
   };
 
-  /* partition: 전체를 몇 칸으로 나누기. params: parts[[이름, 시작, 끝]](0~1), whole(전체 이름). 겹친 곳과 빠진 곳을 표시 */
   P.partition = (d, p) => {
     const parts = p.parts || [], X = (u) => 14 + 172 * u, BY = 90, show = (i) => 0.08 + 0.17 * i;
     d.text(14, 18, p.whole || "전체", "t");
@@ -1228,7 +1187,6 @@
     };
   };
 
-  /* stack: 같은 효과를 여러 개 쌓을 때. params: per(개당 증가 0~1), n(개수), dr(남은 몫에 곱해 쌓기), stat(능력치 이름) */
   P.stack = (d, p) => {
     const per = p.per || 0.15, n = p.n || 8, dr = !!p.dr, X = (i) => 36 + 144 * i / n, Y = (v) => 96 - 70 * v;
     const val = (i) => (dr ? 1 - Math.pow(1 - per, i) : per * i);
@@ -1252,7 +1210,6 @@
     };
   };
 
-  /* assist: 스틱으로 움직이는 표적 겨누기. params: assist(표적 근처에서 조준점이 느려지고 표적 쪽으로 붙음) */
   P.assist = (d, p) => {
     const as = !!p.assist, ty = 52, fire = 0.72, R = 20;
     const tx = (t) => 104 + 36 * Math.sin(Math.min(t, fire) * Math.PI * 1.6);
@@ -1290,7 +1247,6 @@
     };
   };
 
-  /* telegraph: 위에서 내려치는 공격과 바닥 예고. params: warn(예고가 뜨는 시점 0~1, 없으면 예고 없음), hit(공격 시점) */
   P.telegraph = (d, p) => {
     const warn = p.warn, hit = p.hit == null ? 0.62 : p.hit, G = 76, zx = 82, zw = 44, has = warn != null;
     const dodge = has ? Math.min(warn + 0.16, hit - 0.14) : 2, safe = dodge < hit;
@@ -1318,11 +1274,9 @@
     };
   };
 
-  /* follow: 달리다 멈추는 몸과 망토. params: follow(몸이 선 뒤에도 망토가 앞으로 쏠렸다가 가라앉음) */
   P.follow = (d, p) => {
     const fo = !!p.follow, G = 92, stop = 0.5, N = 400;
     const bx = (t) => lerp(34, 132, ease(seg(t, 0.08, stop)));
-    // 망토 끝의 가로 어긋남: 몸의 가속에 끌려가는 감쇠 스프링
     const off = new Float32Array(N + 1);
     if (fo) {
       let o = 0, v = 0; const h = 1 / N;
@@ -1344,7 +1298,6 @@
     };
   };
 
-  /* premortem: 계획선 위의 실패 원인. params: pre(시작 전에 실패를 가정하고 원인을 먼저 꺼냄), causes(원인 이름 3개) */
   P.premortem = (d, p) => {
     const pre = !!p.pre, cs = p.causes || ["일정", "의존", "연동"], Y = 72, xs = [68, 104, 140];
     const t0 = pre ? 0.44 : 0.08, t1 = pre ? 0.86 : 0.8, mx = (t) => lerp(24, 176, seg(t, t0, t1));
@@ -1371,7 +1324,6 @@
     };
   };
 
-  /* hold: 되돌리기 어려운 버튼. params: hold(끝까지 눌러야 하는 길이 0~1, 없으면 누르자마자 실행), act(동작 이름), item(대상 이름) */
   P.hold = (d, p) => {
     const hold = p.hold || 0, act = p.act || "판매", bx = 132, by = 50, C = 2 * Math.PI * 16;
     const taps = hold ? [[0.14, 0.22], [0.4, 0.44 + hold]] : [[0.14, 0.22]], fire = hold ? 0.4 + hold : 0.14;
@@ -1410,7 +1362,6 @@
     };
   };
 
-  /* debounce: 검색창 입력과 서버 요청. params: wait(마지막 키 뒤 조용히 기다릴 시간 0~1, 없으면 키마다 요청), keys(키 시점 배열), text(입력할 단어) */
   P.debounce = (d, p) => {
     const keys = p.keys || [0.1, 0.17, 0.24, 0.31, 0.38], wait = p.wait || 0, word = p.text || "sword";
     const X = (t) => 44 + 142 * t, IY = 58, RY = 90;
@@ -1440,7 +1391,6 @@
     };
   };
 
-  /* smear: 한 번 휘두르는 칼을 프레임 단위로. params: smear(빠른 프레임에 앞 자세부터 지금 자세까지 잇는 덩어리를 그림), frames(휘두르는 프레임 수) */
   P.smear = (d, p) => {
     const sm = !!p.smear, fr = p.frames || 3, cx = 100, cy = 96, s0 = 0.3, F = 0.08, A0 = -170, A1 = -10;
     const rad = (a) => (a * Math.PI) / 180, pt = (a, r) => (cx + r * Math.cos(rad(a))).toFixed(1) + " " + (cy + r * Math.sin(rad(a))).toFixed(1);
@@ -1475,7 +1425,6 @@
     };
   };
 
-  /* ---- 마운트와 재생 ---- */
   const STATUS = ["대기", "재생 중", "완료"];
   const live = new Set();
   let raf = 0;
@@ -1488,7 +1437,6 @@
   }
   function wake() { if (!raf && live.size) raf = requestAnimationFrame(tick); }
 
-  // 동시에 도는 그림은 MAXLIVE개까지: 화면에 많이 드러난 순으로 고르고, 나머지는 끝 장면(t=1)으로 세워 둔다
   const MAXLIVE = 8, seen = new Map();
   let pick = 0;
   function rebalance() {

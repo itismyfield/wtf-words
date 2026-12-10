@@ -1,7 +1,6 @@
 (function () {
   "use strict";
 
-  // scripts/build.mjs의 FIELDS와 순서가 같아야 한다 (샤드에는 분야 번호가 들어간다)
   const FIELDS = [
     { id: "game-direction", en: "Game direction", ko: "게임연출" },
     { id: "game-design", en: "Game design", ko: "게임디자인" },
@@ -18,7 +17,6 @@
   const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
   const viz = window.WTFViz;
 
-  /* 진행 기록: localStorage 한 키에 배열로 두고, 메모리에서는 Set으로 찾는다. kf는 알아요 카드의 분야(분야별 남은 수 계산용) */
   const KEY = "wtfw:v1";
   const store = (() => {
     let s = {};
@@ -30,10 +28,9 @@
   const known = new Set(store.cards.known), again = new Set(store.cards.again);
   function save() {
     store.cards.known = [...known]; store.cards.again = [...again];
-    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* 저장 불가(사파리 개인 모드 등)면 세션 안에서만 기억한다 */ }
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
   }
 
-  /* ---------- 데이터: data/ 샤드를 필요할 때만 받는다 ---------- */
   let M = null;
   const state = { field: "all", sort: "field", q: "", listY: 0, view: "" };
   const cache = new Map(), ROWS = new Map(), BYID = new Map(), DET = new Map();
@@ -76,7 +73,6 @@
   }
   const nameOf = (id) => BYID.get(id) || DET.get(id);
 
-  /* 날짜 구간으로 최신순(added 내림차순, 같은 날은 ord 내림차순) 위치 ↔ ord를 계산한다 */
   let DT = null, dtP = null;
   function loadDates() {
     return dtP || (dtP = getJSON("dates.json").then((flat) => {
@@ -91,7 +87,6 @@
   const newOrd = (p) => { const r = bsearch(DT.byNew, p, (r) => r.p); return r.s + r.n - 1 - (p - r.p); };
   const dayOf = (o) => bsearch(DT.runs, o, (r) => r.s).day;
 
-  /* ---------- 검색: 라틴 단어는 앞글자 일치, 한글은 2-gram 교집합 ---------- */
   const decode = (d) => { const out = new Array(d.length); for (let i = 0, x = 0; i < d.length; i++) { x += d[i]; out[i] = x; } return out; };
   function union(lists) {
     if (lists.length < 2) return lists[0] || [];
@@ -117,7 +112,6 @@
     return lists.reduce((acc, l) => intersect(acc, l));
   }
 
-  /* ---------- 목록: 보이는 근처 행만 그리는 가상 목록 ---------- */
   const listEl = $("#list"), qEl = $("#q");
   const OVER = 700, MAXROWS = 80;
   const L = { groups: [], heads: new Set(), S: 0, h: null, off: null, est: 0, hEst: 90, a: 0, b: 0, nodes: [], seq: 0, top: null, bot: null, win: null, w: 0, lt: 0, raf: 0 };
@@ -210,10 +204,8 @@
       L.bot.style.height = (L.off[L.S] - L.off[L.b]) + "px";
       if (!measure(y)) break;
     }
-    // 스크롤 중에도 80ms마다 한 번은 보이는 묶음을 받는다 (멈출 때까지 미루면 빠르게 넘길 때 빈 줄만 남는다)
     if (!L.lt) L.lt = setTimeout(() => { L.lt = 0; loadVisible(); }, 80);
   }
-  // 그린 행의 실제 높이를 기록하고, 위쪽 높이가 바뀌어 화면이 밀리면 스크롤로 되돌린다
   function measure(y) {
     let changed = false, sum = 0, cnt = 0;
     L.nodes.forEach((n, j) => {
@@ -258,7 +250,6 @@
     document.querySelectorAll("[data-sort]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sort === state.sort)));
   }
 
-  /* 첫 화면: 가장 최근에 추가한 용어를 크게 돌린다 */
   function renderFeature(t) {
     const el = $("#feature");
     if (!t) { el.hidden = true; return; }
@@ -269,7 +260,6 @@
     viz.mount($(".feature-viz", el), t.anim, { captions: true });
   }
 
-  /* ---------- 상세: 해당 샤드 하나만 받는다. 링크 위치는 빌드 때 계산해 둔다 ---------- */
   const termEl = $("#view-term");
   let CUR = null;
   function linked(text, links) {
@@ -300,7 +290,6 @@
     document.title = t.term + " · WTF Words";
   }
 
-  /* ---------- 플래시카드: 섞은 ord 순서에서 필요한 만큼만 행을 받는다 ---------- */
   const cardsEl = $("#view-cards");
   const fc = { order: null, p: 0, list: [], tail: [], i: 0, flipped: false, total: 0, seq: 0, busy: false };
   const fcAt = (i) => (!fc.order ? undefined : i < fc.list.length ? fc.list[i] : fc.p >= fc.order.length ? fc.tail[i - fc.list.length] : undefined);
@@ -316,7 +305,6 @@
     if (fc.p >= fc.order.length) fc.total = fc.list.length + fc.tail.length;
   }
   async function resolveKnownFields() {
-    // 예전 기록(v1)에는 분야가 없어서 상세 샤드로 한 번 채운다. 사라진 용어는 기록에서 뺀다
     const miss = [...known].filter((id) => !store.cards.kf[id]);
     if (!miss.length) return;
     const recs = await Promise.all(miss.map((id) => loadTerm(id).catch(() => undefined)));
@@ -404,7 +392,6 @@
     if (act === "reset") { known.clear(); again.clear(); c.kf = {}; save(); cardsStart(); }
   }
 
-  /* ---------- 퀴즈: 정답 10개가 든 행 묶음만 받아 그 안에서 보기를 고른다 ---------- */
   const quizEl = $("#view-quiz");
   const qz = { qs: [], i: 0, score: 0, picked: -1, wrong: [], running: false, starting: false };
   async function quizStart() {
@@ -416,7 +403,6 @@
       const picked = new Set();
       while (picked.size < Math.min(10, n)) picked.add(at(Math.floor(Math.random() * n)));
       const ans = await rowsOf([...picked]);
-      // 보기 후보: 정답이 든 묶음들. 모자라면 옆 묶음을 더 받는다
       const ks = new Set([...picked].map((o) => Math.floor(o / M.chunk)));
       const last = Math.floor((M.total - 1) / M.chunk);
       if (M.total > 4) for (const k of [...ks]) { const lo = k * M.chunk, hi = Math.min(M.total, lo + M.chunk); if (hi - lo < 8) { if (k > 0) ks.add(k - 1); if (k < last) ks.add(k + 1); } }
@@ -425,7 +411,6 @@
       ks.forEach((k) => { for (let o = k * M.chunk; o < Math.min(M.total, (k + 1) * M.chunk); o++) if (ROWS.has(o)) pool.push(ROWS.get(o)); });
       qz.qs = shuffle(ans).map((t) => {
         const kind = z.kind === "mix" ? (Math.random() < 0.5 ? "def" : "demo") : z.kind;
-        // 그림 문제에서 같은 프리셋끼리 보기로 나오면 그림만으로 가를 수 없다
         const ok = (x) => x.id !== t.id && !(kind === "demo" && x.anim && t.anim && x.anim.preset === t.anim.preset);
         const same = shuffle(pool.filter((x) => ok(x) && x.field === t.field));
         const other = shuffle(pool.filter((x) => ok(x) && x.field !== t.field));
@@ -495,7 +480,6 @@
     save(); renderQuiz();
   }
 
-  /* ---------- 라우팅 ---------- */
   const views = { list: $("#view-list"), term: termEl, cards: cardsEl, quiz: quizEl };
   history.scrollRestoration = "manual";
   let routeSeq = 0;
@@ -527,7 +511,6 @@
     }
   }
 
-  /* ---------- 이벤트 ---------- */
   async function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return; }
     const a = document.createElement("textarea"); a.value = text; a.style.position = "fixed"; a.style.left = "-9999px";
@@ -579,7 +562,6 @@
   });
   window.addEventListener("hashchange", route);
 
-  /* ---------- 시작: manifest와 최근 50개만으로 첫 화면을 그린다 ---------- */
   fetch("data/manifest.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("manifest " + r.status); return r.json(); }).then(async (m) => {
     M = m; L.w = window.innerWidth;
     const recent = await getJSON("recent.json");

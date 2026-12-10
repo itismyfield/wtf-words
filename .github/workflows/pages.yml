@@ -30,13 +30,12 @@ jobs:
         with:
           node-version: 20
 
-      # terms/*.json을 검증하고 data/ 샤드를 만든다. 검증에 실패하면 배포하지 않는다.
+      - name: Check no comments
+        run: node scripts/no-comments.mjs
+
       - name: Build data
         run: node scripts/build.mjs
 
-      # enablement can create the Pages site only with a token that has
-      # administration rights. The default GITHUB_TOKEN cannot. If this step
-      # fails, enable Pages once: Settings → Pages → Source: GitHub Actions.
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:

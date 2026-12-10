@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// WTF Words 빌드: terms/<id>.json을 검증하고 data/에 목록·상세·검색 샤드를 만든다. Node 20+ 내장 모듈만 쓴다.
-// 사용: node scripts/build.mjs [--src terms] [--out data] [--viz assets/viz.js]
 import { readFileSync, readdirSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,7 +9,6 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] ? resolve(process.argv[i + 1]) : d; };
 const SRC = arg("--src", join(ROOT, "terms")), OUT = arg("--out", join(ROOT, "data")), VIZ = arg("--viz", join(ROOT, "assets/viz.js"));
 
-// app.js의 FIELDS와 순서·이름이 같아야 한다
 const FIELDS = [
   ["game-direction", "게임연출", "Game direction"], ["game-design", "게임디자인", "Game design"],
   ["frontend-ux", "프론트엔드 UI/UX", "Frontend UI/UX"], ["game-ux", "게임 UI/UX", "Game UI/UX"],
@@ -21,7 +18,6 @@ const FI = new Map(FIELDS.map((f, i) => [f[0], i]));
 const CHUNK = 100, DSHARDS = 256, RECENT = 50, LB = 128, HB = 512, CB = 32;
 const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
 
-/* ---------- 검증 ---------- */
 const presets = new Set();
 for (const m of readFileSync(VIZ, "utf8").matchAll(/\bP(?:\.([A-Za-z_$][\w$]*)|\[\s*["']([^"']+)["']\s*\])\s*=(?!=)/g)) presets.add(m[1] || m[2]);
 
@@ -53,7 +49,6 @@ if (errors.length) {
   process.exit(1);
 }
 
-/* ---------- 순서: 분야 → added 오름차순 → id. 이 순번(ord)이 모든 샤드의 키다 ---------- */
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 terms.sort((a, b) => FI.get(a.field) - FI.get(b.field) || cmp(a.added, b.added) || cmp(a.id, b.id));
 const day = (s) => Date.parse(s) / 864e5;
@@ -74,11 +69,9 @@ function put(name, data) {
   if (n > largest.n && name !== "manifest.json") largest = { name, n };
 }
 
-/* ---------- 목록 행: ord 100개씩 ---------- */
 const row = (t) => [t.id, t.term, t.ko || "", FI.get(t.field), t.added, t.summary, t.anim];
 for (let k = 0; k * CHUNK < terms.length; k++) put("r/" + k + ".json", terms.slice(k * CHUNK, (k + 1) * CHUNK).map(row));
 
-// 날짜 구간 [분야, 일수, 개수]: 클라이언트가 이걸로 최신순(added 내림차순, ord 내림차순) 위치→ord를 계산한다
 const runs = [];
 terms.forEach((t) => {
   const f = FI.get(t.field), d = day(t.added), r = runs.length - 3;
@@ -88,7 +81,6 @@ put("dates.json", runs);
 const newest = terms.map((_, o) => o).sort((a, b) => day(terms[b].added) - day(terms[a].added) || b - a);
 put("recent.json", newest.slice(0, RECENT).map((o) => [o].concat(row(terms[o]))));
 
-/* ---------- 상세 링크: 별칭 트라이를 위치마다 걸어 가장 긴 이름부터 맞춘다 (app의 옛 linkify 규칙과 같다) ---------- */
 const isLatin = (c) => c !== undefined && /[A-Za-z0-9]/.test(c);
 const isHangul = (c) => c !== undefined && /[가-힣]/.test(c);
 const lower = (s) => { const l = s.toLowerCase(); if (l.length === s.length) return l; let o = ""; for (const c of s) { const x = c.toLowerCase(); o += x.length === c.length ? x : c; } return o; };
@@ -133,7 +125,6 @@ function links(text, self) {
   return out;
 }
 
-/* ---------- 상세 샤드: fnv(id) & 255 ---------- */
 const shards = Array.from({ length: DSHARDS }, () => ({}));
 terms.forEach((t, o) => {
   const p = terms[(o - 1 + terms.length) % terms.length], n = terms[(o + 1) % terms.length];
@@ -147,7 +138,6 @@ terms.forEach((t, o) => {
 });
 shards.forEach((s, i) => put("d/" + i.toString(16).padStart(2, "0") + ".json", s));
 
-/* ---------- 검색 색인: 라틴 단어(앞 두 글자로 샤드), 한글 2-gram(해시 샤드), 이름 속 한 글자(해시 샤드) ---------- */
 const lat = new Map(), han = new Map(), one = new Map();
 const add = (m, tok, o) => { let a = m.get(tok); if (!a) m.set(tok, (a = [])); if (a[a.length - 1] !== o) a.push(o); };
 terms.forEach((t, o) => {

@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// 부하 시험용 가짜 용어 N개를 만든다. 실제 terms/의 낱말과 anim을 섞어 쓴다. terms/에는 쓰지 않는다.
-// 사용: node scripts/gen-fake.mjs 50000 /tmp/wtfw-fake/terms
 import { readFileSync, readdirSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +19,6 @@ const en = [...new Set(real.flatMap((t) => t.term.split(/[^A-Za-z]+/)).filter((w
 const FIELDS = ["game-direction", "game-design", "frontend-ux", "game-ux", "backend", "misc"];
 const cap = (w) => w[0].toUpperCase() + w.slice(1).toLowerCase();
 
-// 이름을 먼저 정해 두고, 본문 곳곳에 다른 용어 이름을 섞어 링크가 생기게 한다
 const names = Array.from({ length: N }, (_, i) => {
   const a = pick(en), b = pick(en), term = cap(a) + " " + b.toLowerCase() + " " + i;
   return { id: (a + "-" + b + "-" + i).toLowerCase().replace(/[^a-z0-9-]/g, ""), term, ko: rnd() < 0.6 ? pick(kos) + " " + pick(kos) + " " + i : "" };
