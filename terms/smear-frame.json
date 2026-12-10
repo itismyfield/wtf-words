@@ -1,0 +1,28 @@
+{
+  "id": "smear-frame",
+  "term": "Smear frame",
+  "ko": "스미어 프레임",
+  "field": "game-direction",
+  "summary": "아주 빠른 동작에서 한두 프레임만 물체를 궤적 방향으로 늘이거나 번지게 그리는 기법이다. 프레임 사이에 빈 구간이 있어도 눈이 움직임을 이어 본다.",
+  "without": "칼을 휘두르는 3프레임 사이에 칼날이 크게 건너뛴다. 휘두른다기보다 칼이 순간이동한 것처럼 보인다.",
+  "with": "가장 빠른 프레임에 앞 자세부터 지금 자세까지 잇는 부채꼴 덩어리를 그린다. 프레임 수는 같은데 칼이 지나간 길이 보인다.",
+  "prompt": "검 휘두르기 애니메이션의 가장 빠른 프레임 두 장에 Smear frame을 넣어 칼날 궤적을 부채꼴로 이어 줘.",
+  "source": "wtfw",
+  "added": "2026-12-10",
+  "related": [
+    "squash-and-stretch"
+  ],
+  "anim": {
+    "preset": "smear",
+    "params": {
+      "frames": 3
+    },
+    "without": {
+      "caption": "자세 사이가 비어 칼이 건너뛴다"
+    },
+    "with": {
+      "smear": true,
+      "caption": "빠른 프레임이 궤적을 잇는다"
+    }
+  }
+}

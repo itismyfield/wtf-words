@@ -1,0 +1,25 @@
+{
+  "id": "debounce",
+  "term": "Debounce",
+  "ko": "디바운스",
+  "field": "frontend-ux",
+  "summary": "입력이 잇달아 들어오면 마지막 입력 뒤 정해진 시간 동안 조용할 때만 한 번 실행하는 기법이다. 검색창 자동완성에 흔히 쓴다.",
+  "without": "검색창에 sword를 치면 글자마다 요청이 나가 다섯 번이 된다. 늦게 도착한 앞 글자 결과가 최종 결과를 덮기도 한다.",
+  "with": "타이핑이 멈추고 300ms가 지나야 요청이 나간다. 단어 하나에 요청이 한 번이라 서버 부하도 결과 뒤섞임도 줄어든다.",
+  "prompt": "검색창 자동완성에 Debounce를 300ms로 걸어 타이핑이 멈췄을 때만 요청을 보내 줘.",
+  "source": "wtfw",
+  "added": "2026-12-10",
+  "anim": {
+    "preset": "debounce",
+    "params": {
+      "text": "sword"
+    },
+    "without": {
+      "caption": "글자마다 요청이 나간다"
+    },
+    "with": {
+      "wait": 0.22,
+      "caption": "입력이 멈춘 뒤 한 번만 보낸다"
+    }
+  }
+}
