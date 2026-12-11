@@ -1,0 +1,26 @@
+{
+  "id": "corner-correction",
+  "term": "Corner correction",
+  "ko": "코너 보정",
+  "field": "game-design",
+  "summary": "점프한 캐릭터의 머리가 위쪽 블록 모서리에 몇 픽셀만 걸리면 옆으로 살짝 밀어 점프가 막히지 않게 하는 보정이다.",
+  "without": "머리 끝이 블록 모서리에 2픽셀만 닿아도 점프가 막혀 그대로 떨어진다. 플레이어는 분명히 틈을 노렸는데 억울하게 실패했다고 느낀다.",
+  "with": "걸린 폭이 4픽셀 이하면 캐릭터를 빈 쪽으로 밀어 점프를 이어 간다. 밀리는 거리가 짧아 플레이어는 보정이 있었는지 모른다.",
+  "prompt": "점프에 Corner correction을 넣어 머리가 위쪽 블록 모서리에 4픽셀 이하로 걸리면 빈 쪽으로 밀어서 점프가 이어지게 해 줘.",
+  "source": "wtfw",
+  "added": "2026-12-11",
+  "related": [
+    "coyote-time"
+  ],
+  "anim": {
+    "preset": "nudge",
+    "params": {},
+    "without": {
+      "caption": "모서리에 머리가 걸려 떨어진다"
+    },
+    "with": {
+      "nudge": 4,
+      "caption": "옆으로 2px 밀려 틈을 지나간다"
+    }
+  }
+}

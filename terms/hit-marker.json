@@ -1,0 +1,26 @@
+{
+  "id": "hit-marker",
+  "term": "Hit marker",
+  "ko": "히트 마커",
+  "field": "game-ux",
+  "summary": "총알이 적에게 맞은 순간 조준점 둘레에 잠깐 뜨는 X자 표시다. 맞았다는 사실을 그 자리에서 알려 준다.",
+  "without": "멀리 있는 적을 쏘면 맞았는지 알 길이 없다. 적이 쓰러져야 명중을 알게 되고 빗나간 줄 알고 조준을 옮기기도 한다.",
+  "with": "명중할 때마다 조준점에 X자가 0.1초 뜨고 처치하면 더 크게 뜬다. 플레이어는 조준을 유지할지 바로 정한다.",
+  "prompt": "사격에 Hit marker를 넣어 명중하면 조준점 둘레에 X자를 0.1초 띄우고 처치할 때는 더 크게 띄워 줘.",
+  "source": "wtfw",
+  "added": "2026-12-11",
+  "related": [
+    "aim-assist"
+  ],
+  "anim": {
+    "preset": "hitmarker",
+    "params": {},
+    "without": {
+      "caption": "적이 쓰러져야 명중을 안다"
+    },
+    "with": {
+      "marker": true,
+      "caption": "쏠 때마다 명중이 바로 보인다"
+    }
+  }
+}
