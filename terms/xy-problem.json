@@ -1,0 +1,23 @@
+{
+  "id": "xy-problem",
+  "term": "XY problem",
+  "ko": "XY 문제",
+  "field": "misc",
+  "summary": "진짜 목표 X 대신 스스로 정한 풀이 Y만 물어서 엉뚱한 답을 받는 상황이다. 질문만 봐서는 목표가 드러나지 않는다.",
+  "without": "파일 이름 끝 세 글자를 자르는 법을 물으면 AI는 그 방법만 알려 준다. photo.jpeg에서는 jpe가 나와 원래 목표인 확장자 얻기에 실패한다.",
+  "with": "AI가 끝 세 글자가 왜 필요한지 먼저 묻는다. 목표가 확장자라는 걸 알고 확장자를 꺼내는 표준 함수로 .jpeg를 그대로 얻는다.",
+  "prompt": "내 요청이 XY problem인지 먼저 따져서 내가 고른 방법보다 나은 길이 있으면 진짜 목표부터 물어봐 줘.",
+  "source": "wtfw",
+  "added": "2026-12-11",
+  "anim": {
+    "preset": "xy",
+    "params": {},
+    "without": {
+      "caption": "물은 방법만 풀어 목표를 놓친다"
+    },
+    "with": {
+      "ask": true,
+      "caption": "왜 필요한지 물어 목표를 바로 푼다"
+    }
+  }
+}

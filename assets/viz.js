@@ -1425,6 +1425,90 @@
     };
   };
 
+  P.nudge = (d, p) => {
+    const ok = (p.nudge || 0) >= 2, x0 = 93, x1 = 95, th = 0.12 + 0.38 * (1 - Math.sqrt(1 - 38 / 82));
+    const up = (t) => 100 - 82 * (1 - Math.pow(1 - seg(t, 0.12, 0.5), 2));
+    d.line(14, 100, 186, 100, "ink");
+    d.rect(14, 40, 76, 12, "hatch"); d.rect(110, 40, 76, 12, "hatch");
+    d.line(90, 52, 90, 100, "ln dash");
+    d.text(86, 64, "모서리 2px", "t", "end");
+    const hero = d.rect(-5, -10, 10, 10, ok ? "accf" : "fill");
+    const tip = ok ? d.text(104, 66, "옆으로 2px", "ta") : null;
+    const ring = d.ring();
+    ring.setAttribute("cx", "90"); ring.setAttribute("cy", "52");
+    const res = d.text(186, 22, "", "ti", "end");
+    return (t) => {
+      let x = x0, y = up(t);
+      if (!ok && t >= th) y = Math.min(100, 62 + 1500 * Math.pow(t - th, 2));
+      if (ok) {
+        x = lerp(x0, x1, seg(t, th - 0.03, th));
+        if (t > 0.5) { const u = seg(t, 0.5, 0.8); x = lerp(x1, 140, u); y = 18 + 22 * u * u; }
+        on(tip, t >= th - 0.03 && t < th + 0.14);
+      }
+      mv(hero, x, y);
+      const r = seg(t, th, th + 0.08);
+      ring.setAttribute("r", String(3 + 9 * r)); fade(ring, !ok && t >= th ? 1 - r : 0);
+      txt(res, ok ? (t >= 0.8 ? "모서리를 비켜 올라섬" : "") : t >= th ? "머리가 걸려 떨어짐" : "");
+    };
+  };
+
+  P.hitmarker = (d, p) => {
+    const mk = !!p.marker, shots = p.shots || [0.2, 0.42, 0.64], n = shots.length, cx = 100, cy = 54, X = (t) => 40 + 146 * t;
+    const last = shots[n - 1];
+    const tg = d.g("");
+    tg.circle(cx, 38, 5, "ln"); tg.rect(cx - 7, 45, 14, 24, "ln", 2);
+    const ch = d.g("ink");
+    ch.line(cx - 12, cy, cx - 5, cy, ""); ch.line(cx + 5, cy, cx + 12, cy, ""); ch.line(cx, cy - 12, cx, cy - 5, ""); ch.line(cx, cy + 5, cx, cy + 12, "");
+    const xm = (a, b) => { const g = d.g("acc w2"); [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([i, j]) => g.line(cx + i * a, cy + j * a, cx + i * b, cy + j * b, "")); return g.el; };
+    const hit = mk ? xm(5, 9) : null, kill = mk ? xm(7, 13) : null;
+    const ring = d.ring();
+    ring.setAttribute("cx", String(cx)); ring.setAttribute("cy", String(cy));
+    d.text(14, 105, "발사", "t");
+    d.line(40, 102, 186, 102, "ln");
+    const ticks = shots.map((s) => d.line(X(s), 98, X(s), 106, "ink"));
+    const head = d.line(0, 96, 0, 108, "ln");
+    const res = d.text(186, 18, "", "ti", "end");
+    return (t) => {
+      const c = shots.filter((s) => t >= s).length, s = c ? shots[c - 1] : -1;
+      const r = seg(t, s, s + 0.06);
+      ring.setAttribute("r", String(2 + 5 * r)); fade(ring, c && t < s + 0.06 ? 1 - r : 0);
+      ticks.forEach((el, i) => on(el, t >= shots[i]));
+      if (mk) { on(hit, c && c < n && t < s + 0.1); on(kill, c === n); }
+      fade(tg.el, t >= last + 0.04 ? 0.3 : 1);
+      mv(head, X(t), 0);
+      txt(res, mk ? (c === n ? "명중 " + n + "/" + n + " · 처치" : c ? "명중 " + c + "/" + n : "") : c === n ? "쓰러지고서야 앎" : c ? "맞았는지 모름" : "");
+    };
+  };
+
+  P.xy = (d, p) => {
+    const ask = !!p.ask, out = (p.src || "photo.jpeg") + " → " + (ask ? p.good || ".jpeg" : p.bad || "jpe");
+    const xb = d.rect(14, 18, 84, 22, "hatch", 2);
+    d.text(14, 12, "목표 X", "t");
+    const xt = d.text(56, 32, p.x || "확장자 얻기", "t", "middle");
+    d.rect(14, 72, 84, 22, "box", 2);
+    d.text(14, 66, "질문 Y", "t");
+    d.text(56, 86, p.y || "끝 3글자 자르기", "ti", "middle");
+    d.rect(120, 45, 66, 22, "box", 2);
+    d.text(120, 39, "답", "t");
+    const at = d.text(153, 59, ask ? p.fix || "extname()" : p.ans || "slice(-3)", "ti", "middle");
+    const why = ask ? d.line(56, 72, 56, 40, "acc dash") : null;
+    const whyL = ask ? d.text(62, 59, "왜?", "ta") : null;
+    const arr = ask ? d.path("M98 29 Q114 29 120 50", "acc") : d.path("M98 83 Q114 83 120 62", "ln");
+    const o = d.text(186, 86, out, ask ? "ta" : "t", "end");
+    const res = d.text(186, 112, "", "ti", "end");
+    const ta = ask ? 0.45 : 0.2;
+    return (t) => {
+      if (ask) {
+        fade(why, seg(t, 0.12, 0.3)); fade(whyL, seg(t, 0.12, 0.3));
+        cls(xb, t >= 0.32 ? "acc" : "hatch"); cls(xt, t >= 0.32 ? "ta" : "t");
+      }
+      fade(arr, seg(t, ta, ta + 0.12));
+      on(at, t >= ta + 0.14);
+      on(o, t >= ta + 0.3);
+      txt(res, t >= ta + 0.4 ? (ask ? "목표를 바로 풂" : "질문엔 맞고 목표엔 틀림") : "");
+    };
+  };
+
   const STATUS = ["대기", "재생 중", "완료"];
   const live = new Set();
   let raf = 0;
