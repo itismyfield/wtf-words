@@ -1595,6 +1595,199 @@
     };
   };
 
+  P.forty = (d, p) => {
+    const pois = p.pois || [0.98], sec = p.sec || 160;
+    const pt = (u) => [24 + 152 * u, 62 + 14 * Math.sin(u * Math.PI * 2.4)];
+    let s = "";
+    for (let i = 0; i <= 48; i++) { const q = pt(i / 48); s += (i ? " L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); }
+    d.rect(14, 10, 172, 80, "box", 3);
+    d.path(s, "ln dash");
+    const ms = pois.map((u) => { const q = pt(u); const r = d.rect(q[0] - 4, q[1] - 18, 8, 8, "ln", 1); d.line(q[0], q[1] - 10, q[0], q[1] - 4, "ln"); return [u, r, q[0], q[1] - 14]; });
+    d.line(24, 100, 176, 100, "ln");
+    pois.forEach((u) => d.line(lerp(24, 176, u), 96, lerp(24, 176, u), 104, "ink"));
+    d.text(14, 115, "0초", "t");
+    d.text(186, 115, sec + "초", "t", "end");
+    const head = d.line(0, 95, 0, 105, "acc");
+    const hero = d.circle(0, 0, 3, "accf");
+    const ring = d.ring();
+    const gap = d.text(20, 21, "", "ti");
+    const res = d.text(180, 21, "", "ti", "end");
+    return (t) => {
+      const u = seg(t, 0.05, 0.9), q = pt(u);
+      mv(hero, q[0], q[1]); mv(head, lerp(24, 176, u), 0);
+      let lastU = 0, lastM = null, mx = 0;
+      ms.forEach((m) => { const hit = u >= m[0]; cls(m[1], hit ? "accf" : "ln"); if (hit) { mx = Math.max(mx, m[0] - lastU); lastU = m[0]; lastM = m; } });
+      mx = Math.max(mx, u - lastU);
+      txt(gap, "가장 긴 빈 길 " + Math.round(mx * sec) + "초");
+      const r = lastM ? seg(u, lastM[0], lastM[0] + 0.06) : 1;
+      ring.setAttribute("cx", String(lastM ? lastM[2] : 0)); ring.setAttribute("cy", String(lastM ? lastM[3] : 0));
+      ring.setAttribute("r", String(3 + 9 * r)); fade(ring, lastM && r < 1 ? 1 - r : 0);
+      const n = ms.filter((m) => u >= m[0]).length;
+      txt(res, t >= 0.9 ? "볼거리 " + n + "곳" : "");
+    };
+  };
+
+  P.weenie = (d, p) => {
+    const w = !!p.weenie, hz = 42, vx = 100;
+    d.line(14, hz, 186, hz, "ln");
+    [-3, -1.5, 0, 1.5, 3].forEach((k) => d.line(vx + k * 6, hz, vx + k * 40, 118, "ln dim"));
+    d.path("M14 42 Q34 32 58 42", "ln"); d.path("M64 42 Q80 36 96 42", "ln");
+    if (w) {
+      d.path("M143 42 L143 12 L155 12 L155 42", "acc");
+      d.path("M141 12 L149 3 L157 12", "acc");
+      d.circle(149, 18, 2, "accf");
+    } else d.path("M120 42 Q150 32 186 42", "ln");
+    const pts = w ? [[96, 110], [110, 92], [124, 74], [136, 58], [144, 48]] : [[96, 110], [74, 94], [104, 80], [72, 68], [98, 60], [84, 84], [110, 96]];
+    const trail = d.path("", w ? "acc" : "ink dash");
+    const hero = d.path("M0 -6 L4.5 4 L-4.5 4 Z", w ? "accf" : "fill");
+    const q = d.text(0, 0, "?", "ti", "middle");
+    const res = d.text(14, 22, "", "ti");
+    return (t) => {
+      const u = seg(t, 0.06, 0.86), k = u * (pts.length - 1), i = Math.min(Math.floor(k), pts.length - 2), f = ease(k - i);
+      const x = lerp(pts[i][0], pts[i + 1][0], f), y = lerp(pts[i][1], pts[i + 1][1], f);
+      let s = "M" + pts[0][0] + " " + pts[0][1];
+      for (let j = 1; j <= i; j++) s += " L" + pts[j][0] + " " + pts[j][1];
+      s += " L" + x.toFixed(1) + " " + y.toFixed(1);
+      trail.setAttribute("d", s);
+      const sc = lerp(1, 0.55, clamp((110 - y) / 62));
+      hero.setAttribute("transform", "translate(" + x.toFixed(2) + " " + y.toFixed(2) + ") scale(" + sc.toFixed(3) + ")");
+      q.setAttribute("x", String(x + 9)); q.setAttribute("y", String(y - 6));
+      on(q, !w && t > 0.2 && t < 0.95 && (k - i) > 0.85);
+      txt(res, t >= 0.88 ? (w ? "탑을 보고 곧장 감" : "어디로 갈지 헤맴") : "");
+    };
+  };
+
+  P.sightline = (d, p) => {
+    const open = !!p.open, x0 = 30, y0 = 88, gx = 172, gy = 28, wx = 100;
+    const a0 = Math.atan2(gy - y0, gx - x0), hy = y0 + (wx - x0) * Math.tan(a0);
+    d.rect(14, 12, 172, 88, "box", 3);
+    if (open) { d.line(wx, 12, wx, hy - 9, "ink"); d.line(wx, hy + 9, wx, 100, "ink"); }
+    else d.line(wx, 12, wx, 100, "ink");
+    d.line(138, 62, 186, 62, "ink");
+    const goal = d.rect(gx - 5, gy - 5, 10, 10, "ln", 1);
+    d.text(gx, 50, "출구", "t", "middle");
+    const eye = d.line(x0, y0, x0, y0, "acc");
+    const hero = d.rect(-4, -4, 8, 8, "fill", 1);
+    const res = d.text(186, 114, "", "ti", "end");
+    return (t) => {
+      const sw = Math.sin(seg(t, 0.06, 0.9) * Math.PI * 3);
+      let a = a0 - 0.15 + 0.5 * sw;
+      if (open) a = lerp(a, a0, ease(seg(t, 0.3, 0.36)));
+      const c = Math.cos(a), s = Math.sin(a);
+      const lw = (wx - x0) / c, lt = s < 0 ? (12 - y0) / s : (100 - y0) / s;
+      const see = open && Math.abs(a - a0) < 0.02;
+      const len = see ? Math.hypot(gx - x0, gy - y0) : Math.min(lw, lt);
+      const m = open ? 0.88 * ease(seg(t, 0.48, 0.84)) : 0;
+      const hx = lerp(x0, gx, m), hy2 = lerp(y0, gy, m);
+      mv(hero, hx, hy2);
+      eye.setAttribute("x1", String(hx)); eye.setAttribute("y1", String(hy2));
+      eye.setAttribute("x2", (x0 + c * len).toFixed(1)); eye.setAttribute("y2", (y0 + s * len).toFixed(1));
+      fade(eye, t >= 0.06 ? 1 : 0);
+      cls(goal, see ? "accf" : "ln");
+      txt(res, open ? (t >= 0.84 ? "곧장 출구로" : see ? "틈 너머 출구가 보임" : "") : t >= 0.5 ? "출구가 안 보임" : "");
+    };
+  };
+
+  P.systemic = (d, p) => {
+    const sys = !!p.sys, G = 90, x0 = 52, ex = 164;
+    d.line(14, G, 186, G, "ink");
+    const xs = [];
+    for (let x = 44; x <= 150; x += 9) xs.push(x);
+    xs.forEach((x) => d.path("M" + (x - 2) + " " + G + " L" + (x - 3) + " " + (G - 7) + " M" + (x + 2) + " " + G + " L" + (x + 3) + " " + (G - 7), "ln"));
+    const fl = xs.map((x) => d.path("M-3.5 0 Q-2 -7 0 -12 Q2 -7 3.5 0 Z", "accf"));
+    d.rect(16, G - 16, 8, 16, "fill", 1);
+    const foe = d.rect(ex - 6, G - 20, 12, 20, "ink", 1);
+    const arrow = d.line(0, 0, 0, 0, "acc w2");
+    const ring = d.ring();
+    ring.setAttribute("cx", String(x0)); ring.setAttribute("cy", String(G - 4));
+    d.text(14, 20, sys ? "불은 마른 풀로 번진다" : "불화살은 맞은 것만 태운다", sys ? "ta" : "t");
+    const res = d.text(186, 112, "", "ti", "end");
+    return (t) => {
+      const a = seg(t, 0.06, 0.26), ax = lerp(26, x0, a), ay = G - 14 - 26 * Math.sin(a * Math.PI) + 10 * a;
+      const dx = x0 - 26, dy = -26 * Math.PI * Math.cos(a * Math.PI) + 10;
+      const n = Math.hypot(dx, dy) || 1;
+      arrow.setAttribute("x1", (ax - 8 * dx / n).toFixed(1)); arrow.setAttribute("y1", (ay - 8 * dy / n).toFixed(1));
+      arrow.setAttribute("x2", ax.toFixed(1)); arrow.setAttribute("y2", ay.toFixed(1));
+      fade(arrow, t >= 0.06 ? 1 : 0);
+      const r = seg(t, 0.26, 0.34);
+      ring.setAttribute("r", String(3 + 8 * r)); fade(ring, t >= 0.26 && r < 1 ? 1 - r : 0);
+      const front = sys ? seg(t, 0.28, 0.72) * (ex - x0) : 0;
+      fl.forEach((el, i) => {
+        const x = xs[i], dist = Math.abs(x - x0);
+        let v = 0;
+        if (sys) v = t >= 0.28 && dist <= front ? 1 : 0;
+        else v = dist < 6 ? 1 - seg(t, 0.3, 0.46) : 0;
+        if (t < 0.26) v = 0;
+        const fl2 = 0.8 + 0.2 * Math.sin(t * 60 + i * 1.7);
+        el.setAttribute("transform", "translate(" + x + " " + G + ") scale(1 " + (v * fl2).toFixed(3) + ")");
+        fade(el, v);
+      });
+      const burn = sys && front >= ex - x0 - 8;
+      cls(foe, burn ? "accf" : "ink");
+      txt(res, t >= 0.74 ? (sys ? "번진 불이 적을 태움" : "화살만 꽂히고 끝") : "");
+    };
+  };
+
+  P.invisible = (d, p) => {
+    const lv = !!p.level, G = 90, pa = 126, pb = 150;
+    d.line(14, G, pa, G, "ink"); d.line(pb, G, 186, G, "ink");
+    d.path("M" + pa + " " + G + " L" + pa + " 112 L" + pb + " 112 L" + pb + " " + G, "ln");
+    if (lv) { d.rect(64, G - 8, 12, 8, "acc", 1); d.text(70, G + 12, "낮은 턱", "ta", "middle"); }
+    const hero = d.rect(-4, -10, 8, 10, "fill", 1);
+    const ring = d.ring();
+    ring.setAttribute("cx", "70"); ring.setAttribute("cy", String(G - 12));
+    const pop = lv ? null : d.g("");
+    if (pop) {
+      pop.rect(0, 0, 200, 120, "soft2");
+      pop.rect(34, 40, 132, 40, "box", 3);
+      pop.text(100, 57, p.msg || "A 버튼으로 점프한다", "ti", "middle");
+      pop.rect(84, 64, 32, 11, "ln", 2); pop.text(100, 72.5, "확인", "t", "middle");
+    }
+    d.line(14, 30, 186, 30, "ln");
+    if (!lv) { d.rect(AX(0.06), 27, AX(0.44) - AX(0.06), 6, "hatch"); d.text(AX(0.25), 23, "멈춤", "t", "middle"); }
+    const head = d.line(0, 26, 0, 34, "acc");
+    const jumps = lv ? [[54, 86, 16], [pa - 6, pb + 6, 20]] : [[pa - 6, pb + 6, 20]];
+    const res = d.text(186, 18, "", "ti", "end");
+    return (t) => {
+      const st = lv ? 0.06 : 0.46, u = seg(t, st, 0.92), x = lerp(22, 176, u);
+      let y = G;
+      jumps.forEach((j) => { if (x > j[0] && x < j[1]) { const v = (x - j[0]) / (j[1] - j[0]); y = G - j[2] * 4 * v * (1 - v); } });
+      mv(hero, x, y); mv(head, AX(t), 0);
+      if (pop) on(pop.el, t >= 0.06 && t < 0.44);
+      const r = lv ? seg(x, 60, 80) : 1;
+      ring.setAttribute("r", String(3 + 8 * r)); fade(ring, lv && x >= 60 && r < 1 ? 1 - r : 0);
+      txt(res, lv ? (x > pb + 6 ? "턱에서 익힌 점프로 건넘" : "") : t >= 0.06 && t < 0.46 ? "게임 멈춤" : x > pb + 6 ? "읽고서야 출발" : "");
+    };
+  };
+
+  P.director = (d, p) => {
+    const dir = !!p.director, X = (u) => 24 + 160 * u, Y = (v) => 92 - 60 * v, lim = 0.85;
+    const cyc = (u) => { const q = (u % 0.5) / 0.5; return q < 0.6 ? 0.15 + 0.7 * q / 0.6 : q < 0.7 ? lim : lim - 0.7 * (q - 0.7) / 0.3; };
+    const f = dir ? cyc : (u) => Math.min(1, 1.12 * (1 - Math.exp(-2.6 * u)) + 0.05);
+    if (dir) [0.35, 0.85].forEach((a) => { d.rect(X(a), 26, X(a + 0.15) - X(a), 66, "soft2"); d.text(X(a + 0.075), 34, "휴식", "t", "middle"); });
+    d.line(24, 92, 184, 92, "ln"); d.line(24, 24, 24, 92, "ln");
+    d.line(24, Y(lim), 184, Y(lim), "ln dash");
+    d.text(28, Y(lim) - 3, "한계", "t");
+    d.text(26, 18, "긴장도", "t");
+    const sp = [];
+    for (let u = 0.02; u < 1; u += 0.05) if (!dir || (u % 0.5) / 0.5 < 0.6) sp.push(u);
+    d.text(24, 115, "적 출현", "t");
+    const ticks = sp.map((u) => d.line(X(u), 98, X(u), 106, dir ? "acc" : "ink"));
+    const curve = d.path("", dir ? "acc w2" : "ink w2");
+    const dot = d.circle(0, 0, 2.5, dir ? "accf" : "fill");
+    const res = d.text(184, 18, "", "ti", "end");
+    return (t) => {
+      const u = seg(t, 0.04, 0.92);
+      let s = "";
+      const N = Math.max(1, Math.round(u * 80));
+      for (let i = 0; i <= N; i++) { const v = u * i / N; s += (i ? " L" : "M") + X(v).toFixed(1) + " " + Y(f(v)).toFixed(1); }
+      curve.setAttribute("d", s);
+      dot.setAttribute("cx", X(u).toFixed(1)); dot.setAttribute("cy", Y(f(u)).toFixed(1));
+      ticks.forEach((el, i) => on(el, u >= sp[i]));
+      txt(res, t >= 0.92 ? (dir ? "몰아친 뒤 쉬어 감" : "쉴 틈 없이 한계") : "");
+    };
+  };
+
   const STATUS = ["대기", "재생 중", "완료"];
   const live = new Set();
   let raf = 0;
