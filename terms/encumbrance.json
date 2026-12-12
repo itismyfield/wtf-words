@@ -15,7 +15,7 @@
     "diminishing-returns"
   ],
   "anim": {
-    "preset": "weight",
+    "preset": "burden",
     "params": {},
     "without": {
       "caption": "아무리 주워도 속도가 그대로다"
