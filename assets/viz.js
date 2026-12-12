@@ -1,6 +1,10 @@
 (function () {
   "use strict";
 
+  const BASE = document.currentScript ? document.currentScript.src : location.href;
+  let mod3d = null;
+  const load3d = () => mod3d || (mod3d = import(new URL("viz3d.js", BASE).href));
+
   const NS = "http://www.w3.org/2000/svg";
   const LOOP = 5200, IDLE = 600, PLAY = 3800;
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -2357,13 +2361,13 @@
     schedule();
   }, { rootMargin: "80px", threshold: [0, 0.25, 0.5, 0.75, 1] }) : null;
 
-  function buildPane(side, n, label, caption) {
+  function buildPane(side, n, label, caption, is3d) {
     const fig = document.createElement("figure");
     fig.className = "pane pane-" + side;
     fig.innerHTML =
       '<figcaption class="pane-head"><span class="pane-n">' + n + '</span><span class="pane-l">' + label +
       '</span><span class="pane-st" data-st="0">대기</span></figcaption>' +
-      '<svg viewBox="0 0 200 120" aria-hidden="true" focusable="false"></svg>' +
+      (is3d ? '<canvas aria-hidden="true"></canvas>' : '<svg viewBox="0 0 200 120" aria-hidden="true" focusable="false"></svg>') +
       (caption ? '<p class="pane-cap"></p>' : "");
     if (caption) fig.querySelector(".pane-cap").textContent = caption;
     return fig;
@@ -2371,7 +2375,8 @@
 
   function mount(host, anim, opts) {
     opts = opts || {};
-    if (!anim || !P[anim.preset]) { host.hidden = true; return null; }
+    if (!anim || !anim.preset) { host.hidden = true; return null; }
+    const is3d = !P[anim.preset];
     const base = anim.params || {};
     host.classList.add("viz");
     host.dataset.preset = anim.preset;
@@ -2379,11 +2384,18 @@
     const sides = [["without", "01", "없을 때"], ["with", "02", "있을 때"]];
     const panes = sides.map(([side, n, label]) => {
       const p = Object.assign({}, base, anim[side] || {});
-      const fig = buildPane(side, n, label, opts.captions ? p.caption : "");
+      const fig = buildPane(side, n, label, opts.captions ? p.caption : "", is3d);
       host.appendChild(fig);
-      const svg = fig.querySelector("svg");
-      const update = P[anim.preset](new Draw(svg), p, side);
-      return { fig, st: fig.querySelector(".pane-st"), update };
+      const pane = { fig, st: fig.querySelector(".pane-st"), update: null };
+      if (!is3d) { pane.update = P[anim.preset](new Draw(fig.querySelector("svg")), p, side); return pane; }
+      let draw = null, last = 0;
+      pane.update = (t) => { last = t; if (draw) draw(t); };
+      load3d().then((m) => {
+        if (!m.P3[anim.preset]) throw new Error("preset");
+        draw = m.make(fig.querySelector("canvas"), anim.preset, p, side);
+        draw(last);
+      }).catch(() => { host.hidden = true; });
+      return pane;
     });
     let start = 0, mode = "", once = false, phase = -1;
     const ctrl = {

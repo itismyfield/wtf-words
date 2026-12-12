@@ -7,6 +7,7 @@
     { id: "frontend-ux", en: "Frontend UI/UX", ko: "프론트엔드 UI/UX" },
     { id: "game-ux", en: "Game UI/UX", ko: "게임 UI/UX" },
     { id: "backend", en: "Backend", ko: "백엔드" },
+    { id: "game-programming", en: "Game programming", ko: "게임 프로그래밍" },
     { id: "misc", en: "Misc", ko: "자유주제" }
   ];
   const fieldMeta = (id) => FIELDS.find((f) => f.id === id) || { id, en: id, ko: id };

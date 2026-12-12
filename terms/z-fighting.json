@@ -1,0 +1,24 @@
+{
+  "id": "z-fighting",
+  "term": "Z-fighting",
+  "ko": "Z-파이팅",
+  "field": "game-programming",
+  "summary": "깊이가 같거나 거의 같은 두 면이 화소마다 앞뒤를 다투며 줄무늬로 깜박이는 렌더링 결함. 깊이 버퍼의 정밀도가 두 면을 가르지 못할 때 생긴다.",
+  "without": "바닥 위에 붙인 데칼이 바닥과 같은 높이에 있다. 카메라가 움직일 때마다 데칼과 바닥이 화소 단위로 번갈아 보여 줄무늬가 번쩍인다. 근평면을 0.001로 너무 가깝게 두면 먼 곳일수록 더 심해진다.",
+  "with": "데칼에 polygon offset(factor -1, units -4)을 걸어 깊이 비교에서 늘 앞에 오게 한다. 근평면은 0.1 이상, 원평면은 보이는 거리만큼만 둔다. 카메라가 돌아도 데칼이 고르게 보인다.",
+  "prompt": "바닥 데칼에서 Z-fighting이 나니 데칼 재질에 polygon offset(factor -1, units -4)을 걸고 카메라 근평면을 0.1, 원평면을 시야 거리에 맞춰 줘.",
+  "source": "wtfw",
+  "added": "2026-12-13",
+  "related": [],
+  "anim": {
+    "preset": "zfight",
+    "params": {},
+    "without": {
+      "caption": "두 면이 화소마다 앞뒤를 다툰다"
+    },
+    "with": {
+      "fix": true,
+      "caption": "데칼이 늘 바닥 앞에 그려진다"
+    }
+  }
+}
