@@ -86,6 +86,16 @@ Pages가 아직 꺼져 있으면 한 번은 저장소 설정에서 켜야 한다
 
 `enablement: true`는 Pages 사이트를 새로 만들 권한이 있는 토큰이 필요하다. Actions의 기본 `GITHUB_TOKEN`에는 그 권한이 없어서, 사이트가 없는 상태에서는 Configure 단계가 `Resource not accessible by integration`으로 실패할 수 있다. 위처럼 소스를 GitHub Actions로 한 번 지정해 두면, 그다음 푸시부터는 워크플로가 배포한다.
 
+## 3D 시각화
+
+원래 3D인 개념(깊이, 법선, 시야 절두체, LOD처럼 2D 도식으로는 핵심이 빠지는 것)만 3D 프리셋으로 그린다. 2D로 충분하면 `assets/viz.js`의 SVG 프리셋을 쓴다.
+
+- 프리셋은 `assets/viz3d.js`에 `P3.<name> = (k, p, side) => (t) => { ... }`로 추가한다. `terms/<id>.json`의 `anim.preset`에 이름을 쓰면 `viz.js`가 `P`에 없는 이름을 3D로 보고 `viz3d.js`를 불러온다. 빌드는 두 파일의 프리셋 이름을 모두 검증한다.
+- `k`는 장면 도구 묶음이다: `THREE`, `scene`, `camera`(시야각 35도), `col`(bg·bg2·line·ink·ink2·acc), `paint`, `add`, `solid`, `edges`, `box`, `grid`, `clamp`, `seg`, `ease`, `lerp`. 색은 `col` 이름으로만 쓴다.
+- 반환한 함수는 `t`(0~1)에 따라 장면과 카메라를 바꾼다. 렌더링과 패널 복사는 기반이 맡는다.
+- 화풍은 2D와 같다: 어두운 바탕, 1px 윤곽선(`edges`), 강조색 하나, 조명·그림자·텍스처 없음(`MeshBasicMaterial`). 글자는 패널 캡션에 둔다.
+- three.js(`assets/vendor/`, MIT)는 3D 카드가 화면에 올 때만 받는다. WebGL 렌더러는 페이지에 하나만 두고 각 패널 캔버스에 복사하므로 프리셋에서 렌더러를 만들지 않는다.
+
 ## 코드 주석
 
 코드에 주석을 쓰지 않는다. 이유와 맥락은 커밋·PR·이슈에 쓴다. 배포 전에 `node scripts/no-comments.mjs`가 JS·CSS·HTML·YAML의 주석을 찾아 배포를 막고, `--fix`를 붙이면 주석만 지운다.

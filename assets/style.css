@@ -121,6 +121,7 @@ button { cursor: pointer; }
 .pane-with .pane-st[data-st="2"] { color: var(--green-deep); background: var(--lime); border-color: var(--lime); }
 @keyframes blink { 50% { opacity: 0.2; } }
 .pane svg { display: block; width: 100%; height: auto; }
+.pane canvas { display: block; width: 100%; height: auto; aspect-ratio: 200 / 120; }
 .pane-cap { margin: 0; padding: 0 12px 12px; font-size: 13px; line-height: 1.45; color: var(--v-ink2); }
 .pane-with .pane-cap { color: var(--v-ink); }
 .viz-still { cursor: pointer; }
