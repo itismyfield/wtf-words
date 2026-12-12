@@ -10,7 +10,8 @@
   "source": "wtfw",
   "added": "2026-12-11",
   "related": [
-    "aim-assist"
+    "aim-assist",
+    "hit-confirmation"
   ],
   "anim": {
     "preset": "hitmarker",

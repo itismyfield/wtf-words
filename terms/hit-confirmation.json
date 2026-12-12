@@ -1,0 +1,28 @@
+{
+  "id": "hit-confirmation",
+  "term": "Hit confirmation",
+  "ko": "명중 확인",
+  "field": "game-ux",
+  "summary": "탄이 적에게 맞았다는 사실을 소리, 화면 표시, 적의 피격 반응으로 한꺼번에 알리는 피드백 묶음. Hit marker는 그중 화면 표시 하나다.",
+  "without": "탄이 맞아도 적의 체력 바만 조금 줄어든다. 플레이어는 맞았는지 보려고 체력 바를 들여다보다 조준을 놓친다.",
+  "with": "명중한 프레임에 짧은 타격음, 조준점의 X자 표시, 적이 움찔하는 모션과 피해 숫자가 함께 나온다. 눈을 조준점에서 떼지 않아도 맞은 줄 안다.",
+  "prompt": "사격에 Hit confirmation을 넣어 명중한 프레임에 타격음, 조준점 X자, 적 움찔 모션, 피해 숫자를 같이 내고 헤드샷은 타격음을 따로 줘.",
+  "source": "lauren",
+  "added": "2026-12-13",
+  "related": [
+    "hit-marker",
+    "hitstop",
+    "favor-the-shooter"
+  ],
+  "anim": {
+    "preset": "confirm",
+    "params": {},
+    "without": {
+      "caption": "체력 바만 조금 줄어든다"
+    },
+    "with": {
+      "confirm": true,
+      "caption": "소리·표시·반응이 한 번에 온다"
+    }
+  }
+}

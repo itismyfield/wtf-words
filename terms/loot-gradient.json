@@ -1,0 +1,28 @@
+{
+  "id": "loot-gradient",
+  "term": "Loot gradient",
+  "field": "game-design",
+  "summary": "맵의 깊이나 위험도에 따라 상자와 드롭의 등급이 단계적으로 오르도록 깐 보상 분포. 출구에서 멀고 위험한 구역일수록 좋은 물건이 나온다.",
+  "without": "상자 등급이 맵 어디서나 같은 확률로 나온다. 출구 옆 상자만 열고 빠져나가는 편이 가장 이득이라 깊은 구역에는 아무도 들어가지 않는다.",
+  "with": "출구 근처 상자는 일반 등급, 중앙은 희귀, 보스 방 근처는 전설 확률을 30%까지 올린다. 더 벌려면 더 깊이 들어가 더 오래 버텨야 한다.",
+  "prompt": "익스트랙션 맵에 Loot gradient를 넣어서 출구에서 멀고 위험한 구역일수록 상자 등급 확률이 단계적으로 오르게 해 줘.",
+  "source": "lauren",
+  "added": "2026-12-13",
+  "related": [
+    "risk-reward-loop",
+    "variable-ratio-rewards",
+    "encumbrance"
+  ],
+  "anim": {
+    "preset": "gradient",
+    "params": {},
+    "without": {
+      "caption": "어느 상자든 등급이 같다"
+    },
+    "with": {
+      "grad": true,
+      "caption": "깊이 들어갈수록 상자 등급이 오른다"
+    }
+  },
+  "ko": "루트 그라디언트"
+}

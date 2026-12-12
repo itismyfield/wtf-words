@@ -1,0 +1,23 @@
+{
+  "id": "systemic-interactions",
+  "term": "Systemic interactions",
+  "ko": "시스템 상호작용",
+  "field": "game-design",
+  "summary": "불, 물, 바람 같은 요소마다 규칙을 주고 서로 반응하게 해서 개발자가 하나하나 짜 두지 않은 결과가 나오게 하는 설계. 맞물린 규칙 몇 개에서 플레이어마다 다른 해법이 나온다.",
+  "without": "불화살은 맞은 적에게만 피해를 준다. 풀숲이나 나무 상자에 쏴도 아무 일도 없어 정해 둔 공략 하나만 통한다.",
+  "with": "불은 마른 풀로 번지고 나무를 태운다는 규칙을 둔다. 적 발밑 풀숲에 불화살을 쏘면 불이 번져 적이 불탄다.",
+  "prompt": "불, 풀, 나무, 바람 사이에 Systemic interactions를 넣어 불이 마른 풀로 번지고 바람 방향으로 더 빨리 퍼지게 해 줘.",
+  "source": "lauren",
+  "added": "2026-12-13",
+  "anim": {
+    "preset": "systemic",
+    "params": {},
+    "without": {
+      "caption": "화살이 꽂히고 끝난다"
+    },
+    "with": {
+      "sys": true,
+      "caption": "불이 풀을 타고 적까지 번진다"
+    }
+  }
+}

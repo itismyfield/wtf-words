@@ -1,0 +1,27 @@
+{
+  "id": "economy-sink",
+  "term": "Economy sink",
+  "ko": "재화 소모처",
+  "field": "game-design",
+  "summary": "게임 안에 쌓이는 화폐와 자원을 경제 밖으로 없애는 소비 경로. 사냥·퀘스트로 들어오는 양과 맞춰 재화 가치를 지킨다.",
+  "without": "골드는 사냥과 퀘스트로 계속 들어오는데 쓸 곳은 물약뿐이다. 석 달 뒤 플레이어 평균 보유량이 백만 골드를 넘고 거래소 가격이 열 배로 뛴다.",
+  "with": "장비 수리비, 거래소 수수료 5%, 강화 비용으로 골드를 꾸준히 없앤다. 유입과 소모가 비슷하게 유지되어 신규 플레이어도 같은 값에 물건을 산다.",
+  "prompt": "골드 경제에 Economy sink를 설계해서 수리비·거래 수수료·강화 비용으로 하루 유입량의 80~100%가 빠져나가게 맞춰 줘.",
+  "source": "lauren",
+  "added": "2026-12-13",
+  "related": [
+    "diminishing-returns",
+    "encumbrance"
+  ],
+  "anim": {
+    "preset": "sink",
+    "params": {},
+    "without": {
+      "caption": "골드가 쌓이기만 해 물가가 뛴다"
+    },
+    "with": {
+      "sink": true,
+      "caption": "들어온 만큼 빠져나가 수위가 유지된다"
+    }
+  }
+}
