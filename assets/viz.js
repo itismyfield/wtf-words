@@ -1509,6 +1509,92 @@
     };
   };
 
+  P.ease = (d, p) => {
+    const e = !!p.ease, N = 9, x0 = 30, x1 = 170, y = 60;
+    const f = (u) => (e ? ease(u) : u);
+    d.line(14, y, 186, y, "ln");
+    d.text(14, 104, p.label || "같은 시간마다 찍은 위치", "t");
+    const ticks = [];
+    for (let i = 0; i < N; i++) { const x = lerp(x0, x1, f(i / (N - 1))); ticks.push(d.line(x, 80, x, 90, e ? "acc" : "ink")); }
+    const box = d.rect(-8, -16, 16, 16, e ? "accf" : "fill", 1);
+    const ring = d.ring();
+    ring.setAttribute("cx", String(x1 + 8)); ring.setAttribute("cy", String(y - 8));
+    const res = d.text(186, 22, "", "ti", "end");
+    return (t) => {
+      const u = seg(t, 0.08, 0.78);
+      mv(box, lerp(x0, x1, f(u)), y);
+      ticks.forEach((el, i) => on(el, t >= 0.08 && u >= i / (N - 1) - 1e-6));
+      const r = seg(t, 0.78, 0.86);
+      ring.setAttribute("r", String(3 + 8 * r)); fade(ring, !e && t >= 0.78 ? 1 - r : 0);
+      txt(res, t >= 0.8 ? (e ? "천천히 떠나 천천히 섬" : "같은 속도로 가다 뚝 섬") : "");
+    };
+  };
+
+  P.empty = (d, p) => {
+    const st = !!p.state;
+    d.rect(14, 8, 172, 104, "box", 3);
+    d.line(14, 24, 186, 24, "ln");
+    d.text(22, 19, p.title || "프로젝트", "t");
+    const res = d.text(178, 19, "", "ti", "end");
+    const cur = d.cursor();
+    if (!st) {
+      const pts = [[170, 104], [70, 60], [140, 44], [100, 92], [60, 40], [120, 70]];
+      return (t) => {
+        const k = t * (pts.length - 1), i = Math.min(Math.floor(k), pts.length - 2), u = ease(k - i);
+        mv(cur, lerp(pts[i][0], pts[i + 1][0], u), lerp(pts[i][1], pts[i + 1][1], u));
+        txt(res, t > 0.55 ? "고장인가?" : "");
+      };
+    }
+    const es = d.g("");
+    es.rect(88, 34, 24, 18, "ln", 2); es.line(88, 40, 112, 40, "ln");
+    es.text(100, 66, p.msg || "아직 프로젝트가 없다", "t", "middle");
+    es.rect(66, 76, 68, 16, "acc", 2); es.text(100, 87, p.cta || "새로 만들기", "ta", "middle");
+    const row = d.g("");
+    row.rect(22, 32, 156, 14, "accf soft", 1); row.text(30, 42, p.item || "새 프로젝트", "t");
+    const ring = d.ring();
+    ring.setAttribute("cx", "100"); ring.setAttribute("cy", "84");
+    return (t) => {
+      const u = ease(seg(t, 0.1, 0.45));
+      mv(cur, lerp(170, 100, u), lerp(104, 84, u));
+      const r = seg(t, 0.48, 0.58);
+      ring.setAttribute("r", String(3 + 8 * r)); fade(ring, t >= 0.48 && t < 0.58 ? 1 - r : 0);
+      on(es.el, t < 0.6); on(row.el, t >= 0.6);
+      txt(res, t >= 0.62 ? "첫 항목이 생김" : "");
+    };
+  };
+
+  P.softlock = (d, p) => {
+    const fix = !!p.reset, G = 96, pitL = 84, pitR = 108;
+    d.line(14, G, pitL, G, "ink"); d.line(pitR, G, 186, G, "ink");
+    d.path("M" + pitL + " " + G + " L" + pitL + " 112 L" + pitR + " 112 L" + pitR + " " + G, "ln");
+    d.rect(172, 58, 8, 38, "hatch");
+    d.text(176, 52, "문", "t", "middle");
+    d.line(140, G - 1, 160, G - 1, "ink"); d.text(150, 108, "스위치", "t", "middle");
+    const box = d.rect(0, -12, 12, 12, fix ? "accf" : "fill", 1);
+    const hero = d.rect(0, -10, 10, 10, "ink");
+    const ring = d.ring();
+    ring.setAttribute("cx", "38"); ring.setAttribute("cy", String(G - 6));
+    const res = d.text(186, 22, "", "ti", "end");
+    return (t) => {
+      const push = ease(seg(t, 0.08, 0.32));
+      let bx = lerp(32, 90, push), by = G;
+      if (t >= 0.32) by = lerp(G, 112, seg(t, 0.32, 0.38));
+      let hx = lerp(20, 72, push);
+      if (fix) {
+        if (t >= 0.44) { bx = 32; by = G; }
+        fade(box, t >= 0.38 && t < 0.44 ? 1 - seg(t, 0.38, 0.44) : t >= 0.44 ? seg(t, 0.44, 0.5) : 1);
+        if (t >= 0.5) hx = lerp(72, 18, ease(seg(t, 0.5, 0.72)));
+        const r = seg(t, 0.44, 0.54);
+        ring.setAttribute("r", String(3 + 8 * r)); fade(ring, t >= 0.44 && t < 0.54 ? 1 - r : 0);
+      } else {
+        fade(ring, 0); fade(box, 1);
+        if (t >= 0.45) hx = 72 - 14 * Math.abs(Math.sin((t - 0.45) * 9));
+      }
+      mv(box, bx, by); mv(hero, hx, G);
+      txt(res, t >= 0.55 ? (fix ? "상자가 제자리로 돌아옴" : "문을 열 방법이 사라짐") : "");
+    };
+  };
+
   const STATUS = ["대기", "재생 중", "완료"];
   const live = new Set();
   let raf = 0;

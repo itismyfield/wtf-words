@@ -1,0 +1,27 @@
+{
+  "id": "slow-in-slow-out",
+  "term": "Slow in and slow out",
+  "ko": "가속과 감속",
+  "field": "game-direction",
+  "summary": "움직임이 천천히 출발해 빨라졌다가 멈추기 전에 다시 느려지는 원리다. 디즈니 애니메이션 12원칙 중 하나다.",
+  "without": "문이 처음부터 끝까지 같은 속도로 열리다가 뚝 선다. 출발과 정지가 기계처럼 딱딱해 보인다.",
+  "with": "출발과 정지 구간에 프레임이 촘촘히 몰리고 가운데는 간격이 벌어진다. 문이 힘을 받아 열리고 무게를 버티며 멈추는 게 보인다.",
+  "prompt": "문 열리는 애니메이션에 Slow in and slow out을 적용해 출발과 정지 구간에 프레임을 촘촘히 배치해 줘.",
+  "source": "wtfw",
+  "added": "2026-12-12",
+  "related": [
+    "anticipation",
+    "follow-through"
+  ],
+  "anim": {
+    "preset": "ease",
+    "params": {},
+    "without": {
+      "caption": "같은 속도로 가다 뚝 선다"
+    },
+    "with": {
+      "ease": true,
+      "caption": "천천히 떠나 천천히 멈춘다"
+    }
+  }
+}
