@@ -1,0 +1,27 @@
+{
+  "id": "audio-prioritization",
+  "term": "Audio prioritization",
+  "ko": "오디오 우선순위",
+  "field": "game-direction",
+  "summary": "동시에 낼 수 있는 소리 수에 상한을 두고 소리마다 우선순위를 매겨, 자리가 차면 덜 중요한 소리를 끊고 중요한 소리를 내는 관리 방식. 보이스 스틸링(voice stealing)이나 보이스 리미트로도 부른다.",
+  "without": "전투가 격해지면 탄피와 발소리가 재생 채널을 모두 차지한다. 그 뒤에 나온 보스의 경고 대사는 자리가 없어 재생되지 않는다.",
+  "with": "대사 100, 폭발 80, 탄피 10처럼 우선순위를 주고 동시 재생 수를 32개로 묶는다. 자리가 차면 우선순위가 가장 낮고 오래된 소리부터 끊고 대사를 낸다.",
+  "prompt": "오디오에 Audio prioritization을 넣어 동시 재생을 32개로 제한하고 대사·경고음은 우선순위 최상으로, 탄피·환경음은 자리가 차면 먼저 끊기게 해 줘.",
+  "source": "lauren",
+  "added": "2026-12-13",
+  "related": [
+    "audio-ducking",
+    "sound-occlusion"
+  ],
+  "anim": {
+    "preset": "voices",
+    "params": {},
+    "without": {
+      "caption": "자리가 차면 대사가 빠진다"
+    },
+    "with": {
+      "caption": "낮은 순위를 끊고 대사를 낸다",
+      "priority": true
+    }
+  }
+}
