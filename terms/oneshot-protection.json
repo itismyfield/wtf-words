@@ -1,0 +1,27 @@
+{
+  "id": "oneshot-protection",
+  "term": "One-shot protection",
+  "ko": "원샷 방지",
+  "field": "game-design",
+  "summary": "체력이 가득 찬 상태에서 받은 한 번의 피해로는 죽지 않고 체력이 조금 남게 하는 보호 규칙. 발동한 뒤에 받는 공격은 그대로 들어간다.",
+  "without": "보스의 강공격이 최대 체력보다 크게 들어가 풀피 상태에서도 한 방에 쓰러진다. 플레이어는 무엇에 맞았는지 확인할 틈도 없이 재시작 화면을 본다.",
+  "with": "체력이 90% 이상일 때 받은 단일 피해는 체력 1을 남기고 멈춘다. 플레이어는 물약을 마시거나 다음 공격을 피할 기회를 한 번 얻는다.",
+  "prompt": "플레이어 피격에 One-shot protection을 넣어서 체력 90% 이상일 때 받은 단일 피해로는 체력이 1 아래로 내려가지 않게 하고, 발동 뒤 5초 동안은 다시 켜지지 않게 해 줘.",
+  "source": "lauren",
+  "added": "2026-12-13",
+  "related": [
+    "i-frames",
+    "telegraphing"
+  ],
+  "anim": {
+    "preset": "oneshot",
+    "params": {},
+    "without": {
+      "caption": "풀피에서도 한 방에 쓰러진다"
+    },
+    "with": {
+      "protect": true,
+      "caption": "풀피에서 맞으면 체력 1이 남는다"
+    }
+  }
+}

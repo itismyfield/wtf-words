@@ -1595,6 +1595,139 @@
     };
   };
 
+  P.gradient = (d, p) => {
+    const gr = !!p.grad, G = 86, xs = [44, 76, 108, 140, 172], tiers = gr ? [1, 2, 3, 4, 5] : [2, 2, 2, 2, 2], tg = gr ? 4 : 0;
+    [92, 124, 156].forEach((x) => d.rect(x, 26, 186 - x, G - 26, "soft2"));
+    d.text(186, 22, "위험", "t", "end");
+    d.line(14, G, 186, G, "ln");
+    d.rect(14, G - 16, 8, 16, "hatch");
+    d.text(14, 102, p.from || "출구", "t");
+    d.text(186, 102, p.to || "보스 방", "t", "end");
+    const bars = xs.map((x, i) => { d.rect(x - 6, G - 8, 12, 8, "box", 1); return d.rect(x - 3, G - 11 - tiers[i] * 8, 6, tiers[i] * 8, "fill dim"); });
+    const hero = d.rect(-4, -10, 8, 10, "ink");
+    const ring = d.ring();
+    ring.setAttribute("cx", String(xs[tg])); ring.setAttribute("cy", String(G - 4));
+    const res = d.text(14, 18, "", "ti");
+    return (t) => {
+      const go = ease(seg(t, 0.06, 0.42)), back = ease(seg(t, 0.56, 0.9));
+      mv(hero, t < 0.56 ? lerp(26, xs[tg], go) : lerp(xs[tg], 26, back), G);
+      const got = t >= 0.44;
+      bars.forEach((b, i) => cls(b, i === tg && got ? "accf" : "fill dim"));
+      const r = seg(t, 0.44, 0.54);
+      ring.setAttribute("r", String(3 + 8 * r)); fade(ring, got && t < 0.54 ? 1 - r : 0);
+      txt(res, t >= 0.9 ? (gr ? "깊이 들어가 전설 획득" : "가까운 상자만 열고 탈출") : got ? (gr ? "전설 1개" : "일반 1개") : "");
+    };
+  };
+
+  P.ratio = (d, p) => {
+    const vr = !!p.vary, n = 30, X = (i) => 20 + 164 * i / (n - 1);
+    const hits = vr ? p.hits || [1, 8, 10, 17, 25, 28] : [4, 9, 14, 19, 24, 29];
+    d.text(14, 104, "행동 30번", "t");
+    d.line(14, 82, 186, 82, "ln");
+    const ticks = [], gems = [];
+    for (let i = 0; i < n; i++) ticks.push(d.line(X(i), 78, X(i), 86, "ink"));
+    hits.forEach((i) => gems.push(d.circle(X(i), 64, 3, "accf")));
+    const nx = d.text(14, 22, "", "ti");
+    const res = d.text(186, 104, "", "ti", "end");
+    return (t) => {
+      const k = Math.min(n, Math.floor(seg(t, 0.05, 0.85) * (n + 1)));
+      ticks.forEach((el, i) => fade(el, i < k ? 1 : 0.2));
+      gems.forEach((el, j) => on(el, hits[j] < k));
+      const nxt = hits.find((i) => i >= k);
+      txt(nx, k >= n ? "" : "다음 보상까지 " + (vr ? "?" : nxt - k + 1 + "번"));
+      const got = hits.filter((i) => i < k).length;
+      txt(res, k >= n ? "보상 " + got + "개 · 평균 5번에 1개" : "보상 " + got + "개");
+    };
+  };
+
+  P.sink = (d, p) => {
+    const sk = !!p.sink, L = 22, B = 98, H = B - L, base = 0.4;
+    d.rect(70, L, 60, H, "box", 2);
+    const lv = d.rect(71, B - 1, 58, 0, "fill dim");
+    d.line(100, 6, 100, L, "ln");
+    d.text(92, 12, p.in || "사냥·퀘스트", "t", "end");
+    const drops = [0, 1, 2].map(() => d.circle(100, 0, 1.6, "fill"));
+    d.text(14, 44, p.item || "물약 값", "t");
+    const pr = d.text(14, 58, "", "ti");
+    const outs = [];
+    if (sk) {
+      d.line(130, 90, 170, 90, "acc");
+      d.text(186, 106, p.out || "수리비·수수료", "ta", "end");
+      for (let i = 0; i < 3; i++) outs.push(d.circle(0, 90, 1.6, "accf"));
+    }
+    const res = d.text(14, 112, "", "ti");
+    return (t) => {
+      const lvl = sk ? base + 0.012 * Math.sin(t * 18) * seg(t, 0.05, 0.2) : lerp(base, 0.95, seg(t, 0.05, 0.85));
+      const h = H * lvl - 2, top = B - 1 - h;
+      lv.setAttribute("y", top.toFixed(1)); lv.setAttribute("height", h.toFixed(1));
+      drops.forEach((c, i) => { const u = (t * 6 + i / 3) % 1; c.setAttribute("cy", lerp(8, top, u).toFixed(1)); });
+      outs.forEach((c, i) => { const u = (t * 6 + i / 3) % 1; c.setAttribute("cx", lerp(132, 168, u).toFixed(1)); });
+      txt(pr, Math.round(50 * Math.pow(lvl / base, 2) / 10) * 10 + "G");
+      txt(res, t >= 0.86 ? (sk ? "들어온 만큼 빠져나감" : "골드가 넘쳐 물가 상승") : "");
+    };
+  };
+
+  P.weight = (d, p) => {
+    const cap = p.cap || 0, G = 84, xs = [50, 80, 110, 140, 170], per = 0.2, v0 = 240, slow = p.slow || 0.5;
+    d.text(14, 17, "무게", "t");
+    d.rect(40, 10, 146, 8, "ln");
+    const bar = d.rect(40, 10, 0, 8, "fill dim");
+    if (cap) { d.line(40 + 146 * cap, 6, 40 + 146 * cap, 22, "acc"); d.text(40 + 146 * cap, 32, "한도", "ta", "middle"); }
+    d.line(14, G, 186, G, "ln");
+    const items = xs.map((x) => d.rect(x - 3, G - 6, 6, 6, "fill dim"));
+    const capN = cap ? xs.findIndex((_, i) => (i + 1) * per > cap + 1e-9) : -1, sx = capN >= 0 ? xs[capN] : 999;
+    const ts = 0.05 + (sx - 18) / v0;
+    const X = (t) => {
+      if (t < 0.05) return 18;
+      const x = 18 + v0 * (t - 0.05);
+      return Math.min(186, x <= sx ? x : sx + v0 * slow * (t - ts));
+    };
+    const steps = [];
+    for (let i = 1; i <= 20; i++) { const q = 0.05 * i; steps.push([q, d.line(X(q), G + 6, X(q), G + 10, "ink")]); }
+    d.text(14, 110, "같은 시간마다 찍은 위치", "t");
+    const hero = d.rect(-4, -12, 8, 12, "ink");
+    const res = d.text(186, 46, "", "ti", "end");
+    return (t) => {
+      const x = X(t), k = xs.filter((ix) => x >= ix).length, w = k * per, over = cap && w > cap + 1e-9;
+      mv(hero, x, G); cls(hero, over ? "accf" : "ink");
+      items.forEach((el, i) => on(el, i >= k));
+      bar.setAttribute("width", String(146 * Math.min(1, w))); cls(bar, over ? "accf" : "fill dim");
+      steps.forEach(([q, el]) => on(el, t >= q && X(q) < 186));
+      txt(res, t >= 0.8 ? (cap ? "한도 초과 · 속도 " + Math.round(slow * 100) + "%" : "5개를 들어도 같은 속도") : "");
+    };
+  };
+
+  P.oneshot = (d, p) => {
+    const keep = !!p.protect, dmg = p.dmg || 130, G = 88, hx = 44;
+    d.text(14, 20, "HP", "t");
+    d.rect(30, 13, 100, 8, "ln");
+    const hp = d.rect(30, 13, 100, 8, "fill");
+    const sl = d.rect(30, 13, 2, 8, "accf");
+    const num = d.text(136, 20, "", "ti");
+    d.line(14, G, 186, G, "ln");
+    const hero = d.rect(hx - 7, G - 26, 14, 26, "ink", 2);
+    d.rect(156, G - 32, 20, 32, "box", 2);
+    const shot = d.circle(0, G - 14, 4, "fill");
+    const hit = d.text(hx, G - 34, "-" + dmg, "ti", "middle");
+    const dead = d.cross(hx, G - 13, "ink");
+    const ring = d.ring();
+    ring.setAttribute("cx", String(hx)); ring.setAttribute("cy", String(G - 13));
+    const res = d.text(186, 108, "", "ti", "end");
+    return (t) => {
+      const u = seg(t, 0.15, 0.35), hitT = t >= 0.35;
+      mv(shot, lerp(152, hx + 8, u), 0); on(shot, t >= 0.15 && !hitT);
+      const left = keep ? 1 : 0, cur = lerp(100, left, seg(t, 0.36, 0.44));
+      hp.setAttribute("width", String(Math.max(0, cur)));
+      on(sl, keep && t >= 0.44);
+      txt(num, Math.round(cur) + " / 100");
+      fade(hit, hitT ? 1 - seg(t, 0.5, 0.62) : 0);
+      fade(hero, !keep && t >= 0.44 ? 0.3 : 1); on(dead, !keep && t >= 0.44);
+      const r = seg(t, 0.44, 0.56);
+      ring.setAttribute("r", String(10 + 10 * r)); fade(ring, keep && t >= 0.44 && t < 0.56 ? 1 - r : 0);
+      txt(res, t >= 0.5 ? (keep ? "풀피라서 1 남고 버팀" : "풀피에서 한 방에 사망") : "");
+    };
+  };
+
   const STATUS = ["대기", "재생 중", "완료"];
   const live = new Set();
   let raf = 0;
