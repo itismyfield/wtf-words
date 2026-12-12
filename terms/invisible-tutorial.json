@@ -1,0 +1,27 @@
+{
+  "id": "invisible-tutorial",
+  "term": "Invisible tutorial",
+  "ko": "보이지 않는 튜토리얼",
+  "field": "game-ux",
+  "summary": "설명 창 대신 레벨 배치로 조작과 규칙을 익히게 하는 튜토리얼. 실패해도 손해가 없는 자리에서 먼저 써 보게 하고 같은 기술을 곧바로 실전에서 요구한다.",
+  "without": "게임 시작 직후 '점프는 A 버튼' 창이 떠 화면을 멈춘다. 플레이어는 창을 닫고 첫 구덩이 앞에서야 점프를 처음 써 본다.",
+  "with": "첫 화면에 떨어져도 손해 없는 낮은 턱을 둔다. 앞으로 가려면 턱을 넘어야 해서 점프를 익히고 바로 뒤 구덩이에서 그 점프를 쓴다.",
+  "prompt": "1스테이지 앞부분을 Invisible tutorial로 바꿔 설명 창 없이 낮은 턱을 먼저 넘으면서 점프를 익히게 해 줘.",
+  "source": "lauren",
+  "added": "2026-12-13",
+  "related": [
+    "affordance",
+    "telegraphing"
+  ],
+  "anim": {
+    "preset": "invisible",
+    "params": {},
+    "without": {
+      "caption": "설명 창을 읽고서야 출발한다"
+    },
+    "with": {
+      "level": true,
+      "caption": "낮은 턱을 넘으며 점프를 익힌다"
+    }
+  }
+}
