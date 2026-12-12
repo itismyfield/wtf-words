@@ -1,0 +1,27 @@
+{
+  "id": "sound-occlusion",
+  "term": "Sound occlusion",
+  "ko": "사운드 오클루전",
+  "field": "game-direction",
+  "summary": "소리가 나는 곳과 듣는 사람 사이에 벽 같은 지형이 있을 때 소리를 줄이고 고음을 깎아 먹먹하게 만드는 음향 처리. 엔진이 레이캐스트로 가림 정도를 재서 볼륨과 로우패스 필터 값으로 넘긴다.",
+  "without": "옆방에서 쏜 총소리가 같은 방에서 쏜 것과 똑같은 크기와 음색으로 들린다. 플레이어는 적이 벽 너머에 있는지 문 앞에 있는지 소리로 가늠하지 못한다.",
+  "with": "벽에 가리면 볼륨을 6~12dB 낮추고 로우패스 필터로 고음을 잘라 둔탁하게 만든다. 문이 열려 시야가 트이면 원래 소리로 돌아와 적의 위치를 귀로 짐작할 수 있다.",
+  "prompt": "3D 사운드에 Sound occlusion을 넣어 소리와 청자 사이를 레이캐스트로 검사하고 벽에 가리면 볼륨 -9dB, 로우패스 1kHz를 걸어 줘.",
+  "source": "lauren",
+  "added": "2026-12-13",
+  "related": [
+    "audio-prioritization",
+    "audio-ducking"
+  ],
+  "anim": {
+    "preset": "occlusion",
+    "params": {},
+    "without": {
+      "caption": "벽 뒤에서도 소리가 그대로다"
+    },
+    "with": {
+      "caption": "벽에 가리면 작고 먹먹해진다",
+      "occlusion": true
+    }
+  }
+}

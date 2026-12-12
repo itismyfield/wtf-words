@@ -1,0 +1,26 @@
+{
+  "id": "silhouette-readability",
+  "term": "Silhouette readability",
+  "ko": "실루엣 가독성",
+  "field": "game-direction",
+  "summary": "캐릭터나 오브젝트를 검게 칠해 윤곽만 남겨도 무엇인지 알아볼 수 있게 하는 형태 설계. 체형·머리 모양·무기 같은 큰 덩어리에서 차이를 만든다.",
+  "without": "세 직업이 같은 체형에 문양과 색만 다르다. 멀리서 보거나 역광이 들면 누가 탱커인지 저격수인지 구분하지 못한다.",
+  "with": "탱커는 어깨가 넓고 방패를 들며, 정찰병은 가늘고 뾰족한 모자를, 저격수는 몸보다 긴 총을 든다. 검은 윤곽만 보여도 직업을 바로 맞힌다.",
+  "prompt": "플레이어블 캐릭터 3종에 Silhouette readability를 맞춰 체형·머리·무기 윤곽만으로 직업이 구분되게 다시 디자인해 줘.",
+  "source": "lauren",
+  "added": "2026-12-13",
+  "related": [
+    "telegraphing"
+  ],
+  "anim": {
+    "preset": "silhouette",
+    "params": {},
+    "without": {
+      "caption": "윤곽만 남기면 셋이 같다"
+    },
+    "with": {
+      "caption": "윤곽만으로 셋이 구분된다",
+      "readable": true
+    }
+  }
+}
