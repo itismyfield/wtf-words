@@ -15,14 +15,14 @@
     "coyote-time"
   ],
   "anim": {
-    "preset": "impact",
+    "preset": "anticipate",
     "without": {
       "windup": 0,
-      "caption": "준비 동작 없이 공격이 발동된다"
+      "caption": "제자리에서 바로 공을 친다"
     },
     "with": {
       "windup": 1,
-      "caption": "반대 방향으로 당긴 뒤 공격한다"
+      "caption": "몸을 뒤로 당겼다가 공을 친다"
     }
   }
 }

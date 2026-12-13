@@ -16,7 +16,7 @@
     "durable-objects"
   ],
   "anim": {
-    "preset": "latency",
+    "preset": "local",
     "params": {
       "offline": true
     },

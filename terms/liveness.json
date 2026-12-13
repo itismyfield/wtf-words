@@ -16,7 +16,7 @@
     "linearizability"
   ],
   "anim": {
-    "preset": "queue",
+    "preset": "liveness",
     "params": {
       "count": 5,
       "rate": 10,

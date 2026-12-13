@@ -15,7 +15,7 @@
     "linearizability"
   ],
   "anim": {
-    "preset": "ledger",
+    "preset": "events",
     "without": {
       "mode": "overwrite-events",
       "caption": "잔액을 덮어써 변경 경위가 사라진다"

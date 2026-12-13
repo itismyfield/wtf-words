@@ -15,7 +15,7 @@
     "contact-frame"
   ],
   "anim": {
-    "preset": "impact",
+    "preset": "trauma",
     "params": {
       "hits": 4,
       "power": [

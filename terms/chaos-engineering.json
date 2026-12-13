@@ -16,7 +16,7 @@
     "anomaly-detection"
   ],
   "anim": {
-    "preset": "degrade",
+    "preset": "chaos",
     "without": {
       "isolate": false,
       "clock": "03:00 실전",

@@ -15,7 +15,7 @@
     "screen-shake-trauma"
   ],
   "anim": {
-    "preset": "impact",
+    "preset": "flash",
     "without": {
       "caption": "적중해도 일반 프레임이 유지된다"
     },

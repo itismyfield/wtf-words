@@ -15,7 +15,7 @@
     "screen-shake-trauma"
   ],
   "anim": {
-    "preset": "impact",
+    "preset": "hitstop",
     "without": {
       "hitstop": 0,
       "caption": "적중해도 동작이 멈추지 않는다"
