@@ -17,10 +17,10 @@
     "preset": "duck",
     "params": {},
     "without": {
-      "caption": "음악에 대사가 묻힌다"
+      "caption": "배경 음악에 안내음이 묻힌다"
     },
     "with": {
-      "caption": "대사 동안 음악이 내려간다",
+      "caption": "안내음이 울리는 동안 음악이 작아진다",
       "duck": true
     }
   }

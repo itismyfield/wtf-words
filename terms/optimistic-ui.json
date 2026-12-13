@@ -15,7 +15,7 @@
     "graceful-degradation"
   ],
   "anim": {
-    "preset": "latency",
+    "preset": "optimistic",
     "without": {
       "mode": "spinner",
       "rtt": 0.45,

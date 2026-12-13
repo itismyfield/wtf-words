@@ -17,10 +17,10 @@
     "preset": "voices",
     "params": {},
     "without": {
-      "caption": "자리가 차면 대사가 빠진다"
+      "caption": "세 자리가 다 차서 안내음이 빠진다"
     },
     "with": {
-      "caption": "낮은 순위를 끊고 대사를 낸다",
+      "caption": "물방울 소리를 끊고 안내음을 재생한다",
       "priority": true
     }
   }

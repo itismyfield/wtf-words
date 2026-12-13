@@ -19,7 +19,12 @@ const CHUNK = 100, DSHARDS = 256, RECENT = 50, LB = 128, HB = 512, CB = 32;
 const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
 
 const presets = new Set();
-for (const m of [VIZ, VIZ.replace(/viz\.js$/, "viz3d.js")].map((f) => readFileSync(f, "utf8")).join("\n").matchAll(/\bP3?(?:\.([A-Za-z_$][\w$]*)|\[\s*["']([^"']+)["']\s*\])\s*=(?!=)/g)) presets.add(m[1] || m[2]);
+const scenes = join(dirname(VIZ), "scenes");
+const renderers = [VIZ, VIZ.replace(/viz\.js$/, "viz3d.js")];
+if (!process.argv.includes("--viz") || VIZ === join(ROOT, "assets/viz.js")) {
+  renderers.push(...readdirSync(scenes).filter(f => f.endsWith(".js")).map(f => join(scenes, f)));
+}
+for (const m of renderers.map((f) => readFileSync(f, "utf8")).join("\n").matchAll(/\bP3?(?:\.([A-Za-z_$][\w$]*)|\[\s*["']([^"']+)["']\s*\])\s*=(?!=)/g)) presets.add(m[1] || m[2]);
 
 const errors = [], terms = [], ids = new Map();
 const REQ = ["id", "term", "field", "summary", "without", "with", "prompt", "source", "added"];
@@ -39,7 +44,7 @@ for (const file of readdirSync(SRC).filter((f) => f.endsWith(".json")).sort()) {
   if (typeof t.added !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(t.added) || isNaN(Date.parse(t.added)) || new Date(t.added).toISOString().slice(0, 10) !== t.added) bad("added는 실제 날짜 YYYY-MM-DD여야 한다");
   if (t.related != null && !(Array.isArray(t.related) && t.related.every((r) => typeof r === "string"))) bad("related는 id 문자열 배열이어야 한다");
   if (!t.anim || typeof t.anim !== "object") bad("anim이 없다");
-  else if (!presets.has(t.anim.preset)) bad("anim.preset \"" + t.anim.preset + "\"이 viz.js·viz3d.js에 없다");
+  else if (!presets.has(t.anim.preset)) bad("anim.preset \"" + t.anim.preset + "\"에 해당하는 시각 예제가 없다");
   terms.push(t);
 }
 for (const t of terms) for (const r of t.related || []) if (!ids.has(r)) errors.push(t.id + ".json: related \"" + r + "\"인 용어가 없다");

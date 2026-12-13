@@ -17,11 +17,11 @@
     "preset": "layout-shift",
     "without": {
       "reserve": false,
-      "caption": "늦게 로드된 광고가 버튼 위치를 바꾼다"
+      "caption": "이미지가 뜨면서 담기 버튼이 밀린다"
     },
     "with": {
       "reserve": true,
-      "caption": "광고 영역을 미리 확보한다"
+      "caption": "이미지 자리를 비워 둬 버튼이 그대로 있다"
     }
   }
 }

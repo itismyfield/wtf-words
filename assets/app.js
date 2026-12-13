@@ -1,3 +1,5 @@
+import * as viz from "./viz.js";
+
 (function () {
   "use strict";
 
@@ -16,7 +18,6 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
-  const viz = window.WTFViz;
 
   const KEY = "wtfw:v1";
   const store = (() => {
@@ -184,7 +185,7 @@
       const t = ROWS.get(s.o);
       if (!t) { el.classList.add("vph"); el.style.height = (L.h[i] || L.est || 220) + "px"; el.dataset.o = s.o; return el; }
       el.innerHTML = cardHtml(t);
-      viz.mount(el.querySelector(".e-viz"), t.anim, { captions: true });
+      viz.mount(el.querySelector(".e-viz"), t.anim);
     }
     return el;
   }
@@ -258,7 +259,7 @@
       '<h2><a href="#' + esc(t.id) + '">' + esc(t.term) + "</a></h2>" + (t.ko ? '<p class="feature-ko">' + esc(t.ko) + "</p>" : "") +
       '<p class="feature-sum">' + esc(t.summary) + '</p><p class="feature-cta"><a class="btn primary" href="#' + esc(t.id) + '">자세히 보기</a><a class="btn" href="#/cards">플래시카드</a><a class="btn" href="#/quiz">퀴즈</a></p></div>' +
       '<div class="feature-viz"></div>';
-    viz.mount($(".feature-viz", el), t.anim, { captions: true });
+    viz.mount($(".feature-viz", el), t.anim, { controls: true });
   }
 
   const termEl = $("#view-term");
@@ -269,6 +270,7 @@
     return h + esc(text.slice(i));
   }
   function renderTerm(t) {
+    viz.unmountAll(termEl);
     const f = fieldMeta(t.field), [prev, next] = t.nav, L2 = t.links || {};
     CUR = t;
     termEl.innerHTML =
@@ -287,7 +289,7 @@
       '<p class="meta">출처 ' + esc(t.source) + " · " + esc(t.added) + " 추가</p>" +
       '<nav class="pager" aria-label="이전·다음 용어"><a href="#' + esc(prev[0]) + '"><small>← 이전</small><span>' + esc(prev[1]) + '</span></a><a class="next" href="#' + esc(next[0]) + '"><small>다음 →</small><span>' + esc(next[1]) + "</span></a></nav>" +
       "</article>";
-    viz.mount($(".term-viz-host", termEl), t.anim, { captions: true });
+    viz.mount($(".term-viz-host", termEl), t.anim, { controls: true });
     document.title = t.term + " · WTF Words";
   }
 
@@ -372,7 +374,7 @@
       stage + "</div>";
     fieldChips($("#cardChips"), c.field, "data-cf");
     const host = $(".card-viz", cardsEl);
-    if (host && t) viz.mount(host, t.anim, { captions: true });
+    if (host && t) viz.mount(host, t.anim);
   }
   async function cardsAct(act) {
     const c = store.cards, id = fcAt(fc.i);
@@ -455,7 +457,7 @@
       if (q.kind !== "def") demo = t;
       const ask = q.kind === "def"
         ? '<div class="face-pad"><p class="ask">다음 정의에 해당하는 용어는?</p><p class="def">' + mask(t.summary, t) + "</p></div>"
-        : '<div class="face-pad"><p class="ask">다음 시각화에 해당하는 용어는? 왼쪽은 적용 전, 오른쪽은 적용 후입니다.</p></div><div class="quiz-viz"></div>';
+        : '<div class="face-pad"><p class="ask">다음 시각화에 해당하는 용어는? 01은 적용 전, 02는 적용 후입니다.</p></div><div class="quiz-viz"></div>';
       const opts = q.opts.map((id, k) => {
         const o = BYID.get(id);
         let c = "opt";
@@ -469,7 +471,7 @@
     }
     quizEl.innerHTML = '<div class="study"><h1>퀴즈</h1><p class="lead">정의나 시각화를 보고 보기 네 개 중 해당하는 용어를 고릅니다. 점수와 오답 기록은 이 브라우저에 저장됩니다.</p>' + body + "</div>";
     if (!qz.running) fieldChips($("#quizChips"), store.quiz.field, "data-qf");
-    if (demo) viz.mount($(".quiz-viz", quizEl), demo.anim, { captions: true });
+    if (demo) viz.mount($(".quiz-viz", quizEl), demo.anim, { controls: true });
   }
   function quizPick(k) {
     if (!qz.running || qz.i >= qz.qs.length || qz.picked >= 0) return;
@@ -545,7 +547,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const tag = document.activeElement && document.activeElement.tagName;
-    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (document.activeElement?.closest(".viz-controls") || tag === "INPUT" || tag === "TEXTAREA") return;
     if (state.view === "list" && e.key === "/") { e.preventDefault(); qEl.focus(); return; }
     if (state.view === "cards") {
       if (e.key === " " || e.key === "Enter") { e.preventDefault(); cardsAct(fc.order && fc.i >= fc.total ? "restart" : "flip"); }

@@ -13,7 +13,7 @@
     "preset": "systemic",
     "params": {},
     "without": {
-      "caption": "화살이 꽂히고 끝난다"
+      "caption": "불씨가 풀에 닿아도 곧 꺼진다"
     },
     "with": {
       "sys": true,
