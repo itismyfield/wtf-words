@@ -240,3 +240,28 @@ P.hold = [
     return sold ? "판매 완료" : short ? "짧은 입력" : long ? "누르는 중" : t > 1 ? "취소" : "대기";
   }
 ];
+P.focustrap = [
+  2.2,
+  (t, on) => {
+    windowFrame("파일 목록");
+    const tabs = Math.max(0, Math.min(5, Math.floor((t - 0.4) / 0.7)));
+    const focus = on ? tabs % 2 : tabs % 4;
+    for (let i = 0; i < 2; i++) box(70, 80 + i * 180, 340, 30, "#dedfd2", 7);
+    text("새 폴더", 240, 95, 18, ink);
+    text("전체 공유", 240, 275, 18, ink);
+    box(42, 67, 396, 225, "#131b1788");
+    box(98, 114, 284, 128, paper, 12);
+    text("파일을 삭제할까요?", 240, 146, 22, ink);
+    for (const [i, label] of ["취소", "삭제"].entries()) {
+      const x = 118 + i * 128;
+      box(x, 180, 116, 40, focus === i ? orange : "#dbddcf", 8);
+      text(label, x + 58, 200, 20, ink);
+    }
+    if (focus > 1) {
+      const y = focus === 2 ? 95 : 275;
+      box(70, y - 15, 340, 30, orange, 7);
+      text(focus === 2 ? "새 폴더" : "전체 공유", 240, y, 18, ink);
+    }
+    return "Tab " + tabs + "회 · " + (focus > 1 ? "창 밖" : "창 안");
+  }
+];
