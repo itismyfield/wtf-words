@@ -1,0 +1,26 @@
+{
+ "id": "anisotropic-highlight",
+ "term": "Anisotropic highlight",
+ "ko": "비등방성 하이라이트",
+ "field": "art",
+ "summary": "머리카락·헤어라인 금속·비단처럼 결이 있는 표면에서 하이라이트가 점이 아니라 결에 수직인 띠로 늘어나는 반사. 머리카락의 엔젤 링이 이 반사다.",
+ "without": "‘윤기 나는 머리’라고 하면 AI가 뒤통수에 흰 점 하나를 찍는다. 빛이 움직이면 그 점이 공 위를 미끄러지듯 따라가서 머리가 고무공이나 헬멧처럼 보인다.",
+ "with": "하이라이트가 머리를 가로지르는 고리 모양 띠로 늘어나고, 가닥마다 띠의 높이가 조금씩 어긋나 띠 가장자리가 들쭉날쭉해진다. 빛이 내려오면 띠도 결을 따라 내려온다.",
+ "prompt": "단발머리 뒷모습에 Anisotropic highlight로 결에 수직인 엔젤 링을 넣어 줘.",
+ "source": "wtfw",
+ "added": "2026-12-14",
+ "related": [
+  "fresnel",
+  "subsurface-scattering"
+ ],
+ "anim": {
+  "preset": "aniso",
+  "params": {},
+  "without": {
+   "caption": "하이라이트가 둥근 점 하나로 미끄러진다"
+  },
+  "with": {
+   "caption": "결을 가로지르는 띠가 머리를 감싼다"
+  }
+ }
+}
