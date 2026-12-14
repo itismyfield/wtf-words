@@ -26,8 +26,9 @@ import { P as motion, duckAmount } from "./scenes/motion.js";
 import { P as ui } from "./scenes/interface.js";
 import { P as systems } from "./scenes/systems.js";
 import { P as ideas } from "./scenes/ideas.js";
+import { P as art } from "./scenes/art.js";
 
-const P = { ...game, ...world, ...motion, ...ui, ...systems, ...ideas };
+const P = { ...game, ...world, ...motion, ...ui, ...systems, ...ideas, ...art };
 P.sightline = [2.4, room];
 P.weight = [2.32, step];
 P.silhouette = [3.2, party];

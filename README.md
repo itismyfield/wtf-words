@@ -22,7 +22,7 @@ python3 -m http.server 4173   # http://127.0.0.1:4173 에서 미리 보기
 - `id`: 슬러그. 파일 이름과 같아야 하고, 카드 주소가 `#id`가 된다. 영문 소문자, 숫자, 하이픈.
 - `term`: 영어 이름.
 - `ko`: 한국어 이름. 없으면 빼도 된다.
-- `field`: `game-direction`(게임연출), `game-design`(게임디자인), `frontend-ux`(프론트엔드 UI/UX), `game-ux`(게임 UI/UX), `backend`(백엔드), `misc`(자유주제) 중 하나.
+- `field`: `game-direction`(게임연출), `game-design`(게임디자인), `frontend-ux`(프론트엔드 UI/UX), `game-ux`(게임 UI/UX), `backend`(백엔드), `game-programming`(게임 프로그래밍), `art`(아트·원화: 일러스트, 원화, 배경의 질감·재질 표현), `misc`(자유주제) 중 하나.
 - `summary`: 한 줄 뜻.
 - `without`: 이 단어 없이 시키면 나오는 결과.
 - `with`: 이 단어를 넣으면 달라지는 것.

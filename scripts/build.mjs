@@ -12,7 +12,8 @@ const SRC = arg("--src", join(ROOT, "terms")), OUT = arg("--out", join(ROOT, "da
 const FIELDS = [
   ["game-direction", "게임연출", "Game direction"], ["game-design", "게임디자인", "Game design"],
   ["frontend-ux", "프론트엔드 UI/UX", "Frontend UI/UX"], ["game-ux", "게임 UI/UX", "Game UI/UX"],
-  ["backend", "백엔드", "Backend"], ["game-programming", "게임 프로그래밍", "Game programming"], ["misc", "자유주제", "Misc"]
+  ["backend", "백엔드", "Backend"], ["game-programming", "게임 프로그래밍", "Game programming"],
+  ["art", "아트·원화", "Art & illustration"], ["misc", "자유주제", "Misc"]
 ];
 const FI = new Map(FIELDS.map((f, i) => [f[0], i]));
 const CHUNK = 100, DSHARDS = 256, RECENT = 50, LB = 128, HB = 512, CB = 32;

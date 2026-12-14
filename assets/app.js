@@ -10,6 +10,7 @@ import * as viz from "./viz.js";
     { id: "game-ux", en: "Game UI/UX", ko: "게임 UI/UX" },
     { id: "backend", en: "Backend", ko: "백엔드" },
     { id: "game-programming", en: "Game programming", ko: "게임 프로그래밍" },
+    { id: "art", en: "Art & illustration", ko: "아트·원화" },
     { id: "misc", en: "Misc", ko: "자유주제" }
   ];
   const fieldMeta = (id) => FIELDS.find((f) => f.id === id) || { id, en: id, ko: id };
