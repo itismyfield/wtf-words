@@ -178,3 +178,31 @@ P.xy = [
     return answer ? "결과" : "요청";
   }
 ];
+P.steelman = [
+  3.7,
+  (t, on) => {
+    grid();
+    pill("반대안: 전원 사무실 출근", 240, 38);
+    if (!on) {
+      if (t > 0.8) {
+        box(90, 108, 300, 62, ink, 9);
+        text("“그냥 옛날 방식이다”", 240, 139, 22, paper);
+      }
+      if (t > 2.2) {
+        cross(422, 139);
+        text("바로 기각", 240, 235, 24, light);
+      }
+      return t > 2.2 ? "반박 끝" : "반대편 요약";
+    }
+    const reasons = ["신입이 어깨너머로 배운다", "장애 때 바로 모인다", "잡담에서 문제가 드러난다"];
+    for (const [i, reason] of reasons.entries()) {
+      if (t < 0.6 + i * 0.6) continue;
+      const y = 92 + i * 57;
+      box(62, y - 22, 320, 44, ink, 9);
+      text(reason, 222, y, 20, paper);
+      if (t > 2.6 + i * 0.35) check(420, y);
+    }
+    if (t > 3.55) text("근거 3개에 하나씩 답한다", 240, 270, 22, light);
+    return t > 2.6 ? "반박 검토" : "근거 세우기";
+  }
+];

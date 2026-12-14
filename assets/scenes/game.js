@@ -505,3 +505,26 @@ function feedback(t, on, full) {
 }
 P.confirm = [3.17, (t, on) => feedback(t, on, true)];
 P.hitmarker = [3.17, (t, on) => feedback(t, on, false)];
+P.redundant = [
+  3.2,
+  (t, on) => {
+    grid();
+    const filtered = t > 2;
+    pill(filtered ? "적록색각 화면" : "일반 색 화면", 240, 38);
+    const units = [
+      [92, 112, true],
+      [196, 92, false],
+      [318, 124, true],
+      [396, 92, false],
+      [150, 190, false],
+      [280, 198, true]
+    ];
+    for (const [x, y, enemy] of units) {
+      const color = filtered ? "#b3a24e" : enemy ? orange : "#7fae5f";
+      if (on && enemy) path([x, y - 22, x + 22, y + 18, x - 22, y + 18, x, y - 22, x + 22, y + 18], color, 7);
+      else oval(x, y, 18, 18, color);
+    }
+    text(!filtered ? "주황은 적, 초록은 아군" : on ? "세모만 고르면 적이다" : "누가 적인지 모른다", 240, 262, 23, light);
+    return !filtered ? "색 구분" : on ? "적 3명" : "구분 불가";
+  }
+];
