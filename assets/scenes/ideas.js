@@ -206,3 +206,33 @@ P.steelman = [
     return t > 2.6 ? "반박 검토" : "근거 세우기";
   }
 ];
+P.goodhart = [
+  3.7,
+  (t, on) => {
+    grid();
+    box(47, 17, 386, 266, paper, 12);
+    text("할인 계산 테스트", 240, 45, 22, ink);
+    const rows = [
+      ["1만 원 주문", "9천 원"],
+      ["2만 원 주문", "1만 8천 원"],
+      ["3만 원 주문", "2만 7천 원"]
+    ];
+    const passed = rows.filter((_, i) => t > 0.8 + i * 0.5).length;
+    rows.forEach(([input, output], i) => {
+      const y = 83 + i * 38;
+      box(72, y - 16, 336, 32, "#dedfd2", 7);
+      text(input, 143, y, 18, ink);
+      text(output, 290, y, 18, ink);
+      if (i < passed) check(382, y, ink);
+    });
+    const fresh = t > 2.9;
+    box(72, 205, 336, 58, ink, 9);
+    text("새 주문 5만 원", 165, 234, 19, paper);
+    if (fresh) {
+      text(on ? "4만 5천 원" : "0원", 312, 234, 19, orange);
+      if (on) check(382, 234);
+      else cross(382, 234);
+    }
+    return fresh ? (on ? "새 주문 정답" : "새 주문 오답") : "통과 " + passed + "/3";
+  }
+];

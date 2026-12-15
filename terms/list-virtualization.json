@@ -1,0 +1,25 @@
+{
+ "id": "list-virtualization",
+ "term": "List virtualization",
+ "ko": "목록 가상화",
+ "field": "frontend-ux",
+ "summary": "긴 목록에서 화면에 보이는 행과 그 앞뒤 몇 줄만 실제로 그리는 기법. 윈도잉이라고도 부른다.",
+ "without": "주문 1만 건을 표에 한 번에 그린다. 첫 화면이 늦게 뜨고 스크롤이 뚝뚝 끊긴다.",
+ "with": "실제 DOM에는 수십 행만 남고 스크롤에 맞춰 내용이 갈린다. 건수가 늘어도 그리는 양은 거의 같다.",
+ "prompt": "주문 1만 건 표에 List virtualization을 적용해서 화면 근처 행만 DOM에 그려 줘.",
+ "source": "wtfw",
+ "added": "2026-12-15",
+ "related": [
+  "perceived-latency"
+ ],
+ "anim": {
+  "preset": "virtualize",
+  "params": {},
+  "without": {
+   "caption": "1만 행을 모두 그려 스크롤이 끊긴다"
+  },
+  "with": {
+   "caption": "보이는 행만 바꿔 끼워 매끄럽게 넘어간다"
+  }
+ }
+}
