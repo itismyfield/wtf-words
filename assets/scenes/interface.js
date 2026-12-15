@@ -1,4 +1,5 @@
 import {
+  c,
   ink,
   paper,
   orange,
@@ -273,13 +274,17 @@ P.virtualize = [
     const at = on ? run * 3.2 : Math.floor(run * 1.6) * 0.8;
     const first = Math.floor(at),
       shift = (at - first) * 38;
+    c.save();
+    c.beginPath();
+    c.rect(42, 75, 396, 152);
+    c.clip();
     for (let i = 0; i < 5; i++) {
       const y = 94 + i * 38 - shift;
-      if (y < 84 || y > 210) continue;
       box(75, y - 15, 330, 31, "#dedfd2", 7);
       text("주문 #" + (1001 + first + i), 190, y, 18, ink);
       box(312, y - 3, 70, 6, grey, 3);
     }
+    c.restore();
     box(75, 234, 330, 43, ink, 9);
     text("DOM에 있는 행", 185, 256, 18, paper);
     text(on ? "12개" : "10,000개", 334, 256, 21, orange);
