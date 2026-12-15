@@ -265,3 +265,45 @@ P.focustrap = [
     return "Tab " + tabs + "회 · " + (focus > 1 ? "창 밖" : "창 안");
   }
 ];
+P.virtualize = [
+  2.9,
+  (t, on) => {
+    windowFrame("주문 10,000건");
+    const run = Math.max(0, t - 0.7);
+    const at = on ? run * 3.2 : Math.floor(run * 1.6) * 0.8;
+    const first = Math.floor(at),
+      shift = (at - first) * 38;
+    for (let i = 0; i < 5; i++) {
+      const y = 94 + i * 38 - shift;
+      if (y < 84 || y > 210) continue;
+      box(75, y - 15, 330, 31, "#dedfd2", 7);
+      text("주문 #" + (1001 + first + i), 190, y, 18, ink);
+      box(312, y - 3, 70, 6, grey, 3);
+    }
+    box(75, 234, 330, 43, ink, 9);
+    text("DOM에 있는 행", 185, 256, 18, paper);
+    text(on ? "12개" : "10,000개", 334, 256, 21, orange);
+    return run ? (on ? "부드럽게 이동" : "끊김") : "스크롤 전";
+  }
+];
+P.inputprompt = [
+  3.1,
+  (t, on) => {
+    grid();
+    const pad = t > 1.8,
+      swapped = on && pad;
+    box(182, 104, 116, 70, muted, 8);
+    box(182, 104, 116, 22, grey, 8);
+    box(230, 122, 20, 24, ink, 4);
+    box(150, 38, 180, 46, paper, 10);
+    if (swapped) oval(194, 61, 15, 15, orange);
+    else box(179, 46, 30, 30, ink, 6);
+    text(swapped ? "X" : "E", 194, 61, 19, swapped ? ink : paper);
+    text("상자 열기", 264, 61, 21, ink);
+    box(48, 202, 160, 70, pad ? panel : orange, 10);
+    text("키보드", 128, 237, 21, pad ? paper : ink);
+    box(272, 202, 160, 70, pad ? orange : panel, 10);
+    text("게임패드", 352, 237, 21, pad ? ink : paper);
+    return pad ? (on ? "패드 안내" : "키보드 안내 남음") : "키보드 사용";
+  }
+];

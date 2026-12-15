@@ -1,0 +1,23 @@
+{
+ "id": "dynamic-input-prompts",
+ "term": "Dynamic input prompts",
+ "ko": "입력 장치별 버튼 안내",
+ "field": "game-ux",
+ "summary": "플레이어가 마지막으로 만진 장치에 맞춰 화면의 버튼 그림을 바로 바꾸는 방식.",
+ "without": "패드로 플레이하는데 상자 앞에 ‘E 열기’가 뜬다. 플레이어는 어느 버튼인지 몰라 하나씩 눌러 본다.",
+ "with": "패드를 건드리는 순간 안내가 X 버튼 그림으로 바뀐다. 키보드를 다시 누르면 E로 돌아온다.",
+ "prompt": "상호작용 안내에 Dynamic input prompts를 적용해서 마지막 입력 장치에 맞는 키나 버튼 그림을 보여 줘.",
+ "source": "wtfw",
+ "added": "2026-12-15",
+ "related": [],
+ "anim": {
+  "preset": "inputprompt",
+  "params": {},
+  "without": {
+   "caption": "패드를 잡아도 E 키 안내가 남는다"
+  },
+  "with": {
+   "caption": "패드를 누르자 X 버튼 안내로 바뀐다"
+  }
+ }
+}
