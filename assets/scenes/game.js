@@ -505,27 +505,61 @@ function feedback(t, on, full) {
 }
 P.confirm = [3.17, (t, on) => feedback(t, on, true)];
 P.hitmarker = [3.17, (t, on) => feedback(t, on, false)];
+function redundantMark(x, y, triangle, color) {
+  if (triangle) {
+    path([x, y - 16, x + 16, y + 12, x - 16, y + 12], ink);
+    path([x, y - 10, x + 11, y + 9, x - 11, y + 9], color);
+  } else {
+    oval(x, y, 13, 13, ink);
+    oval(x, y, 10, 10, color);
+  }
+}
 P.redundant = [
-  3.2,
+  3.4,
   (t, on) => {
-    grid();
-    const filtered = t > 2;
-    pill(filtered ? "적록색각 화면" : "일반 색 화면", 240, 38);
-    const units = [
-      [92, 112, true],
-      [196, 92, false],
-      [318, 124, true],
-      [396, 92, false],
-      [150, 190, false],
-      [280, 198, true]
-    ];
-    for (const [x, y, enemy] of units) {
-      const color = filtered ? "#b3a24e" : enemy ? orange : "#7fae5f";
-      if (on && enemy) path([x, y - 22, x + 22, y + 18, x - 22, y + 18, x, y - 22, x + 22, y + 18], color, 7);
-      else oval(x, y, 18, 18, color);
+    const fade = ease(t, 1.53, 2.58), move = ease(t, 0.25, 4.64);
+    const color = (enemy) => {
+      const rgb = enemy ? [255, 125, 57] : [97, 221, 115];
+      return "rgb(" + rgb.map((v, i) => mix(v, [231, 201, 99][i], fade)).join(",") + ")";
+    };
+    box(0, 0, 480, 300, "#192120");
+    c.save();
+    c.beginPath();
+    c.roundRect(10, 10, 460, 226, 11);
+    c.clip();
+    box(0, 0, 480, 240, "#39443f");
+    for (let i = 0; i < 7; i++) {
+      ring(4, 239, 48 + i * 11, "#596256", 1);
+      ring(443, 2, 65 + i * 10, "#596256", 1);
     }
-    text(!filtered ? "주황은 적, 초록은 아군" : on ? "세모만 고르면 적이다" : "누가 적인지 모른다", 240, 262, 23, light);
-    return !filtered ? "색 구분" : on ? "적 3명" : "구분 불가";
+    for (let x = 0; x < 480; x += 40) box(x, 0, 1, 240, "#f2ecd811");
+    for (let y = 0; y < 240; y += 40) box(0, y, 480, 1, "#f2ecd811");
+    const river = [180, -10, 257, 68, 257, 94, 205, 146, 205, 196, 260, 251];
+    c.lineJoin = "round";
+    path(river, "#81918a", 41);
+    path(river, "#203539", 36);
+    path(river, "#2d484a", 28);
+    for (const road of [[0, 97, 84, 97, 132, 145, 276, 145, 359, 62, 483, 62], [113, 0, 166, 53, 345, 53, 345, 248], [93, 243, 93, 184, 132, 145, 132, 0]]) {
+      path(road, "#26312f", 19);
+      path(road, "#687065", 14);
+      path(road, "#a2a18a", 1);
+    }
+    for (const [x, y, w, h] of [[33, 32, 50, 22], [66, 54, 17, 23], [38, 121, 32, 27], [157, 76, 30, 47], [187, 76, 20, 14], [112, 184, 51, 18], [278, 9, 43, 22], [261, 169, 21, 47], [282, 196, 35, 20], [385, 92, 57, 21], [385, 113, 19, 24], [365, 181, 29, 34], [405, 181, 42, 34]]) {
+      box(x + 3, y + 5, w, h, "#1b2522");
+      box(x, y, w, h, "#939887");
+      box(x + 3, y + 3, w - 6, h - 6, "#535f54");
+    }
+    for (const [x, y, dx, dy, enemy] of [[59, 97, 41, 15, 1], [166, 53, 43, 0, 0], [345, 97, 0, -45, 1], [93, 204, 39, -59, 0], [241, 145, 42, -7, 1], [429, 158, -49, 0, 0]]) {
+      redundantMark(x + dx * move, y + dy * move, on && enemy, color(enemy));
+    }
+    c.restore();
+    for (const enemy of [0, 1]) {
+      const x = enemy ? 143 : 43;
+      redundantMark(x, 267, on && enemy, color(enemy));
+      text(enemy ? "적" : "아군", x + (enemy ? 33 : 42), 268, 19, paper);
+    }
+    text(fade === 0 ? "원래 색" : fade < 1 ? "색 차이 줄이기" : "같은 색으로 보기", 370, 268, 18, muted);
+    return fade === 0 ? "색 구분" : fade < 1 ? "색 변화" : on ? "모양으로 구분" : "구분 불가";
   }
 ];
 P.objectpool = [
