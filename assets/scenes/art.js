@@ -56,437 +56,550 @@ function impastoBrush(x, y, wet) {
   oval(x, y, 5.5, 5.5, wet);
 }
 
-let impastoCache;
-function impastoApple(x, y) {
-  const dx = (x - 240) / 1.08,
-    dy = y - 156;
-  const dip = dy < 0 ? 18 * Math.exp(-(dx * dx) / 900) * Math.min(1, -dy / 60) : 0;
-  return Math.hypot(dx, dy) - (98 - dip);
+function paintRamp(g, ...colors) {
+  colors.forEach((color, i) => g.addColorStop(i / (colors.length - 1), color));
+  return g;
 }
+function paintShape(g, d, color, width = 0) {
+  const p = new Path2D(d);
+  if (width) {
+    g.strokeStyle = color;
+    g.lineWidth = width;
+    g.stroke(p);
+  } else {
+    g.fillStyle = color;
+    g.fill(p);
+  }
+}
+function paintWash(g, x, y, w, h, color) {
+  g.save();
+  g.translate(x, y);
+  g.scale(w, h);
+  g.fillStyle = paintRamp(g.createRadialGradient(0, 0, 0, 0, 0, 1), color, color.slice(0, 7) + "00");
+  g.fillRect(-1, -1, 2, 2);
+  g.restore();
+}
+function paintPass(layer, f, x0, x1, y, height, color, bend = 0) {
+  if (f <= 0) return;
+  const sign = Math.sign(x1 - x0),
+    x = mix(x0, x1, f);
+  const row = (u) => y + bend * (Math.sin(u * 0.037) + 0.5 * Math.cos(u * 0.07)),
+    edge = row(x);
+  c.save();
+  c.beginPath();
+  c.moveTo(x0, row(x0) - height / 2);
+  for (let u = x0; sign * (x - u) > 0; u += sign * 4) c.lineTo(u, row(u) - height / 2);
+  for (let i = 0; i <= 40; i++) {
+    const v = i / 40 - 0.5;
+    c.lineTo(x + sign * (2 * Math.sin(i * 4.1) - 18 * v * v), edge + height * v);
+  }
+  for (let u = x; sign * (u - x0) > 0; u -= sign * 4) c.lineTo(u, row(u) + height / 2);
+  c.lineTo(x0, row(x0) + height / 2);
+  c.clip();
+  c.drawImage(layer, 0, 0, 480, 300);
+  c.restore();
+  if (f >= 1) return;
+  c.save();
+  c.translate(x, edge);
+  c.scale(sign, 1);
+  c.transform(1, -0.42, 0, 1, 0, 0);
+  c.scale(1, height / 80);
+  paintShape(
+    c,
+    "M25 -14 Q64 -11 89 -13 L190 -8 Q210 -8 213 0 Q210 8 190 8 L89 13 Q55 10 25 15Z",
+    paintRamp(c.createLinearGradient(0, -14, 0, 14), "#5c2c20", "#e57637", "#ffab5b", "#ae4121", "#47251d")
+  );
+  paintShape(
+    c,
+    "M0 -40 Q23 -40 44 -28 L44 28 Q26 39 0 40 Q-5 6 0 -40",
+    paintRamp(c.createLinearGradient(0, -40, 0, 40), "#483325", "#b78d5e", "#edc38a", "#946236", "#50311d")
+  );
+  for (let i = 0; i < 40; i++) {
+    const v = i * 2 - 40,
+      off = 2 * Math.sin(i * 4.1) - 18 * (v / 80) ** 2;
+    path([off, v, 37, v * 0.71], i % 3 ? "#36221455" : "#fff4c47f", 1.2);
+    path([off, v, 14 + 3 * Math.sin(i * 0.5), v * 0.91], color, 3);
+  }
+  paintShape(
+    c,
+    "M34 -33 L76 -21 76 21 34 33Z",
+    paintRamp(c.createLinearGradient(0, -32, 0, 32), "#372e24", "#ad9678", "#fff5d7", "#c7b89f", "#625d55", "#292421")
+  );
+  for (const xx of [36, 41, 70]) path([xx, -31 + (xx - 36) * 0.28, xx, 31 - (xx - 36) * 0.28], "#39281e99", 1.8);
+  oval(59, -10, 3.4, 3.8, "#615b51");
+  oval(58, -11, 2, 2, "#fffae7");
+  c.restore();
+}
+
+let impastoCache;
 function impastoScene() {
-  if (impastoCache) return impastoCache;
-  const rnd = impastoRng(7);
-  const strokes = [];
-  for (let y = 52; y < 264; y += 9)
-    for (let x = 126; x < 356; x += 12) {
-      const px = x + (rnd() - 0.5) * 8,
-        py = y + (rnd() - 0.5) * 6;
-      if (impastoApple(px, py) > -2) continue;
-      const a = Math.atan2(py - 156, (px - 240) / 1.08) + Math.PI / 2 + (rnd() - 0.5) * 0.5;
-      strokes.push({ x: px, y: py, a, L: 28 + rnd() * 14, w: 15 + rnd() * 5, j: rnd(), p: rnd() * 6, key: py + 0.3 * px + rnd() * 24 });
+  const rand = impastoRng(19);
+  const apple = new Path2D(
+    "M228 71 C182 43 129 61 119 115 C110 158 135 217 171 240 C196 256 211 240 233 244 C272 255 292 248 320 205 C346 166 356 95 316 71 Q288 49 255 65 Q237 75 228 71Z"
+  );
+  const base = screentoneLayer((g) => {
+    g.fillStyle = paintRamp(g.createLinearGradient(15, 0, 463, 210), "#243736", "#49605a", "#92947b");
+    g.fillRect(0, 0, 480, 300);
+    g.fillStyle = paintRamp(g.createLinearGradient(0, 198, 0, 300), "#b18b60", "#edcd93", "#bf885c");
+    g.fillRect(0, 198, 480, 102);
+    for (let i = 0; i < 1200; i++) {
+      const x = rand() * 500,
+        y = rand() * 310;
+      g.save();
+      g.translate(x, y);
+      g.rotate(y < 198 ? -1.15 + rand() * 0.4 : rand() * 0.1);
+      g.fillStyle = i % 2 ? "#ffebbc0b" : "#142c2d0d";
+      g.fillRect(-25, -5, 30 + rand() * 60, 3 + rand() * 14);
+      g.restore();
     }
-  strokes.sort((s, q) => s.key - q.key);
-  const W = 960,
-    H = 600;
-  const hgt = new Float32Array(W * H),
-    cov = new Float32Array(W * H),
-    alb = new Float32Array(W * H * 3);
-  for (const s of strokes) {
-    const ca = Math.cos(s.a),
-      sa = Math.sin(s.a);
-    const dx = (s.x - 240) / 1.08,
-      dy = s.y - 156;
-    const lit = clamp(0.5 + (-dx * 0.55 - dy * 0.75) / 120);
-    let r = lit < 0.5 ? 110 + 172 * lit : 196 + 70 * (lit - 0.5);
-    let g = lit < 0.5 ? 22 + 46 * lit : 45 + 120 * (lit - 0.5);
-    let b = lit < 0.5 ? 28 + 24 * lit : 40 + 50 * (lit - 0.5);
-    const j = s.j - 0.5;
-    r += j * 30;
-    g += j * 26 + (s.j > 0.8 ? 26 : 0);
-    b += j * 10;
-    const R = (s.L + s.w) / 2 + 2;
-    for (let py = Math.max(0, Math.floor((s.y - R) * 2)); py < Math.min(H, (s.y + R) * 2); py++)
-      for (let px = Math.max(0, Math.floor((s.x - R) * 2)); px < Math.min(W, (s.x + R) * 2); px++) {
-        const lx = px / 2 - s.x,
-          ly = py / 2 - s.y;
-        const u = lx * ca + ly * sa,
-          v = -lx * sa + ly * ca;
-        const q = Math.abs(u) / (s.L / 2);
-        if (q >= 1) continue;
-        const wv = (s.w / 2) * (1 - 0.45 * q ** 4);
-        const rr = Math.abs(v) / wv;
-        if (rr >= 1) continue;
-        const a = clamp((1 - rr) * 5) * clamp((1 - q) * 6);
-        const hs =
-          0.55 +
-          0.13 * Math.sin(v * 1.3 + s.p) +
-          0.55 * Math.exp(-(((rr - 0.82) / 0.14) ** 2)) +
-          1.1 * Math.exp(-(((u - s.L * 0.38) / 3.2) ** 2));
-        const k = py * W + px;
-        hgt[k] = hgt[k] * (1 - a) + (hs + 0.35 * hgt[k]) * a;
-        cov[k] = Math.max(cov[k], a);
-        alb[k * 3] = alb[k * 3] * (1 - a) + r * a;
-        alb[k * 3 + 1] = alb[k * 3 + 1] * (1 - a) + g * a;
-        alb[k * 3 + 2] = alb[k * 3 + 2] * (1 - a) + b * a;
+    paintWash(g, 317, 236, 166, 32, "#492129d9");
+    paintWash(g, 261, 242, 112, 19, "#291923ff");
+    paintWash(g, 221, 251, 105, 14, "#a3351e83");
+    g.fillStyle = paintRamp(g.createRadialGradient(171, 108, 4, 219, 140, 125), "#ffb05b", "#d76732", "#8a2e24", "#481e28");
+    g.fill(apple);
+    paintShape(g, "M210 73 Q229 85 260 71 Q240 88 211 78Z", "#622529");
+    paintShape(g, "M230 79 Q230 47 255 23 L262 27 Q237 44 236 79Z", "#493125");
+    paintShape(g, "M231 68 Q235 43 257 24", "#b88945", 2);
+    paintShape(
+      g,
+      "M242 46 Q275 9 338 38 Q290 70 242 46Z",
+      paintRamp(g.createLinearGradient(273, 25, 279, 56), "#cad368", "#758433", "#233b23")
+    );
+    paintShape(g, "M240 48 Q291 34 331 38", "#bac36a", 1.7);
+    for (let i = 0; i < 7; i++) paintShape(g, `M${255 + i * 9} ${44 - i} l${10 + i} ${-10 + i * 0.7}`, "#dfe27966", 1.3);
+  });
+  const flat = screentoneLayer((g) => {
+    g.clip(apple);
+    g.fillStyle = paintRamp(g.createRadialGradient(169, 99, 4, 220, 144, 128), "#ffc06f", "#ff7534", "#dd3220", "#a91620", "#54132a");
+    g.fillRect(100, 50, 260, 210);
+    paintWash(g, 236, 69, 54, 25, "#651a18fa");
+    paintWash(g, 180, 111, 32, 23, "#fff4c5cc");
+    paintWash(g, 303, 222, 56, 29, "#fb6a3380");
+  });
+  const ctx = flat.getContext("2d"),
+    img = ctx.getImageData(0, 0, 960, 600),
+    d = img.data,
+    h = new Float32Array(960 * 600);
+  for (let i = 0; i < 600; i++) {
+    const x = 110 + rand() * 241,
+      y = 48 + rand() * 211,
+      a = Math.atan2(y - 149, (x - 231) * 0.81) + Math.PI / 2 + rand() * 0.7 - 0.35;
+    const ca = Math.cos(a),
+      sa = Math.sin(a),
+      half = 10 + rand() * 17,
+      w = 4 + rand() * 8,
+      phase = rand() * 6,
+      shade = rand() * 40 - 20;
+    const mid = (Math.floor(y * 2) * 960 + Math.floor(x * 2)) * 4;
+    if (!d[mid + 3]) continue;
+    const r = d[mid] + shade,
+      g = d[mid + 1] + shade,
+      b = d[mid + 2] + shade * 0.56;
+    for (let j = Math.floor(2 * y) - 58; j < 2 * y + 58; j++)
+      for (let k = Math.floor(2 * x) - 58; k < 2 * x + 58; k++) {
+        const n = j * 960 + k;
+        if (!d[4 * n + 3]) continue;
+        const dx = k / 2 - x,
+          dy = j / 2 - y,
+          u = (ca * dx + sa * dy) / half;
+        if (Math.abs(u) > 1) continue;
+        const v = (-sa * dx + ca * dy + 3 * u * u) / (w * (1 - 0.22 * u * u)),
+          edge = 1 - Math.abs(v);
+        if (edge <= 0) continue;
+        const bristle = Math.sin(15 * v + phase + 1.1 * u * u) + 0.5 * Math.sin(31 * v + 3 * u);
+        const cover = clamp(edge * 6) * clamp((1 - Math.abs(u)) * 8 + 0.18 * bristle);
+        const mound = 0.7 + 0.1 * bristle + 0.58 * Math.exp(-((edge - 0.16) ** 2) * 80) + 1.25 * Math.exp(-((u - 0.83) ** 2) * 52);
+        h[n] = mix(h[n], mound + 0.16 * h[n], cover);
+        d[4 * n] = mix(d[4 * n], r, cover * 0.68);
+        d[4 * n + 1] = mix(d[4 * n + 1], g, cover * 0.68);
+        d[4 * n + 2] = mix(d[4 * n + 2], b, cover * 0.68);
       }
   }
-  const make = (relief) => {
-    const cv = document.createElement("canvas");
-    cv.width = W;
-    cv.height = H;
-    const g = cv.getContext("2d");
-    const img = g.createImageData(W, H),
-      d = img.data;
-    const lx = -0.55,
-      ly = -0.65,
-      lz = 0.75,
-      ln = Math.hypot(lx, ly, lz);
-    const hx = lx / ln,
-      hy = ly / ln,
-      hz = lz / ln + 1,
-      hn = Math.hypot(hx, hy, hz);
-    for (let py = 1; py < H - 1; py++)
-      for (let px = 1; px < W - 1; px++) {
-        const k = py * W + px;
-        if (cov[k] <= 0) continue;
-        let r = alb[k * 3],
-          g2 = alb[k * 3 + 1],
-          b = alb[k * 3 + 2];
-        if (relief) {
-          const gx = (hgt[k + 1] - hgt[k - 1]) * 1.5,
-            gy = (hgt[k + W] - hgt[k - W]) * 1.5;
-          const nn = Math.hypot(gx, gy, 1);
-          const nx = -gx / nn,
-            ny = -gy / nn,
-            nz = 1 / nn;
-          const ndl = (nx * lx + ny * ly + nz * lz) / ln;
-          const shadeF = Math.max(0.3, Math.min(1.55, ndl / (lz / ln)));
-          const sp = Math.max(0, (nx * hx + ny * hy + nz * hz) / hn) ** 40 * 0.85;
-          r = r * shadeF + sp * 255;
-          g2 = g2 * shadeF + sp * 238;
-          b = b * shadeF + sp * 212;
-        }
-        const o = k * 4;
-        d[o] = r;
-        d[o + 1] = g2;
-        d[o + 2] = b;
-        d[o + 3] = cov[k] * 255;
-      }
+  ctx.putImageData(img, 0, 0);
+  const relief = screentoneLayer((g) => {
+    for (let i = 960; i < h.length - 960; i++) {
+      if (!d[4 * i + 3]) continue;
+      const dx = h[i + 1] - h[i - 1],
+        dy = h[i + 960] - h[i - 960],
+        norm = Math.sqrt(1 + dx * dx + dy * dy);
+      const light = Math.max(0.43, (1 + 0.76 * dx + 0.91 * dy) / norm),
+        glint = 148 * Math.max(0, (0.31 * dx + 0.37 * dy + 0.876) / norm) ** 36;
+      for (let k = 0; k < 3; k++) d[4 * i + k] = d[4 * i + k] * light + glint * (1 - 0.13 * k);
+    }
     g.putImageData(img, 0, 0);
-    return cv;
-  };
-  impastoCache = { strokes, flat: make(false), relief: make(true) };
-  return impastoCache;
-}
-function impastoShape(s, f) {
-  const ca = Math.cos(s.a),
-    sa = Math.sin(s.a),
-    hw = s.w / 2 + 1,
-    u0 = -s.L / 2 - 1,
-    u1 = u0 + (s.L + 2) * f;
-  const pts = [
-    [u0, 0],
-    [u0 + 4, -hw],
-    [u1, -hw],
-    [u1, hw],
-    [u0 + 4, hw]
-  ];
-  pts.forEach(([u, v], i) => {
-    const x = s.x + u * ca - v * sa,
-      y = s.y + u * sa + v * ca;
-    if (i) c.lineTo(x, y);
-    else c.moveTo(x, y);
   });
-  c.closePath();
+  return { base, flat, relief };
 }
 P.impasto = [
   4.2,
   (t, on) => {
-    grid();
-    box(104, 26, 272, 258, "#3a3631", 8);
-    const S = impastoScene();
-    const N = S.strokes.length;
-    const p = clamp((t - 0.4) / 3.3) * N;
-    const n = Math.floor(p);
-    c.beginPath();
-    c.ellipse(240, 157, 104, 97, 0, 0, Math.PI * 2);
-    c.strokeStyle = "#8d877a";
-    c.lineWidth = 1.5;
-    c.stroke();
-    c.save();
-    c.beginPath();
-    for (let i = 0; i < Math.min(n, N); i++) impastoShape(S.strokes[i], 1);
-    if (n < N) impastoShape(S.strokes[n], p - n);
-    c.clip();
-    c.drawImage(on ? S.relief : S.flat, 0, 0, 480, 300);
-    c.restore();
-    path([238, 66, 242, 44, 250, 34], "#4b3424", 6);
-    if (n < N && t > 0.4) {
-      const s = S.strokes[n];
-      const u = -s.L / 2 + s.L * (p - n);
-      impastoBrush(s.x + u * Math.cos(s.a), s.y + u * Math.sin(s.a), "#c0392f");
-    }
-    if (t < 0.4) return "밑그림";
-    if (n < N) return "칠하는 중";
-    return on ? "붓 자국이 솟음" : "면이 평평함";
+    const { base, flat, relief } = (impastoCache ??= impastoScene());
+    c.drawImage(base, 0, 0, 480, 300);
+    for (let i = 0; i < 4; i++)
+      paintPass(
+        on ? relief : flat,
+        ease(t, 0.35 + i * 0.82, 1.17 + i * 0.82),
+        i % 2 ? 362 : 99,
+        i % 2 ? 99 : 362,
+        78 + i * 51,
+        54,
+        "#d33922",
+        4
+      );
+    return t < 0.35 ? "사과 밑칠" : t < 3.63 ? "붓질하는 중" : on ? "솟은 물감의 반짝임" : "평평한 붓 자국";
   }
 ];
 
 let scumblingCache;
-function scumblingRidge(x) {
-  const peaks = [
-    [96, 100],
-    [205, 122],
-    [298, 80],
-    [404, 108]
-  ];
-  let sum = 0;
-  for (const [px, py] of peaks) sum += Math.exp(-(py + Math.abs(x - px) * 0.62) / 9);
-  return -9 * Math.log(sum) + 3 * impastoNoise(x / 9, 1, 7);
-}
-function scumblingFog(x, y) {
-  let r = 0;
-  for (let i = -2; i <= 2; i++) r += scumblingRidge(x + i * 16) / 5;
-  return Math.exp(-(((y - (r + 22)) / 32) ** 2)) * clamp((x - 42) / 34) * clamp((438 - x) / 34) * clamp((218 - y) / 16);
-}
 function scumblingScene() {
-  if (scumblingCache) return scumblingCache;
-  const front = (x) => 236 - 24 * Math.abs(Math.sin(x * 0.011 + 0.9)) - 6 * impastoNoise(x / 12, 0, 6);
-  const under = impastoBake(40, 30, 400, 240, (x, y, o) => {
-    const n = impastoNoise(x / 16, y / 16, 3) * 0.6 + impastoNoise(x / 5, y / 5, 4) * 0.4;
-    const top = scumblingRidge(x);
-    if (y > front(x)) {
-      const k = 0.75 + 0.4 * n;
-      o[0] = 44 * k;
-      o[1] = 36 * k;
-      o[2] = 30 * k;
-    } else if (y > top) {
-      const d = y - top;
-      const k = 0.72 + 0.32 * n + 0.22 * Math.exp(-d / 5) - 0.12 * clamp(d / 120);
-      o[0] = 56 * k;
-      o[1] = 72 * k;
-      o[2] = 104 * k;
-    } else {
-      const k = (y - 30) / 120;
-      o[0] = 12 + 14 * k + 5 * n;
-      o[1] = 16 + 16 * k + 5 * n;
-      o[2] = 32 + 22 * k + 5 * n;
+  const rand = impastoRng(44);
+  const pine = (g, x, y, h, color) => {
+    g.fillStyle = color;
+    g.fillRect(x - h * 0.014, y - h, h * 0.028, h);
+    g.beginPath();
+    for (let i = 0; i < 23; i++) {
+      const v = i / 25,
+        side = i % 2 ? 1 : -1,
+        w = h * (0.02 + 0.16 * v) * (0.7 + rand() * 0.6);
+      g.moveTo(x, y - h + v * h - 3);
+      g.lineTo(x + side * w, y - h + (v + 0.15) * h);
+      g.lineTo(x, y - h + (v + 0.11) * h);
     }
+    g.fill();
+  };
+  const under = screentoneLayer((g) => {
+    g.fillStyle = paintRamp(g.createLinearGradient(0, 0, 0, 152), "#48577a", "#d68f79", "#ffda9a");
+    g.fillRect(0, 0, 480, 300);
+    paintWash(g, 343, 71, 107, 101, "#ffd58cbc");
+    g.fillStyle = "#fff4ca";
+    g.beginPath();
+    g.arc(343, 72, 27, 0, Math.PI * 2);
+    g.fill();
+    for (let i = 0; i < 110; i++) {
+      const x = rand() * 500,
+        y = rand() * 110;
+      g.fillStyle = i % 3 ? "#fff2c820" : "#984e6021";
+      g.fillRect(x, y, rand() * 101, rand() * 3);
+    }
+    for (const [offset, base, color] of [
+      [51, 108, "#ac7171"],
+      [3, 136, "#735978"],
+      [24, 159, "#423e61"]
+    ]) {
+      g.fillStyle = color;
+      g.beginPath();
+      g.moveTo(0, 300);
+      for (let x = 0; x <= 480; x++)
+        g.lineTo(x, base - 50 * impastoNoise(x / 65, offset, 1) - 18 * impastoNoise(x / 19, offset, 3) - 5 * rand());
+      g.lineTo(480, 300);
+      g.fill();
+    }
+    const ridge = [
+      [0, 114],
+      [46, 94],
+      [61, 99],
+      [124, 47],
+      [141, 71],
+      [150, 67],
+      [211, 128],
+      [260, 89],
+      [290, 120],
+      [332, 139],
+      [398, 102],
+      [418, 108],
+      [480, 65]
+    ];
+    for (let i = 1; i < ridge.length; i++) {
+      const [x, y] = ridge[i - 1],
+        [xx, yy] = ridge[i],
+        lit = y < yy;
+      for (let u = x; u < xx; u++) {
+        const z = mix(y, yy, (u - x) / (xx - x)) + 8 * impastoNoise(u / 11, 1, 22) + rand() * 3;
+        g.fillStyle = "#242e4c";
+        g.fillRect(u, z, 1, 250);
+        if (lit) {
+          g.fillStyle = "#414362";
+          g.fillRect(u, z, 1, 14 + rand() * 11);
+        }
+        const len = rand() * 36;
+        if (!lit) paintShape(g, `M${u} ${z} l${-len * 0.6} ${len} 8 -9 Z`, "#8590b53b");
+      }
+    }
+    for (const [x, y, w] of [
+      [46, 98, 15],
+      [124, 50, 74],
+      [150, 71, 55],
+      [260, 93, 65],
+      [398, 106, 20],
+      [480, 70, 39]
+    ]) {
+      paintShape(
+        g,
+        `M${x} ${y} l${w * 0.39} ${w * 0.63} ${-w * 0.3} ${w * 0.33} ${w * 0.11} ${-w * 0.28} ${-w * 0.42} ${w * 0.41} ${w * 0.13} ${-w * 0.67} Z`,
+        "#95747a"
+      );
+      paintShape(g, `M${x} ${y} l${w * 0.19} ${w * 0.35} ${-w * 0.08} ${-w * 0.04} ${-w * 0.21} ${w * 0.29} Z`, "#ffcd99");
+      for (let j = 0; j < 28; j++) {
+        const u = rand() * w * 0.8,
+          v = rand() * w * 0.63;
+        paintShape(g, `M${x + u * 0.62 - v * 0.51} ${y + u + v} l${-w * 0.29} ${w * 0.42} 5 -16 Z`, j % 3 ? "#202d4b66" : "#cb928242");
+      }
+    }
+    paintWash(g, 260, 211, 360, 92, "#697eb2b0");
   });
-  const veil = impastoBake(40, 36, 400, 184, (x, y, o) => {
-    const fine = impastoNoise(x / 6 + Math.sin(y / 9), y / 6 + Math.cos(x / 9), 8);
-    const grain = impastoNoise(x / 1.1, y / 1.1, 9);
-    const weave = 0.5 + 0.25 * (Math.sin(x * 2.4) + Math.sin(y * 2.4));
-    const body = impastoNoise(x / 34, y / 22, 10);
-    const env = scumblingFog(x, y);
-    const n = 0.42 * fine + 0.14 * grain + 0.08 * weave + 0.36 * body;
-    const a = clamp((n - 0.5 + 0.14 * env) * 4.4) * Math.sqrt(env);
-    const k = 0.94 + 0.1 * grain;
-    o[0] = 206 * k;
-    o[1] = 198 * k;
-    o[2] = 186 * k;
-    o[3] = a * 245;
+  const front = screentoneLayer((g) => {
+    for (let j = 0; j < 3; j++) {
+      const color = ["#303753", "#192840", "#111c2d"][j];
+      for (let x = 0; x < 482; x += 2) {
+        const y = 201 + j * 43 + (j % 2 ? -1 : 1) * (x - 240) * 0.22 + 17 * impastoNoise(x / 99, j, 7);
+        g.fillStyle = color;
+        g.fillRect(x, y, 2, 200);
+        pine(g, x, y + 2, (5 + j * 4) * (1 + rand()), color);
+      }
+    }
+    for (const [x, h] of [
+      [7, 155],
+      [35, 93],
+      [65, 62],
+      [452, 125],
+      [420, 75],
+      [476, 97]
+    ])
+      pine(g, x, 307, h, "#0c1727");
   });
-  const flat = impastoBake(40, 36, 400, 184, (x, y, o) => {
-    o[0] = 204;
-    o[1] = 196;
-    o[2] = 184;
-    o[3] = 0.62 * 255 * scumblingFog(x, y);
-  });
-  scumblingCache = { under, veil, flat };
-  return scumblingCache;
-}
-function scumblingAt(s) {
-  const r = Math.min(1, Math.floor(s * 2)),
-    f = s * 2 - r;
-  const x = r ? 422 - 364 * f : 58 + 364 * f;
-  return [x + 15 * Math.cos(f * 40), scumblingRidge(x) + (r ? 40 : -2) + 13 * Math.sin(f * 40)];
+  const fog = (rough) =>
+    impastoBake(0, 0, 480, 300, (x, y, o) => {
+      const center = 144 + 13 * Math.sin(x / 55) + 12 * Math.cos(x / 31),
+        v = (y - center) / 42;
+      const env = clamp(1 - v * v * 0.48) * ease(y, 75, 108) * ease(y, 217, 188);
+      const body = impastoNoise(x / 34, y / 10, 22),
+        n = impastoNoise(x / 7, y / 3 + Math.sin(x / 21), 45),
+        grain = impastoNoise(x / 1.4, y / 0.93, 3);
+      const tooth = 0.42 * body + 0.26 * n + 0.27 * grain + 0.05 * Math.sin(y * 3 + x * 0.36);
+      o[0] = 247;
+      o[1] = 225;
+      o[2] = 207;
+      o[3] = rough ? 255 * clamp((tooth + 0.31 * env - 0.66) * 7) * Math.sqrt(env) : 165 * env;
+    });
+  const mist = (rough) =>
+    screentoneLayer((g) => {
+      g.drawImage(under, 0, 0, 480, 300);
+      g.drawImage(fog(rough), 0, 0, 480, 300);
+    });
+  return { under, front, flat: mist(false), veil: mist(true) };
 }
 P.scumbling = [
   4.1,
   (t, on) => {
-    grid();
-    const S = scumblingScene();
-    c.drawImage(S.under, 40, 30, 400, 240);
-    const s = clamp((t - 0.4) / 3.3);
-    if (s > 0) {
-      c.save();
-      if (s < 1) {
-        c.beginPath();
-        const steps = Math.floor(s * 300);
-        for (let i = 0; i <= steps; i++) {
-          const [x, y] = scumblingAt(i / 300);
-          c.moveTo(x + 30, y);
-          c.arc(x, y, 30, 0, Math.PI * 2);
-        }
-        c.clip();
-      }
-      c.drawImage(on ? S.veil : S.flat, 40, 36, 400, 184);
-      c.restore();
+    const { under, front, flat, veil } = (scumblingCache ??= scumblingScene());
+    const layer = on ? veil : flat;
+    c.drawImage(t >= 3.6 ? layer : under, 0, 0, 480, 300);
+    for (let i = 0; i < 2 && t < 3.6; i++) {
+      const progress = clamp((t - 0.3 - i * 1.65) / 1.65);
+      const f = progress === 1 ? 1 : progress + 0.021 * Math.sin(progress * Math.PI * 14);
+      paintPass(layer, f, i ? 495 : -15, i ? -15 : 495, 106 + i * 81, 84, "#f7e1cf", 4);
     }
-    if (s > 0 && s < 1) {
-      const [x, y] = scumblingAt(s);
-      impastoBrush(x, y, "#ccc4b8");
-    }
-    if (t < 0.4) return "어두운 밑층";
-    if (s < 1) return "문지르는 중";
-    return on ? "밑색이 틈으로 비침" : "뿌연 막이 덮음";
+    c.drawImage(front, 0, 0, 480, 300);
+    return t < 0.3 ? "남색 능선" : t < 3.6 ? "안개를 얹는 중" : on ? "틈으로 비치는 바위" : "고르게 덮인 안개";
   }
 ];
 
 let glazingCache;
-function glazingValue(x, y) {
-  const px = x + 16 * Math.sin(y * 0.02 + x * 0.012);
-  const fold = Math.sin(px * 0.072) + 0.45 * Math.sin(px * 0.15 + 1.3);
-  const side = 0.12 * (1 - (x - 96) / 288);
-  const top = 0.1 * Math.exp(-(y - 60) / 18);
-  return Math.max(0.1, Math.min(0.96, 0.5 + 0.28 * fold + side - top));
-}
 function glazingScene() {
-  if (glazingCache) return glazingCache;
-  const hem = (x) => 262 + 7 * Math.sin(x * 0.08);
-  const bake = (fn) =>
-    impastoBake(90, 56, 300, 216, (x, y, o) => {
-      if (x < 96 || x > 384 || y < 60 || y > hem(x)) {
-        o[3] = 0;
-        return;
+  const gold = ["#754222", "#ffe8a0", "#b77837", "#562f23"];
+  const base = screentoneLayer((g) => {
+    g.fillStyle = paintRamp(g.createLinearGradient(0, 0, 480, 205), "#526358", "#283631", "#132125");
+    g.fillRect(0, 0, 480, 300);
+    for (let x = 4; x < 480; x += 24) {
+      g.fillStyle = "#111f2440";
+      g.fillRect(x, 0, 2, 300);
+      g.fillStyle = "#f5eaad11";
+      g.fillRect(x + 2, 0, 2, 300);
+    }
+    g.fillStyle = "#09141550";
+    g.fillRect(81, 50, 354, 235);
+    g.fillStyle = paintRamp(g.createLinearGradient(0, 21, 0, 31), ...gold);
+    g.fillRect(28, 21, 424, 10);
+    for (const x of [25, 455]) {
+      g.fillStyle = paintRamp(g.createRadialGradient(x - 4, 22, 0, x, 26, 13), ...gold.slice(1));
+      g.beginPath();
+      g.arc(x, 26, 11, 0, Math.PI * 2);
+      g.fill();
+    }
+    for (let i = 0; i < 7; i++) {
+      const x = 94 + i * 48;
+      g.strokeStyle = paintRamp(g.createLinearGradient(x - 8, 0, x + 8, 0), ...gold);
+      g.lineWidth = 4;
+      g.beginPath();
+      g.ellipse(x, 32, 7, 15, 0, 0, Math.PI * 2);
+      g.stroke();
+    }
+  });
+  const gris = impastoBake(0, 0, 480, 300, (x, y, o) => {
+    const v = (y - 42) / 230,
+      u = (x - 238 + 15 * Math.sin(v * 4.6) * v + 13 * v) / (48 + 10 * v),
+      a = u * 2 * Math.PI;
+    const phase = a + 0.43 * Math.sin(a * 0.4 + v * 4) + 0.44 * Math.cos(a * 0.24 - v * 3);
+    const hem = 264 + 9 * Math.sin(phase) + 4 * Math.sin(phase * 0.5);
+    const top = 41 + 6 * (1 - Math.cos(a));
+    if (Math.abs(u) > 3.49 || y < top || y > hem) {
+      o[3] = 0;
+      return;
+    }
+    const p = phase + 0.56 * Math.sin(phase - 0.32) + 0.42 * Math.cos(v * 3.4 + a * 0.5);
+    const fold = 0.52 + 0.29 * Math.cos(p) + 0.13 * Math.cos(p * 2 + 0.8) + 0.08 * Math.sin(p * 3);
+    const shine = 0.18 * Math.exp(-(Math.sin(p / 2 + 0.39) ** 2) * 21);
+    const accent = 0.08 * Math.sin(phase * 3 + v * 4) * Math.exp(-v * 6) + 0.026 * impastoNoise(x * 0.87, y * 0.08, 29);
+    let value = clamp((fold + shine + accent) * (1 - 0.07 * u) * (0.82 + 0.18 * Math.sin(v * 3.8)) + 0.04);
+    if (hem - y < 3 || Math.abs(hem - y - 9) < 1.3 || y - top < 2) value *= 0.66;
+    o[0] = o[1] = o[2] = value * 247;
+  });
+  const coat = (transparent, k) =>
+    screentoneLayer((g) => {
+      g.drawImage(gris, 0, 0, 480, 300);
+      const img = g.getImageData(0, 0, 960, 600),
+        d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (!d[i + 3]) continue;
+        const v = d[i] / 255;
+        if (transparent) {
+          d[i] = 255 * v ** 0.82;
+          d[i + 1] *= 0.48 ** k;
+          d[i + 2] *= 0.6 ** k;
+        } else {
+          const value = k === 1 ? 0.5 : k === 2 ? Math.max(0.45, v) : v;
+          const highlight = clamp((value - 0.49) * 1.85),
+            dark = clamp((0.52 - value) * 2.1);
+          d[i] = 183 + 62 * highlight - 112 * dark;
+          d[i + 1] = 68 + 136 * highlight - 14 * dark;
+          d[i + 2] = 78 + 114 * highlight - 23 * dark;
+        }
       }
-      fn(glazingValue(x, y), o);
+      g.putImageData(img, 0, 0);
     });
-  const gris = (v, o) => {
-    o[0] = 14 + 232 * v;
-    o[1] = 13 + 225 * v;
-    o[2] = 12 + 214 * v;
-  };
-  const glaze = (k) => (v, o) => {
-    gris(v, o);
-    o[0] *= 0.96 ** k;
-    o[1] *= 0.5 ** k;
-    o[2] *= 0.56 ** k;
-  };
-  const opaque = (k) => (v, o) => {
-    let r = 178,
-      g = 80,
-      b = 86;
-    if (k > 1) {
-      const f = clamp((v - 0.5) * 2.2);
-      r += (238 - r) * f;
-      g += (196 - g) * f;
-      b += (194 - b) * f;
-    }
-    if (k > 2) {
-      const f = clamp((0.46 - v) * 2.6);
-      r += (98 - r) * f;
-      g += (74 - g) * f;
-      b += (76 - b) * f;
-    }
-    o[0] = r;
-    o[1] = g;
-    o[2] = b;
-  };
-  glazingCache = {
-    gris: bake(gris),
-    glaze: [1, 2, 3].map((k) => bake(glaze(k))),
-    opaque: [1, 2, 3].map((k) => bake(opaque(k)))
-  };
-  return glazingCache;
+  return { base, gris, glaze: [1, 2, 3].map((k) => coat(true, k)), opaque: [1, 2, 3].map((k) => coat(false, k)) };
 }
 P.glazing = [
   4.2,
   (t, on) => {
-    grid();
-    const S = glazingScene();
-    const layers = on ? S.glaze : S.opaque;
-    const starts = [0.4, 1.55, 2.7];
-    let k = 0;
-    while (k < 3 && t >= starts[k]) k++;
-    const f = k ? clamp((t - starts[k - 1]) / 1.05) : 0;
-    c.drawImage(k > 1 ? layers[k - 2] : S.gris, 90, 56, 300, 216);
-    let front = 0;
-    if (k) {
-      front = 90 + 300 * f;
-      c.save();
-      c.beginPath();
-      c.rect(90, 40, front - 90, 240);
-      c.clip();
-      c.drawImage(layers[k - 1], 90, 56, 300, 216);
-      c.restore();
-    }
-    box(84, 52, 312, 7, "#8a7f6c", 3);
-    pill(k ? k + "겹째" : "흑백 밑칠", 52, 26, paper, ink, 15);
-    if (k && f < 1) impastoBrush(front, 80 + 170 * (0.5 + 0.5 * Math.sin(t * 15)), on ? "#b8202e" : "#c8848a");
-    if (!k) return "밑칠 마름";
-    if (f < 1) return k + "겹째 칠하는 중";
-    if (k < 3) return "마르는 중";
-    return on ? "주름 명암이 비침" : "명암을 덮어 탁함";
+    const { base, gris, glaze, opaque } = (glazingCache ??= glazingScene()),
+      layers = on ? glaze : opaque;
+    c.drawImage(base, 0, 0, 480, 300);
+    const i = Math.min(2, Math.floor(Math.max(0, t - 0.36) / 1.22)),
+      f = ease(t, 0.36 + 1.22 * i, 1.44 + 1.22 * i);
+    c.drawImage(i ? layers[i - 1] : gris, 0, 0, 480, 300);
+    c.save();
+    c.beginPath();
+    const front = i % 2 ? mix(294, 22, f) : mix(22, 294, f);
+    c.moveTo(0, i % 2 ? 300 : 0);
+    for (let x = 0; x <= 480; x += 4) c.lineTo(x, front + 4 * Math.sin(x * 0.07) + 2 * Math.sin(x * 0.31));
+    c.lineTo(480, i % 2 ? 300 : 0);
+    c.clip();
+    c.drawImage(layers[i], 0, 0, 480, 300);
+    c.restore();
+    return t < 0.36
+      ? "흑백 밑칠"
+      : f < 1
+        ? (on ? `${i + 1}겹째 투명색` : ["바탕색", "밝은 주름", "어두운 골"][i]) + " 칠하는 중"
+        : i < 2
+          ? "마르는 중"
+          : on
+            ? "밑칠이 비치는 진홍"
+            : "흰색과 검정을 섞은 빨강";
   }
 ];
 
 let drybrushCache;
-function drybrushHeight(x, y) {
-  const plank = y < 150 ? 0 : 1;
-  const top = plank ? 152 : 66,
-    bottom = plank ? 234 : 148;
-  const gy = y + 10 * Math.sin(x * 0.012 + plank * 2) + 9 * impastoNoise(x / 50, y / 14, 20 + plank);
-  const knot = Math.exp(-(((x - (plank ? 320 : 170)) / 26) ** 2 + ((y - (plank ? 196 : 104)) / 12) ** 2));
-  const ring = 0.5 + 0.5 * Math.sin(gy * 0.62 + knot * 9);
-  const fiber = impastoNoise(x / 30, y * 1.3, 22);
-  let h = 0.18 + 0.55 * ring ** 3 + 0.25 * fiber;
-  const edge = Math.min(y - top, bottom - y);
-  h = edge < 4 ? h * (edge / 4) + 0.85 * (1 - edge / 4) * clamp(edge) : h;
-  for (const rx of [62, 418]) {
-    const d = Math.hypot(x - rx, y - (top + bottom) / 2);
-    if (d < 9) h = 0.3 + 0.62 * Math.sqrt(1 - (d / 9) ** 2) - 0.25 * clamp((x - rx + 3) / 6);
-  }
-  return clamp(h);
-}
 function drybrushScene() {
-  if (drybrushCache) return drybrushCache;
-  const inside = (y) => (y > 66 && y < 148) || (y > 152 && y < 234);
-  const base = impastoBake(40, 60, 400, 180, (x, y, o) => {
-    if (!inside(y)) {
-      o[0] = 16;
-      o[1] = 14;
-      o[2] = 12;
+  const base = screentoneLayer((g) => {
+    g.fillStyle = paintRamp(g.createLinearGradient(0, 0, 340, 300), "#48544b", "#1a2324");
+    g.fillRect(0, 0, 480, 300);
+    for (let i = 0; i < 3; i++) {
+      const y = 39 + 76 * i;
+      g.shadowColor = "#080d10b0";
+      g.shadowBlur = 28;
+      g.shadowOffsetX = 12;
+      g.shadowOffsetY = 18;
+      g.fillStyle = "#301f1b";
+      g.fillRect(22, y + 2, 436, 73);
+    }
+  });
+  const heights = new Uint8Array(960 * 600);
+  const bare = impastoBake(0, 0, 480, 300, (x, y, o) => {
+    const j = Math.floor((y - 39) / 76),
+      v = y - 39 - j * 76,
+      edge = Math.min(v, 72 - v, x - 21, 459 - x);
+    const chip = impastoNoise(x * 0.19, y * 0.45, 24) * 2 + impastoNoise(x * 0.056, y * 0.13, 18) * 2.6;
+    if (j < 0 || j > 2 || edge < chip - 1) {
+      o[3] = 0;
       return;
     }
-    const h = drybrushHeight(x, y),
-      hu = drybrushHeight(x, y - 1);
-    const k = 0.45 + 0.6 * h + 1.4 * (h - hu);
-    o[0] = 70 * k;
-    o[1] = 46 * k;
-    o[2] = 32 * k;
+    const dx = x - [167, 316, 224][j],
+      dy = v - [41, 26, 49][j];
+    const radial = Math.sqrt((dx * 0.5) ** 2 + dy ** 2),
+      knot = Math.exp(-radial * 0.053);
+    const grain = v + 4 * Math.sin(x * 0.019 + j) + 9 * impastoNoise(x / 110, v / 23, 14 + j) - dy * knot * 1.6;
+    const f = impastoNoise(x / 60, grain * 0.63, j + 4),
+      fiber = impastoNoise(x / 19, grain * 1.3, 20),
+      fine = impastoNoise(x * 0.42, y * 1.8, 10);
+    const ridge = Math.sin(grain * 0.74 + 2 * f + 3 * knot * Math.cos(radial * 1.17));
+    let height = 0.46 * f + 0.22 * fiber + 0.12 * fine + 0.2 * ridge;
+    if (radial < 11) height = 0.27 + 0.2 * Math.sin(radial * 1.63 + fiber) + 0.32 * fiber;
+    if (edge < chip + 2.6) height = v < 6 || x < 30 ? 0.76 + 0.21 * fiber : 0.18 + 0.19 * f;
+    const nail = Math.hypot(Math.min(x - 48, 432 - x), v - 36);
+    let value = 0.55 + 0.7 * height,
+      metal = 0;
+    if (nail < 12) {
+      const nx = (x < 240 ? x - 48 : x - 432) / 9,
+        ny = (v - 36) / 9;
+      metal = nail < 9 ? 1 : 0;
+      height = metal ? clamp(0.82 - 0.31 * nx - 0.36 * ny + 0.1 * fine) : 0.03;
+      value = metal ? 0.33 + height * 0.85 : 0.32;
+    }
+    o[0] = (metal ? 95 : 114) * value;
+    o[1] = (metal ? 85 : 66) * value;
+    o[2] = (metal ? 77 : 39) * value;
+    heights[Math.floor(2 * y) * 960 + Math.floor(2 * x)] = 255 * clamp(height);
   });
-  const paint = (dry) =>
-    impastoBake(40, 60, 400, 180, (x, y, o) => {
-      if (!inside(y)) {
-        o[3] = 0;
-        return;
+  const g = bare.getContext("2d"),
+    img = g.getImageData(0, 0, 960, 600),
+    d = img.data;
+  const coat = (dry) =>
+    screentoneLayer((ctx) => {
+      const tint = ctx.createImageData(960, 600),
+        p = tint.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (!d[i + 3]) continue;
+        const streak = impastoNoise((i % 3840) / 140, Math.floor(i / 3840) * 0.75, 2);
+        const amount = dry ? clamp((heights[i / 4] / 255 + 0.2 * streak - 0.61) * 6) : 0.88 + 0.08 * streak;
+        p[i] = mix(d[i], 225 + 16 * streak, amount);
+        p[i + 1] = mix(d[i + 1], 185 + 22 * streak, amount);
+        p[i + 2] = mix(d[i + 2], 128 + 20 * streak, amount);
+        p[i + 3] = 255;
       }
-      const h = drybrushHeight(x, y);
-      const streak = 0.6 * impastoNoise(x / 22, y * 0.8, 30) + 0.4 * impastoNoise(x / 5, y * 2.2, 31);
-      const k = 0.92 + 0.12 * streak;
-      o[0] = 226 * k;
-      o[1] = 200 * k;
-      o[2] = 152 * k;
-      o[3] = 255 * (dry ? clamp((h + 0.3 * streak - 0.78) * 5) : 0.84 + 0.1 * streak);
+      ctx.putImageData(tint, 0, 0);
     });
-  drybrushCache = { base, dry: paint(true), wet: paint(false) };
-  return drybrushCache;
+  const wet = coat(false),
+    dry = coat(true);
+  base.getContext("2d").drawImage(bare, 0, 0, 480, 300);
+  return { base, wet, dry };
 }
 P.drybrush = [
   4.1,
   (t, on) => {
-    grid();
-    const S = drybrushScene();
-    c.drawImage(S.base, 40, 60, 400, 180);
-    const a = clamp((t - 0.4) / 1.6),
-      b = clamp((t - 2.15) / 1.6);
-    const ax = 40 + 400 * a,
-      bx = 440 - 400 * b;
-    c.save();
-    c.beginPath();
-    c.rect(40, 60, ax - 40, 90);
-    if (b > 0) c.rect(bx, 150, 440 - bx, 90);
-    c.clip();
-    c.drawImage(on ? S.dry : S.wet, 40, 60, 400, 180);
-    c.restore();
-    const wiggle = 14 * Math.sin(t * 24);
-    if (a > 0 && a < 1) impastoBrush(ax + wiggle, 107, "#e2c896");
-    if (b > 0 && b < 1) impastoBrush(bx + wiggle, 193, "#e2c896");
-    if (t < 0.4) return "어두운 밑색";
-    if (b < 1) return on ? "마른 붓으로 쓸기" : "물감 묻은 붓";
-    return on ? "솟은 결만 밝음" : "홈까지 덮임";
+    const { base, wet, dry } = (drybrushCache ??= drybrushScene());
+    c.drawImage(base, 0, 0, 480, 300);
+    for (let i = 0; i < 3; i++)
+      paintPass(on ? dry : wet, ease(t, 0.3 + i * 1.13, 1.43 + i * 1.13), i % 2 ? 481 : -1, i % 2 ? -1 : 481, 75 + i * 76, 76, "#edcc97");
+    return t < 0.3
+      ? "어두운 밑색"
+      : t < 3.69
+        ? on
+          ? "마른 붓으로 쓸기"
+          : "물감이 가득한 붓"
+        : on
+          ? "결과 못 머리만 밝음"
+          : "홈까지 메워짐";
   }
 ];
 
@@ -1023,171 +1136,111 @@ function screentoneLayer(draw) {
   draw(g);
   return canvas;
 }
-const screentoneBall = [215, 124, 54],
-  screentoneFloor = 162,
-  screentoneShadow = [266, 178, 60, 11];
-function screentoneDark(x, y) {
-  const [bx, by, br] = screentoneBall;
-  const dx = (x - bx) / br,
-    dy = (y - by) / br,
-    rr = dx * dx + dy * dy;
-  if (rr < 1) {
-    const dz = Math.sqrt(1 - rr);
-    const lit = Math.max(0, -0.55 * dx - 0.62 * dy + 0.56 * dz);
-    const spec = Math.max(0, lit - 0.9) * 6;
-    return clamp(0.9 - 0.85 * lit - spec);
-  }
-  const [sx, sy, sw, sh] = screentoneShadow;
-  if (y > screentoneFloor) {
-    const s = ((x - sx) / sw) ** 2 + ((y - sy) / sh) ** 2;
-    return s < 1 ? 0.78 : 0.32;
-  }
-  return 0.14 + 0.16 * ((x - 70) / 340);
-}
 let screentoneCache;
 function screentoneBuild() {
-  const [bx, by, br] = screentoneBall;
-  const gray = screentoneLayer((g) => {
-    const img = g.getImageData(140, 68, 680, 420);
-    for (let j = 0; j < 420; j++)
-      for (let i = 0; i < 680; i++) {
-        const v = 244 - 214 * screentoneDark(70 + i / 2, 34 + j / 2);
-        const k = (j * 680 + i) * 4;
-        img.data[k] = v;
-        img.data[k + 1] = v;
-        img.data[k + 2] = v - 4;
-        img.data[k + 3] = 255;
-      }
-    g.putImageData(img, 140, 68);
-  });
-  const tone = screentoneLayer((g) => {
-    const rand = screentoneRng(7);
-    g.fillStyle = "#f4f1ea";
-    g.fillRect(70, 34, 340, 210);
-    g.save();
-    g.beginPath();
-    g.rect(70, 34, 340, screentoneFloor - 34);
-    g.clip();
-    g.strokeStyle = "#151515";
-    g.lineWidth = 0.6;
-    for (let k = -260; k < 400; k += 9) {
-      g.beginPath();
-      g.moveTo(70 + k, 34);
-      g.lineTo(70 + k + 130, screentoneFloor);
-      g.moveTo(70 + k + 130, 34);
-      g.lineTo(70 + k, screentoneFloor);
-      g.stroke();
-    }
-    g.restore();
-    g.fillStyle = "#151515";
-    for (let n = 0; n < 2600; n++) {
-      const x = 70 + rand() * 340,
-        y = screentoneFloor + rand() * (244 - screentoneFloor);
-      g.fillRect(x, y, 0.6 + rand() * 1.1, 0.6 + rand() * 0.9);
-    }
-    const dots = (inside) => {
-      const s = 4.6,
-        a = Math.PI / 4,
-        ca = Math.cos(a),
-        sa = Math.sin(a);
-      for (let u = -80; u < 80; u++)
-        for (let v = -80; v < 80; v++) {
-          const x = 240 + (u * ca - v * sa) * s,
-            y = 140 + (u * sa + v * ca) * s;
-          if (x < 66 || x > 414 || y < 30 || y > 248 || !inside(x, y)) continue;
-          const d = screentoneDark(x, y);
-          const r = s * 0.62 * Math.sqrt(d);
-          if (r < 0.25) continue;
-          g.beginPath();
-          g.arc(x, y, r, 0, Math.PI * 2);
-          g.fill();
-        }
-    };
-    const [sx, sy, sw, sh] = screentoneShadow;
-    g.save();
-    g.beginPath();
-    g.ellipse(sx, sy, sw, sh, 0, 0, Math.PI * 2);
-    g.clip();
-    g.fillStyle = "#f4f1ea";
-    g.fillRect(sx - sw, sy - sh, sw * 2, sh * 2);
-    g.fillStyle = "#151515";
-    dots(() => true);
-    g.restore();
-    g.save();
-    g.beginPath();
-    g.arc(bx, by, br, 0, Math.PI * 2);
-    g.clip();
-    g.fillStyle = "#f4f1ea";
-    g.fillRect(bx - br, by - br, br * 2, br * 2);
-    g.fillStyle = "#151515";
-    dots(() => true);
-    g.restore();
-  });
+  const rand = screentoneRng(8),
+    ball = new Path2D();
+  ball.arc(203, 146, 99, 0, Math.PI * 2);
+  const shadow = new Path2D("M146 240 Q153 222 285 217 Q448 215 436 230 Q422 247 220 250 Q149 249 146 240Z");
   const lines = screentoneLayer((g) => {
-    g.strokeStyle = "#111";
-    g.lineWidth = 2;
-    g.beginPath();
-    g.moveTo(70, screentoneFloor);
-    g.lineTo(410, screentoneFloor);
-    g.stroke();
-    g.lineWidth = 2.6;
-    g.beginPath();
-    g.arc(bx, by, br, 0, Math.PI * 2);
-    g.stroke();
-    g.lineWidth = 4;
-    g.strokeRect(70, 34, 340, 210);
+    g.strokeStyle = "#171615";
+    g.lineWidth = 3;
+    g.strokeRect(10, 10, 460, 280);
+    for (const d of [
+      "M10 180 H470 M10 193 H470",
+      "M10 279 L130 193 M367 193 L470 252",
+      "M10 220 L470 209 M10 263 L470 241",
+      "M18 10 V180 M460 10 V180"
+    ])
+      paintShape(g, d, "#191817", 1.6);
+    paintShape(g, "M10 187 H470 V194 H10Z", "#161515");
+    g.fillStyle = "#181716";
+    g.fill(shadow);
+    g.save();
+    g.clip(ball);
+    g.clearRect(99, 40, 210, 210);
+    for (const d of [
+      "M104 133 C153 159 247 153 281 82",
+      "M110 184 Q172 172 214 137 Q256 180 255 240",
+      "M214 137 Q190 83 132 73",
+      "M113 114 Q192 116 234 53",
+      "M138 221 Q195 198 246 184 Q277 169 301 129"
+    ])
+      paintShape(g, d, "#141414", 4.3);
+    paintShape(g, "M120 199 Q194 270 282 203 Q223 284 120 199Z", "#131313");
+    paintShape(g, "M130 126 Q136 93 167 81 L160 95 Q144 101 130 126Z", "#fff");
+    g.restore();
+    g.lineWidth = 4.5;
+    g.stroke(ball);
+    for (const [x, y, r] of [
+      [330, 72, 17],
+      [361, 48, 7],
+      [74, 128, 9]
+    ])
+      paintShape(
+        g,
+        `M${x} ${y - r} l${r * 0.16} ${r * 0.8} ${r * 0.7} ${r * 0.2} ${-r * 0.7} ${r * 0.16} ${-r * 0.16} ${r * 0.84} ${-r * 0.18} ${-r * 0.84} ${-r * 0.65} ${-r * 0.16} ${r * 0.65} ${-r * 0.2}Z`,
+        "#191919"
+      );
   });
-  return { gray, tone, lines };
+  const build = (tone) =>
+    screentoneLayer((g) => {
+      g.beginPath();
+      g.rect(10, 10, 460, 280);
+      g.clip();
+      g.fillStyle = tone ? "#fff" : paintRamp(g.createLinearGradient(0, 10, 0, 180), "#bcbcbc", "#ededed");
+      g.fillRect(10, 10, 460, 180);
+      if (tone) {
+        for (let x = -180; x < 481; x += 10) paintShape(g, `M${x} 10 l170 170 M${x + 170} 10 l-170 170`, "#141414", 0.94);
+      }
+      g.fillStyle = tone ? "#fff" : paintRamp(g.createLinearGradient(0, 190, 0, 290), "#ccc", "#eee");
+      g.fillRect(10, 190, 460, 100);
+      if (tone) {
+        g.fillStyle = "#111";
+        for (let i = 0; i < 5700; i++) g.fillRect(rand() * 480, 190 + rand() * 100, rand() * 1.5 + 0.6, rand() + 0.5);
+      }
+      g.fillStyle = tone ? "#fff" : "#ffffffb8";
+      g.fill(new Path2D("M48 10 H138 L74 180 H10 V112Z M152 10 H178 L114 180 H88Z"));
+      g.clip(ball);
+      g.fillStyle = tone ? "#fff" : paintRamp(g.createRadialGradient(161, 98, 12, 177, 116, 135), "#fff", "#dedede", "#969696", "#333");
+      g.fillRect(100, 40, 210, 210);
+      if (tone) {
+        g.fillStyle = "#121212";
+        g.beginPath();
+        for (let i = 0; i < 44; i++)
+          for (let j = 0; j < 22; j++) {
+            const x = 99 + j * 10 + (i % 2) * 5,
+              y = 43 + i * 5,
+              d = clamp((Math.hypot(x - 159, y - 95) - 20) / 139),
+              r = 3.88 * d;
+            if (r < 0.3) continue;
+            g.moveTo(x + r, y);
+            g.arc(x, y, r, 0, Math.PI * 2);
+          }
+        g.fill();
+      }
+    });
+  return { lines, gray: build(false), tone: build(true) };
 }
 P.screentone = [
   4,
   (t, on) => {
-    grid();
-    screentoneCache ??= screentoneBuild();
-    const { gray, tone, lines } = screentoneCache;
-    const layer = on ? tone : gray;
-    const reveal = 70 + 344 * ease(t, 0.5, 2.6);
-    box(70, 34, 340, 210, "#f4f1ea");
+    const { lines, gray, tone } = (screentoneCache ??= screentoneBuild());
+    box(0, 0, 480, 300, "#fff");
+    const f = ease(t, 0.35, 3.2),
+      x = mix(-88, 483, f);
     c.save();
     c.beginPath();
-    c.rect(66, 30, reveal - 66, 220);
+    c.moveTo(-90, 0);
+    c.lineTo(x + 86, 0);
+    c.lineTo(x, 300);
+    c.lineTo(-90, 300);
     c.clip();
-    c.drawImage(layer, 0, 0, 480, 300);
+    c.drawImage(on ? tone : gray, 0, 0, 480, 300);
     c.restore();
     c.drawImage(lines, 0, 0, 480, 300);
-    if (t > 0.5 && t < 2.6) {
-      box(reveal - 1.5, 26, 3, 226, orange);
-      box(reveal - 7, 16, 14, 12, orange, 3);
-    }
-    const zoom = ease(t, 2.9, 3.5);
-    if (zoom > 0) {
-      const [lx, ly, lr, sxp, syp, z] = [352, 92, 50, 232, 96, 3];
-      const src = lr / z;
-      c.save();
-      c.globalAlpha = zoom;
-      path([sxp, syp, lx, ly], orange, 2);
-      c.beginPath();
-      c.arc(sxp, syp, src, 0, Math.PI * 2);
-      c.strokeStyle = orange;
-      c.lineWidth = 2;
-      c.stroke();
-      c.beginPath();
-      c.arc(lx, ly, lr, 0, Math.PI * 2);
-      c.fillStyle = "#f4f1ea";
-      c.fill();
-      c.save();
-      c.clip();
-      c.drawImage(layer, (sxp - src) * 2, (syp - src) * 2, src * 4, src * 4, lx - lr, ly - lr, lr * 2, lr * 2);
-      c.drawImage(lines, (sxp - src) * 2, (syp - src) * 2, src * 4, src * 4, lx - lr, ly - lr, lr * 2, lr * 2);
-      c.restore();
-      c.beginPath();
-      c.arc(lx, ly, lr, 0, Math.PI * 2);
-      c.lineWidth = 4;
-      c.stroke();
-      c.restore();
-    }
-    text(on ? "망점 · 그물 · 모래 톤" : "회색 그라디언트", 240, 274, 18, muted);
-    return t < 0.5 ? "선화" : t < 2.6 ? (on ? "톤 붙이는 중" : "회색 칠하는 중") : t < 2.9 ? "완료" : "확대";
+    if (f > 0 && f < 1) path([x + 83, 10, x + 3, 290], orange, 2.5);
+    return f === 0 ? "선화" : f < 1 ? (on ? "톤 붙이는 중" : "회색 칠하는 중") : on ? "망점 · 그물 · 모래" : "회색 그라디언트";
   }
 ];
 
