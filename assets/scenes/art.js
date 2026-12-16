@@ -1164,62 +1164,102 @@ P.screentone = [
   }
 ];
 
-const aerialSkyTop = [70, 92, 112],
-  aerialSky = [176, 194, 200],
-  aerialBase = [44, 58, 46],
-  aerialTree = [26, 36, 29],
-  aerialRidge = [42, 60, 82, 106, 132];
-function aerialRgb(a, f) {
-  return "rgb(" + a.map((v, i) => Math.round(v + (aerialSky[i] - v) * f)).join(",") + ")";
+const aerialLayers = [];
+function aerialLayer(i, haze) {
+  const layer = document.createElement("canvas");
+  layer.width = 1160;
+  layer.height = 600;
+  const g = layer.getContext("2d"), rand = impastoRng(392 + i);
+  g.scale(2, 2);
+  const ridges = [
+    [83, 99, 74, 55, 70, 34, 62, 87, 102, 81, 94, 70, 64],
+    [64, 87, 94, 116, 125, 118, 98, 106, 133, 116, 90, 109, 118],
+    [148, 145, 153, 172, 166, 150, 131, 126, 112, 133, 117, 109, 96],
+    [135, 165, 187, 192, 209, 215, 211, 205, 187, 172, 166, 150, 129]
+  ][i];
+  const height = (x) => {
+    const j = Math.floor(x / 50);
+    return mix(ridges[j], ridges[j + 1], x / 50 - j) + 8 * impastoNoise(x / 15, i, 9) + 4 * impastoNoise(x / 4, i, 7);
+  };
+  const poly = (points, color) => {
+    g.beginPath();
+    for (let j = 0; j < points.length; j += 2) g.lineTo(points[j], points[j + 1]);
+    g.fillStyle = color;
+    g.fill();
+  };
+  const edge = [];
+  for (let x = 0; x <= 580; x++) edge.push(x, height(x));
+  const slope = g.createLinearGradient(0, 53 + i * 42, 0, 155 + i * 45);
+  slope.addColorStop(0, "#4a6257");
+  slope.addColorStop(1, "#192f32");
+  poly([...edge, 580, 300, 0, 300], slope);
+  g.save();
+  g.clip();
+  for (let x = 0; x < 575; x += 3 + rand() * 14) {
+    const y = height(x), d = 30 + rand() * 65;
+    poly([x, y, x + 10, y + 4, x + d * 0.2, y + d * 0.3, x - d * 0.7, y + d, x - 8, y + 16],
+      height(x + 4) > y ? "#ffdd912e" : "#0b202936");
+  }
+  g.restore();
+  const pine = (x, y, h) => {
+    const color = rand() < 0.5 ? "#163632" : "#24453c";
+    for (let k = 0; k < 4; k++) {
+      const w = h * (0.085 + k * 0.039), base = y - h * (0.61 - k * 0.2);
+      poly([x, base - h * 0.39, x + w, base - 1, x + w * 0.4, base - h * 0.06, x, base, x - w, base], color);
+      poly([x, base - h * 0.39, x + w, base - 1, x + w * 0.4, base - h * 0.06], "#ded58c55");
+    }
+  };
+  if (!haze || i > 0) {
+    const size = [6, 13, 25, 51][i];
+    for (let row = 0; row < (i === 3 ? 10 : 4); row++) {
+      for (let x = 0; x < 580; x += size * (0.1 + rand() * 0.23)) {
+        const y = height(x) + size * (0.12 + row * 0.43 + rand() * 0.56);
+        pine(x, y, size * (0.35 + rand() * 0.73));
+      }
+    }
+  }
+  if (haze) {
+    g.globalCompositeOperation = "source-atop";
+    const mist = g.createLinearGradient(0, 55 + i * 37, 0, 150 + i * 42);
+    mist.addColorStop(0, ["#adc9d9d4", "#accdddba", "#93bdce8c", "#84a9b539"][i]);
+    mist.addColorStop(1, ["#e2e5df", "#dbe6e7ee", "#cbdee5c2", "#a8c5c94a"][i]);
+    g.fillStyle = mist;
+    g.fillRect(0, 0, 580, 300);
+  }
+  return layer;
 }
-function aerialHeight(i, x) {
-  const k = i * 1.7 + 0.3;
-  return aerialRidge[i] + 22 + 18 * Math.sin(x * 0.011 + k) + 9 * Math.sin(x * 0.029 + 2.1 * k) + 4 * Math.sin(x * 0.071 + 3.3 * k);
-}
-const aerialTrees = [0, 1, 2, 3].map((i) => {
-  const rand = screentoneRng(31 + i);
-  return Array.from({ length: 46 }, () => [-260 + rand() * 1000, rand()]);
-});
 P.aerial = [
   2.6,
   (t, on) => {
-    box(0, 0, 480, 300, shade(0, 190, "rgb(" + aerialSkyTop + ")", "rgb(" + aerialSky + ")"));
-    const cam = -150 * ease(t, 0.3, 4.4);
-    const fade = [0.86, 0.7, 0.5, 0.26];
+    const pan = ease(t, 0.2, 4.7);
+    box(0, 0, 480, 300, shade(0, 121, "#84afc6", "#ffebca"));
+    oval(350, 57, 29, 29, "#fff5ce");
     for (let i = 0; i < 4; i++) {
-      const z = [16, 8, 4, 2][i];
-      const off = cam / z;
-      const f = on ? fade[i] : 0;
-      const top = (x) => aerialHeight(i, x - off) + 20 * i;
-      const pts = [];
-      for (let x = -10; x <= 490; x += 10) pts.push(x, top(x));
-      pts.push(490, 300, -10, 300);
-      path(pts, aerialRgb(aerialBase.map((v) => v + 8 * i), f));
-      const scale = 0.4 + 0.25 * i;
-      const keep = on ? [0.12, 0.3, 0.65, 1][i] : 1;
-      const tree = aerialRgb(aerialTree, f);
-      for (const [wx, r] of aerialTrees[i]) {
-        if (r > keep) continue;
-        const x = wx + off;
-        if (x < -20 || x > 500) continue;
-        const y = top(x) + 4 + r * 30 * scale;
-        const h = 22 * scale;
-        path([x - 6 * scale, y + h * 0.3, x, y - h, x + 6 * scale, y + h * 0.3], tree);
-        if (!on || i > 1) path([x - 0.6 * scale, y - h * 0.6, x - 4 * scale, y + h * 0.2], aerialRgb([96, 116, 90], f), Math.max(1, scale));
-      }
-      if (!on || i > 1)
-        for (let x = 0; x < 480; x += 24 * scale + 8) {
-          const y = top(x) + 10;
-          path([x, y, x + 9 * scale, y + 7 * scale], aerialRgb([22, 30, 24], f), 1.2 * scale + 0.4);
-        }
+      const layer = aerialLayers[4 * on + i] ??= aerialLayer(i, on);
+      c.drawImage(layer, -pan * [5, 14, 33, 66][i], 0, 580, 300);
     }
-    const rock = cam;
-    const rx = 110 + rock;
-    path([rx - 140, 300, rx - 60, 236, rx + 10, 222, rx + 70, 240, rx + 150, 300], "#252b26");
-    for (let k = 0; k < 6; k++) path([rx - 50 + k * 22, 250 + (k % 2) * 8, rx - 36 + k * 22, 262 + (k % 2) * 8], "#3f4a40", 3);
-    oval(rx + 8, 214, 5, 5, orange);
-    box(rx + 4, 218, 8, 14, orange, 3);
-    return t < 0.3 ? "정지" : t < 4.4 ? "카메라 이동" : "정지";
+    c.save();
+    c.translate(186 - pan * 102, 224);
+    path([-200, -6, -145, -20, -70, -9, -47, -15, 30, -4, 52, 5, 34, 30, 6, 36, 13, 53, -17, 82, -200, 82], "#19292b");
+    path([-200, -6, -145, -20, -70, -9, -47, -15, 30, -4, 52, 5, -29, 10, -121, 0], "#a19a6a");
+    path([-107, 1, -47, -15, 30, -4, -39, -1, -56, 6], "#e1c483");
+    path([52, 5, 34, 30, 6, 36, -29, 10, 15, 13], "#485142");
+    path([-29, 10, 6, 36, -21, 73, -16, 41, -68, 27], "#313e38");
+    path([-78, 5, -41, 14, -72, 17, -115, 60], "#414d3d");
+    oval(-14, -4, 25, 3, "#382f2c77");
+    path([-9, -4, -3, -26, 2, -25, 7, -4], ink, 5);
+    path([-9, -4, -3, -4], ink, 4);
+    path([5, -4, 12, -4], ink, 4);
+    box(-8, -45, 17, 24, orange, 6);
+    box(-14, -42, 11, 20, "#8c4226", 4);
+    box(-13, -42, 10, 6, light, 3);
+    oval(2, -49, 6, 7, ink);
+    oval(2, -53, 7, 5, orange);
+    box(-6, -53, 16, 4, light, 2);
+    path([6, -41, 10, -31, 18, -33], light, 5);
+    path([18, -37, 21, -3], ink, 2);
+    c.restore();
+    return pan > 0 && pan < 1 ? "카메라 이동" : "산맥 전경";
   }
 ];
 
@@ -1340,89 +1380,88 @@ P.lostfound = [
 
 let macrovarCache;
 function macrovarBuild() {
-  const rand = screentoneRng(91);
-  const tile = document.createElement("canvas");
-  tile.width = tile.height = 112;
+  const tile = document.createElement("canvas"), rand = impastoRng(91);
+  tile.width = tile.height = 360;
   const g = tile.getContext("2d");
-  g.fillStyle = "#56763a";
-  g.fillRect(0, 0, 112, 112);
-  const wrap = (draw) => {
-    for (const dx of [-112, 0, 112]) for (const dy of [-112, 0, 112]) draw(dx, dy);
+  g.scale(3, 3);
+  const petal = (x, y, w, h, angle, color) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.ellipse(x, y, w, h, angle, 0, Math.PI * 2);
+    g.fill();
   };
-  for (let n = 0; n < 700; n++) {
-    const x = rand() * 112,
-      y = rand() * 112,
-      a = rand() * 6.28,
-      l = 3 + rand() * 5,
-      col = rand() < 0.5 ? "#3f5c2a" : "#7a9a4c";
-    wrap((dx, dy) => {
-      g.strokeStyle = col;
-      g.lineWidth = 1.4;
-      g.beginPath();
-      g.moveTo(x + dx, y + dy);
-      g.lineTo(x + dx + Math.cos(a) * l, y + dy + Math.sin(a) * l);
-      g.stroke();
-    });
+  g.fillStyle = "#668043";
+  g.fillRect(0, 0, 120, 120);
+  for (let j = 0; j < 340; j++) {
+    const x = 32 + (rand() - 0.5) * 42, y = 81 + (rand() - 0.5) * 25;
+    if (Math.hypot((x - 32) / 22, (y - 81 + (x - 32) * 0.27) / 11) < 1)
+      petal(x, y, 3 + rand() * 3, 2, -0.3, rand() > 0.5 ? "#a57f46" : "#b79257");
   }
-  wrap((dx, dy) => {
-    g.fillStyle = "#8a7048";
-    g.beginPath();
-    g.ellipse(34 + dx, 70 + dy, 24, 15, 0.4, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = "#a88f62";
-    g.beginPath();
-    g.ellipse(30 + dx, 66 + dy, 12, 7, 0.4, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = "#f3ead0";
-    for (const [fx, fy] of [[80, 22], [88, 30], [74, 32], [84, 40]]) {
-      g.beginPath();
-      g.arc(fx + dx, fy + dy, 3.6, 0, Math.PI * 2);
-      g.fill();
-    }
-  });
-  const blot = (w, h, seed) => {
-    const r = screentoneRng(seed);
-    const m = document.createElement("canvas");
-    m.width = w;
-    m.height = h;
-    const mg = m.getContext("2d");
-    const tones = ["#808080", "#808080", "#e8cf6a", "#d9b85a", "#38502e", "#2c4426"];
-    for (let i = 0; i < w; i++)
-      for (let j = 0; j < h; j++) {
-        mg.fillStyle = tones[Math.floor(r() * tones.length)];
-        mg.fillRect(i, j, 1, 1);
+  const tufts = Array.from({ length: 1700 }, () => [120 * rand(), 120 * rand()]).sort((a, b) => a[1] - b[1]);
+  for (const [x, y] of tufts) {
+    const d = Math.hypot((x - 32) / 22, (y - 81 + (x - 32) * 0.27) / 11);
+    if (d < 0.65 + rand() * 0.46) continue;
+    const lean = 4 * Math.sin(x * Math.PI / 30 + Math.cos(y * Math.PI / 30));
+    const bright = Math.sin(y * Math.PI / 20 + lean) + rand() > 0.65;
+    for (let k = 0; k < 4; k++) {
+      const h = 3 + rand() * 6, w = lean + k * 2 - 3;
+      g.fillStyle = (bright ? ["#344f30", "#587332", "#94a94a", "#bac65c"] : ["#304f31", "#4a6c37", "#66893c", "#91ad4e"])[k];
+      for (const dx of x < 9 ? [0, 120] : x > 111 ? [0, -120] : [0]) {
+        for (const dy of y < 10 ? [0, 120] : [0]) {
+          const u = x + dx, v = y + dy;
+          g.beginPath();
+          g.moveTo(u - 1, v);
+          g.quadraticCurveTo(u - 1, v - h * 0.6, u + w, v - h);
+          g.lineTo(u + 1.3, v);
+          g.fill();
+        }
       }
-    return m;
-  };
-  return { tile, coarse: blot(9, 6, 5), fine: blot(23, 15, 6) };
+    }
+  }
+  for (const [x, y, r] of [[31, 80, 4], [39, 77, 2.7], [25, 85, 2], [43, 82, 1.5]]) {
+    petal(x + 1, y + 1, r * 1.4, r, -0.2, "#734e2d");
+    petal(x, y, r * 1.3, r, -0.2, "#c5af81");
+    petal(x - 1, y - 1, r, r * 0.5, -0.2, "#efda9d");
+  }
+  for (const [x, y, r] of [[78, 38, 5], [92, 33, 4], [83, 26, 3], [90, 46, 2.8], [67, 42, 2]]) {
+    petal(x + 1, y + 3, r + 1, r, 0, "#203d2e99");
+    for (let k = 0; k < 6; k++) {
+      const a = k * Math.PI / 3;
+      petal(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.59, r * 0.35, a, "#fff8d8");
+    }
+    petal(x, y, r * 0.4, r * 0.4, 0, "#f4b136");
+  }
+  const tint = document.createElement("canvas");
+  tint.width = 320;
+  tint.height = 200;
+  const ctx = tint.getContext("2d"), pixels = ctx.createImageData(320, 200);
+  for (let y = 0; y < 200; y++) {
+    for (let x = 0; x < 320; x++) {
+      const field = impastoNoise(x / 86, y / 71, 78) + 0.37 * impastoNoise(x / 33, y / 25, 5) + 0.16 * impastoNoise(x / 9, y / 8, 2);
+      const f = ease(field, 0.48, 1.03);
+      pixels.data.set([mix(14, 244, f), mix(69, 183, f), mix(81, 76, f), 255], (320 * y + x) * 4);
+    }
+  }
+  ctx.putImageData(pixels, 0, 0);
+  return { tile, tint };
 }
 P.macrovar = [
   3.8,
   (t, on) => {
-    macrovarCache ??= macrovarBuild();
-    const { tile, coarse, fine } = macrovarCache;
-    const s = 2.6 * (0.62 / 2.6) ** ease(t, 0.5, 3.4);
-    const W = 940,
-      H = 580;
+    const { tile, tint } = macrovarCache ??= macrovarBuild();
+    const zoom = ease(t, 0.38, 3.7), scale = 1.65 * (0.5 / 1.65) ** zoom;
     const pattern = c.createPattern(tile, "repeat");
-    pattern.setTransform(new DOMMatrix([0.5, 0, 0, 0.5, 0, 0]));
     c.save();
     c.translate(240, 150);
-    c.scale(s, s);
+    c.scale(scale / 3, scale / 3);
     c.fillStyle = pattern;
-    c.fillRect(-W / 2, -H / 2, W, H);
+    c.fillRect(-1440, -900, 2880, 1800);
     if (on) {
-      c.imageSmoothingEnabled = true;
       c.globalCompositeOperation = "overlay";
-      c.globalAlpha = 0.9;
-      c.drawImage(coarse, -W / 2, -H / 2, W, H);
-      c.globalAlpha = 0.5;
-      c.drawImage(fine, -W / 2, -H / 2, W, H);
+      c.drawImage(tint, -1440, -900, 2880, 1800);
     }
     c.restore();
-    const r = Math.max(2.5, 7 * s);
-    oval(240, 150, r, r, orange);
-    return t < 0.5 ? "가까이" : t < 3.4 ? "멀어지는 중" : on ? "얼룩이 섞임" : "격자 반복";
+    return zoom === 0 ? "잔디 가까이" : zoom < 1 ? "줌 아웃" : "잔디밭 전경";
   }
 ];
 

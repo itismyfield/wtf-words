@@ -242,28 +242,68 @@ P.hold = [
   }
 ];
 P.focustrap = [
-  2.2,
+  2.48,
   (t, on) => {
-    windowFrame("파일 목록");
-    const tabs = Math.max(0, Math.min(5, Math.floor((t - 0.4) / 0.7)));
-    const focus = on ? tabs % 2 : tabs % 4;
-    for (let i = 0; i < 2; i++) box(70, 80 + i * 180, 340, 30, "#dedfd2", 7);
-    text("새 폴더", 240, 95, 18, ink);
-    text("전체 공유", 240, 275, 18, ink);
-    box(42, 67, 396, 225, "#131b1788");
-    box(98, 114, 284, 128, paper, 12);
-    text("파일을 삭제할까요?", 240, 146, 22, ink);
-    for (const [i, label] of ["취소", "삭제"].entries()) {
-      const x = 118 + i * 128;
-      box(x, 180, 116, 40, focus === i ? orange : "#dbddcf", 8);
-      text(label, x + 58, 200, 20, ink);
+    const keys = [0.78, 1.78, 2.82, 3.84];
+    const count = keys.filter((at) => t >= at).length;
+    const step = t - (keys[count - 1] ?? -1);
+    const focus = on ? count % 2 : count % 4;
+    const keyDown = step < 0.22;
+    const outline = (x, y, w, h) => {
+      const pad = 5 + 4 * (1 - ease(step, 0, 0.26));
+      c.beginPath();
+      c.roundRect(x - pad, y - pad, w + 2 * pad, h + 2 * pad, 12);
+      c.strokeStyle = ink;
+      c.lineWidth = 7;
+      c.stroke();
+      c.strokeStyle = orange;
+      c.lineWidth = 4;
+      c.stroke();
+    };
+    box(0, 0, 480, 300, shade(0, 300, "#4a5755", "#242c2a"));
+    box(21, 19, 438, 267, ink, 17);
+    box(21, 14, 438, 267, paper, 17);
+    text("내 파일", 99, 49, 21, ink);
+    box(328, 32, 106, 35, "#d4d4c4", 7);
+    text("전체 공유", 381, 50, 18, ink);
+    for (let i = 0; i < 3; i++) {
+      const y = 102 + i * 64;
+      box(37, y - 28, 406, 1, "#c9cabc");
+      box(46, y - 13, 30, 27, ["#71998f", "#aa8261", "#738598"][i], 4);
+      path([49, y + 9, 57, y - 2, 62, y + 3, 67, y - 4, 74, y + 9], paper);
+      oval(54, y - 6, 3, 3, paper);
+      box(91, y - 7, 123 - i * 16, 6, grey, 3);
+      box(91, y + 5, 53, 4, muted, 2);
+      for (let j = 0; j < 3; j++) oval(408 + j * 8, y, 2.5, 2.5, grey);
     }
+    box(21, 14, 438, 267, "#111c1ac4", 17);
     if (focus > 1) {
-      const y = focus === 2 ? 95 : 275;
-      box(70, y - 15, 340, 30, orange, 7);
-      text(focus === 2 ? "새 폴더" : "전체 공유", 240, y, 18, ink);
+      const share = focus === 2, x = share ? 328 : 46;
+      box(x, 32, 106, 35, paper, 7);
+      text(share ? "전체 공유" : "내 파일", x + 53, 50, 18, ink);
+      outline(x, 32, 106, 35);
     }
-    return "Tab " + tabs + "회 · " + (focus > 1 ? "창 밖" : "창 안");
+    box(93, 89, 294, 144, "#0b100f70", 16);
+    box(93, 82, 294, 144, paper, 16);
+    box(126, 116, 21, 23, ink, 4);
+    box(123, 110, 27, 4, ink, 2);
+    box(131, 106, 11, 5, ink, 2);
+    for (const x of [132, 139]) box(x, 120, 2, 14, paper);
+    text("파일을 삭제할까요?", 260, 125, 22, ink);
+    for (const [i, label] of ["취소", "삭제"].entries()) {
+      const x = 116 + i * 132;
+      box(x, 162, 116, 40, i ? ink : "#dcdece", 8);
+      text(label, x + 58, 183, 19, i ? paper : ink);
+      if (focus === i) outline(x, 162, 116, 40);
+    }
+    box(197, 239, 86, 36, ink, 8);
+    const y = keyDown ? 243 : 237;
+    box(197, y, 86, 32, keyDown ? orange : paper, 8);
+    text("Tab", 229, y + 17, 18, ink);
+    path([250, y + 16, 267, y + 16, 261, y + 10], ink, 2);
+    path([261, y + 22, 267, y + 16], ink, 2);
+    box(270, y + 9, 2, 14, ink);
+    return "Tab " + count + "회 · " + (focus > 1 ? "창 밖" : "창 안");
   }
 ];
 P.virtualize = [

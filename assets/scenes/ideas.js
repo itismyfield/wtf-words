@@ -179,32 +179,72 @@ P.xy = [
     return answer ? "결과" : "요청";
   }
 ];
+function steelmanSpeaker(x, flip, speaking, agree) {
+  c.save();
+  c.translate(x, 240 + agree);
+  c.scale(flip, 1);
+  const shirt = flip > 0 ? "#759c92" : orange;
+  box(-37, -35, 69, 70, shirt, 26);
+  box(-10, -56, 23, 30, "#c58861", 8);
+  c.save();
+  c.translate(0, -64);
+  c.rotate(agree * 0.026);
+  box(-24, -29, 50, 48, "#efb982", 18);
+  path([23, -9, 31, 1, 22, 3], "#efb982");
+  box(-28, -34, 54, 18, ink, 9);
+  box(-29, -30, 28, 38, ink, 10);
+  box(-9, -6, 11, 14, "#e2a376", 6);
+  box(14, -8, 4, 6, ink, 2);
+  box(16, 7, 9, speaking ? 5 : 2, "#793e31", 2);
+  if (flip > 0) {
+    ring(16, -5, 10, ink, 2);
+    path([6, -6, -5, -8], ink, 2);
+  } else box(-36, -24, 17, 29, ink, 9);
+  c.restore();
+  c.lineCap = "round";
+  path([-14, -12, 1, 13, 37, 12 - speaking * 14], flip > 0 ? "#446d69" : "#d56032", 17);
+  path([39, 12 - speaking * 14, 52, 12 - speaking * 19], "#efb982", 12);
+  c.restore();
+}
 P.steelman = [
-  3.7,
+  4,
   (t, on) => {
-    grid();
-    pill("반대안: 전원 사무실 출근", 240, 38);
-    if (!on) {
-      if (t > 0.8) {
-        box(90, 108, 300, 62, ink, 9);
-        text("“그냥 옛날 방식이다”", 240, 139, 22, paper);
-      }
-      if (t > 2.2) {
-        cross(422, 139);
-        text("바로 기각", 240, 235, 24, light);
-      }
-      return t > 2.2 ? "반박 끝" : "반대편 요약";
-    }
-    const reasons = ["신입이 어깨너머로 배운다", "장애 때 바로 모인다", "잡담에서 문제가 드러난다"];
-    for (const [i, reason] of reasons.entries()) {
-      if (t < 0.6 + i * 0.6) continue;
-      const y = 92 + i * 57;
-      box(62, y - 22, 320, 44, ink, 9);
-      text(reason, 222, y, 20, paper);
-      if (t > 2.6 + i * 0.35) check(420, y);
-    }
-    if (t > 3.55) text("근거 3개에 하나씩 답한다", 240, 270, 22, light);
-    return t > 2.6 ? "반박 검토" : "근거 세우기";
+    const wall = c.createLinearGradient(0, 0, 0, 300);
+    wall.addColorStop(0, "#293434");
+    wall.addColorStop(1, "#65776b");
+    box(0, 0, 480, 300, wall);
+    for (let x = 40; x < 480; x += 100) box(x, 0, 2, 260, "#19211e40");
+    const reply = ease(t, 0.74, 1.04), answer = ease(t, 2.46, 2.78);
+    const nod = Math.sin(Math.PI * ease(t, 1.65, 2.12));
+    steelmanSpeaker(61, 1, +(t < 0.7), on ? nod * 6 : 0);
+    steelmanSpeaker(419, -1, +((t > 0.74 && t < 1.75) || (t > 2.45 && t < 3.4)), 0);
+    box(0, 257, 480, 43, "#382e29");
+    box(0, 257, 480, 8, "#ae8256");
+    path([140, 261, 124, 213, 186, 213, 201, 261], "#1a2324");
+    box(140, 257, 94, 5, ink, 2);
+    box(155, 231, 13, 8, muted, 4);
+    ring(317, 244, 9, paper, 5);
+    box(288, 229, 29, 32, paper, 5);
+    box(292, 230, 21, 3, "#70492a", 2);
+    box(25, 14, 253, 47, paper, 16);
+    path([55, 59, 55, 76, 74, 59], paper);
+    text("전원 출근을 제안합니다", 151, 38, 20, ink);
+    c.save();
+    c.translate(0, (1 - reply) * 12);
+    c.globalAlpha = reply;
+    box(111, 76, 344, 52, "#ffcb91", 16);
+    path([401, 126, 424, 141, 421, 126], "#ffcb91");
+    text(on ? "신입이 곁에서 바로 배울 수 있죠." : "늘 그렇게 해 왔다는 거죠?", 283, 103, 20, ink);
+    c.restore();
+    c.save();
+    c.translate(0, (1 - answer) * 12);
+    c.globalAlpha = answer;
+    box(116, 142, 251, 61, ink, 14);
+    path([366, 164, 380, 171, 365, 180], ink);
+    text(on ? "그럼 멘토와 신입만" : "옛날 방식이니", 242, 161, 19, paper);
+    text(on ? "같이 출근하면 어떨까요?" : "기각하겠습니다.", 242, 185, 19, light);
+    c.restore();
+    return !reply ? "전원 출근안" : !answer ? (on ? "찬성 근거 확인" : "약한 근거로 바꾸기") : on ? "근거에 답하기" : "바로 기각";
   }
 ];
 P.goodhart = [
