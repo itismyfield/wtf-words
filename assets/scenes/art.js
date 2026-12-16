@@ -1461,3 +1461,1077 @@ P.macrovar = [
     return t < 0.5 ? "가까이" : t < 3.4 ? "멀어지는 중" : on ? "얼룩이 섞임" : "격자 반복";
   }
 ];
+
+const linelessSkin = "#f1c7a4",
+  linelessShadow = "#b8705c",
+  linelessHair = "#3b2a26";
+function linelessSoft(x, y, r, sx, sy, color, alpha) {
+  if (alpha <= 0) return;
+  c.save();
+  c.translate(x, y);
+  c.scale(sx, sy);
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, r);
+  g.addColorStop(0, color);
+  g.addColorStop(1, color + "00");
+  c.globalAlpha = Math.min(1, alpha);
+  c.fillStyle = g;
+  c.fillRect(-r, -r, 2 * r, 2 * r);
+  c.restore();
+}
+function linelessHead(lx, on) {
+  box(214, 228, 52, 60, linelessSkin);
+  if (on) linelessSoft(240 - 6 * lx, 234, 34, 1.2, 0.5, linelessShadow, 0.7);
+  oval(240, 150, 80, 98, linelessHair);
+  c.save();
+  c.beginPath();
+  c.ellipse(240, 160, 74, 90, 0, 0, Math.PI * 2);
+  c.clip();
+  box(150, 60, 180, 200, linelessSkin);
+  if (on) {
+    const side = c.createLinearGradient(166, 0, 314, 0);
+    const a = Math.abs(lx) * 0.55;
+    const dark = linelessShadow + Math.round(a * 255).toString(16).padStart(2, "0");
+    side.addColorStop(0, lx > 0 ? dark : linelessShadow + "00");
+    side.addColorStop(0.5, linelessShadow + "00");
+    side.addColorStop(1, lx < 0 ? dark : linelessShadow + "00");
+    c.fillStyle = side;
+    c.fillRect(150, 60, 180, 200);
+    linelessSoft(240 + 40 * lx, 168, 40, 1, 1, "#fff3e4", 0.35);
+    linelessSoft(198, 190, 26, 1.2, 0.8, "#f07c70", 0.45);
+    linelessSoft(282, 190, 26, 1.2, 0.8, "#f07c70", 0.45);
+    linelessSoft(240 - 12 * lx, 174, 28, 0.34, 1, linelessShadow, 0.55 + 0.45 * Math.abs(lx));
+    linelessSoft(240 - 5 * lx, 199, 13, 1.4, 0.45, linelessShadow, 0.85);
+    linelessSoft(240 + 3 * lx, 190, 7, 1, 1, "#ffffff", 0.75);
+    linelessSoft(240, 216, 13, 1.5, 0.5, "#b8524c", 0.9);
+    linelessSoft(240 - 3 * lx, 229, 12, 1.4, 0.4, linelessShadow, 0.6);
+  }
+  c.restore();
+  path([158, 120, 186, 84, 214, 112, 240, 80, 264, 114, 292, 84, 322, 120, 318, 70, 162, 70], linelessHair);
+  for (const s of [-1, 1]) {
+    path([240 + s * 22, 128, 240 + s * 34, 124, 240 + s * 46, 128], linelessHair, 4);
+    oval(240 + s * 34, 152, 9, 13, "#2a1d1a");
+    oval(240 + s * 34 - 3, 147, 3, 3.5, paper);
+  }
+  if (!on) {
+    c.lineCap = "round";
+    path([246, 166, 236, 192, 248, 194], "#8a4a3c", 3);
+    path([224, 214, 240, 219, 256, 214], "#8a4a3c", 3);
+    for (const s of [-1, 1])
+      for (let i = 0; i < 3; i++) path([240 + s * (36 + i * 9) - 4, 196, 240 + s * (36 + i * 9) + 4, 186], "#d0685c", 2.5);
+    c.lineCap = "butt";
+  }
+}
+P.lineless = [
+  3.4,
+  (t, on) => {
+    grid();
+    const lx = -1 + 2 * ease(t, 0.4, 4.4);
+    path([60, 36, 420, 36], "#ffffff18", 2);
+    oval(240 + lx * 180, 36, 10, 10, orange);
+    linelessHead(lx, on);
+    return lx < -0.3 ? "빛 왼쪽" : lx > 0.3 ? "빛 오른쪽" : "빛 정면";
+  }
+];
+
+function irisAlmond() {
+  c.beginPath();
+  c.moveTo(118, 152);
+  c.quadraticCurveTo(232, 46, 362, 146);
+  c.quadraticCurveTo(250, 236, 118, 152);
+  c.closePath();
+}
+P.iris = [
+  3.6,
+  (t, on) => {
+    grid();
+    oval(240, 150, 210, 128, linelessSkin);
+    linelessSoft(240, 150, 120, 1.4, 0.7, "#d99a80", 0.5);
+    path([126, 74, 230, 40, 340, 70], linelessHair, 9);
+    const base = ease(t, 0.3, 1),
+      grad = ease(t, 1, 1.9),
+      pupil = ease(t, 1.9, 2.5),
+      hi = ease(t, 2.5, 3.1);
+    c.save();
+    irisAlmond();
+    c.clip();
+    c.fillStyle = shade(90, 200, "#c9c3bd", "#fbf7f2");
+    c.fillRect(100, 40, 280, 200);
+    const ix = 240,
+      iy = 146,
+      r = 60;
+    c.globalAlpha = base;
+    oval(ix, iy, r - 4, r, "#c0662e");
+    if (on && grad > 0) {
+      c.globalAlpha = grad;
+      const g = c.createLinearGradient(0, iy - r, 0, iy + r);
+      g.addColorStop(0, "#2e1006");
+      g.addColorStop(0.35, "#7a3414");
+      g.addColorStop(0.72, "#e98a3a");
+      g.addColorStop(1, "#ffd08a");
+      oval(ix, iy, r - 4, r, g);
+      c.globalAlpha = grad * 0.9;
+      c.beginPath();
+      c.ellipse(ix, iy + 4, r - 14, r - 12, 0, 0.18 * Math.PI, 0.82 * Math.PI);
+      c.strokeStyle = "#ffe2b0";
+      c.lineWidth = 5;
+      c.lineCap = "round";
+      c.stroke();
+      c.lineCap = "butt";
+    }
+    c.globalAlpha = pupil;
+    if (on) oval(ix, iy - 4, 17, 25, "#1c0a04");
+    else oval(ix, iy, 24, 24, "#111111");
+    c.globalAlpha = hi;
+    if (on) {
+      oval(ix - 20, iy - 22, 15, 11, "#ffffff");
+      oval(ix + 22, iy + 24, 5, 5, "#ffffff");
+    } else oval(ix + 14, iy - 12, 6, 6, "#ffffff");
+    c.globalAlpha = 1;
+    c.fillStyle = shade(70, 130, "#00000066", "#00000000");
+    c.fillRect(100, 40, 280, 90);
+    c.restore();
+    c.beginPath();
+    c.moveTo(112, 156);
+    c.quadraticCurveTo(232, 42, 368, 142);
+    c.strokeStyle = "#20140f";
+    c.lineWidth = 9;
+    c.lineCap = "round";
+    c.stroke();
+    c.lineCap = "butt";
+    path([150, 186, 240, 214, 330, 184], "#b07a66", 2);
+    if (t < 0.3) return "흰자";
+    if (t < 1) return "바탕색";
+    if (t < 1.9) return on ? "그라데이션" : "단색 그대로";
+    if (t < 2.5) return "동공";
+    if (t < 3.1) return "하이라이트";
+    return "완료";
+  }
+];
+
+let hairclumpCache;
+function hairclumpRng(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hairclumpLayer(draw) {
+  const cv = document.createElement("canvas");
+  cv.width = 960;
+  cv.height = 600;
+  const g = cv.getContext("2d");
+  g.scale(2, 2);
+  draw(g);
+  return cv;
+}
+function hairclumpSil(src, color) {
+  const cv = document.createElement("canvas");
+  cv.width = src.width;
+  cv.height = src.height;
+  const g = cv.getContext("2d");
+  g.drawImage(src, 0, 0);
+  g.globalCompositeOperation = "source-in";
+  g.fillStyle = color;
+  g.fillRect(0, 0, cv.width, cv.height);
+  return cv;
+}
+function hairclumpLock(g, x0, y0, cx, cy, x1, y1, w, hiA = 0.9) {
+  const dx = cx - x0,
+    dy = cy - y0,
+    l = Math.hypot(dx, dy);
+  const nx = (-dy / l) * (w / 2),
+    ny = (dx / l) * (w / 2);
+  g.beginPath();
+  g.moveTo(x0 + nx, y0 + ny);
+  g.quadraticCurveTo(cx + nx * 0.85, cy + ny * 0.85, x1, y1);
+  g.quadraticCurveTo(cx - nx * 0.85, cy - ny * 0.85, x0 - nx, y0 - ny);
+  g.closePath();
+  const gr = g.createLinearGradient(cx + nx, cy + ny, cx - nx, cy - ny);
+  gr.addColorStop(0, "#22160f");
+  gr.addColorStop(0.45, "#6e4c3a");
+  gr.addColorStop(0.6, "#8a6450");
+  gr.addColorStop(1, "#2a1c15");
+  g.fillStyle = gr;
+  g.fill();
+  g.strokeStyle = "#160e0a";
+  g.lineWidth = 1.4;
+  g.stroke();
+  const mx = mix(x0, cx, 0.6),
+    my = mix(y0, cy, 0.6);
+  g.beginPath();
+  g.ellipse(mx + nx * 0.15, my + ny * 0.15, w * 0.12, w * 0.32, Math.atan2(dy, dx) + Math.PI / 2, 0, Math.PI * 2);
+  g.fillStyle = `rgba(214,170,140,${0.35 * hiA})`;
+  g.fill();
+}
+const hairclumpBack = [150, 118, 140, 210, 154, 262, 176, 232, 198, 256, 240, 240, 282, 256, 304, 232, 326, 262, 340, 210, 330, 118];
+const hairclumpFront = [
+  [208, 66, 184, 98, 176, 142, 34],
+  [230, 60, 218, 100, 212, 134, 34],
+  [252, 60, 256, 100, 246, 138, 34],
+  [274, 64, 290, 100, 290, 130, 32],
+  [292, 74, 314, 104, 320, 146, 28]
+];
+const hairclumpSide = [
+  [172, 92, 150, 160, 162, 236, 30],
+  [186, 110, 176, 170, 186, 222, 20],
+  [308, 92, 330, 160, 318, 236, 30],
+  [294, 110, 304, 170, 294, 222, 20]
+];
+function hairclumpFace(g) {
+  g.fillStyle = linelessSkin;
+  g.fillRect(222, 228, 36, 60);
+  g.beginPath();
+  g.ellipse(240, 170, 62, 76, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "#2a1d1a";
+  for (const s of [-1, 1]) {
+    g.beginPath();
+    g.ellipse(240 + s * 24, 182, 7, 10, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.fillStyle = "#b8524c";
+  g.beginPath();
+  g.ellipse(240, 214, 7, 2.6, 0, 0, Math.PI * 2);
+  g.fill();
+}
+function hairclumpPoly(g, pts, color) {
+  g.beginPath();
+  for (let i = 0; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
+  g.closePath();
+  g.fillStyle = color;
+  g.fill();
+}
+function hairclumpBuild() {
+  const out = [];
+  for (const on of [0, 1]) {
+    const back = hairclumpLayer((g) => {
+      hairclumpPoly(g, hairclumpBack, "#2a1c16");
+      g.beginPath();
+      g.ellipse(240, 118, 88, 72, 0, 0, Math.PI * 2);
+      g.fillStyle = "#3b2a22";
+      g.fill();
+      if (on) {
+        for (const [x0, y0, cx, cy, x1, y1, w] of [
+          [168, 120, 148, 200, 154, 262, 34],
+          [190, 130, 186, 200, 198, 256, 30],
+          [290, 130, 294, 200, 282, 256, 30],
+          [312, 120, 332, 200, 326, 262, 34]
+        ])
+          hairclumpLock(g, x0, y0, cx, cy, x1, y1, w, 0.5);
+        for (const [x1, y1, w] of [[168, 96, 44], [200, 70, 44], [240, 62, 46], [280, 70, 44], [312, 96, 44]])
+          hairclumpLock(g, 240, 46, mix(240, x1, 0.55), mix(46, y1, 0.3), x1, y1 + 20, w, 0.7);
+      } else {
+        const r = hairclumpRng(11);
+        g.lineCap = "round";
+        for (let i = 0; i < 320; i++) {
+          const a = Math.PI * (0.05 + 0.9 * r());
+          const ex = 240 - Math.cos(a) * (88 + 8 * r()),
+            ey = 118 + Math.sin(a) * 30 + 60 * r() + (Math.abs(Math.cos(a)) > 0.7 ? 100 * r() : 0);
+          g.beginPath();
+          g.moveTo(240 + (r() - 0.5) * 20, 48 + r() * 8);
+          g.quadraticCurveTo(240 - Math.cos(a) * 96, 80 + r() * 30, ex + (r() - 0.5) * 16, ey);
+          g.strokeStyle = r() < 0.5 ? "#6b4a3a99" : "#17100c99";
+          g.lineWidth = 0.6 + r() * 0.6;
+          g.stroke();
+        }
+        for (let i = 0; i < 160; i++) {
+          const side = r() < 0.5 ? -1 : 1;
+          const y = 120 + r() * 140,
+            x = 240 + side * (92 + (y > 200 ? 0 : 0) + r() * 4);
+          g.beginPath();
+          g.moveTo(x - side * 6, y - 10);
+          g.quadraticCurveTo(x + side * 4, y, x + side * (2 + r() * 10), y + 6 + r() * 14);
+          g.strokeStyle = "#3b2a22cc";
+          g.lineWidth = 0.7;
+          g.stroke();
+        }
+      }
+    });
+    const face = hairclumpLayer(hairclumpFace);
+    const front = hairclumpLayer((g) => {
+      if (on) {
+        for (const l of hairclumpSide) hairclumpLock(g, ...l);
+        for (const l of hairclumpFront) hairclumpLock(g, ...l);
+      } else {
+        hairclumpPoly(g, [170, 100, 166, 140, 186, 128, 214, 134, 240, 128, 268, 134, 296, 126, 314, 140, 310, 100, 240, 56], "#3b2a22");
+        hairclumpPoly(g, [160, 96, 148, 170, 160, 232, 186, 226, 184, 120], "#33241c");
+        hairclumpPoly(g, [320, 96, 332, 170, 320, 232, 294, 226, 296, 120], "#33241c");
+        const r = hairclumpRng(29);
+        g.lineCap = "round";
+        for (let i = 0; i < 260; i++) {
+          const x0 = 182 + r() * 116,
+            ex = x0 + (r() - 0.5) * 30,
+            ey = 112 + r() * 40;
+          g.beginPath();
+          g.moveTo(240 + (x0 - 240) * 0.4, 56 + r() * 10);
+          g.quadraticCurveTo(x0, 84, ex, ey);
+          g.strokeStyle = r() < 0.5 ? "#7a5644aa" : "#140d0aaa";
+          g.lineWidth = 0.5 + r() * 0.7;
+          g.stroke();
+        }
+        for (const s of [-1, 1])
+          for (let i = 0; i < 120; i++) {
+            const x0 = 240 + s * (66 + r() * 26),
+              ex = x0 + s * (r() * 18 - 6),
+              ey = 170 + r() * 76;
+            g.beginPath();
+            g.moveTo(240 + s * (60 + r() * 20), 80 + r() * 20);
+            g.quadraticCurveTo(x0 + s * 8, 140, ex, ey);
+            g.strokeStyle = r() < 0.5 ? "#7a5644aa" : "#140d0aaa";
+            g.lineWidth = 0.5 + r() * 0.7;
+            g.stroke();
+          }
+      }
+    });
+    out.push({ back, face, front, backSil: hairclumpSil(back, paper), faceSil: hairclumpSil(face, grey), frontSil: hairclumpSil(front, paper) });
+  }
+  return out;
+}
+P.hairclump = [
+  2.8,
+  (t, on) => {
+    grid();
+    hairclumpCache ??= hairclumpBuild();
+    const L = hairclumpCache[on ? 1 : 0];
+    const reveal = 40 + 240 * ease(t, 0.2, 2.4);
+    const sil = ease(t, 3.2, 3.6) - ease(t, 4.5, 4.9);
+    const draw = (img, clip) => {
+      c.save();
+      if (clip) {
+        c.beginPath();
+        c.rect(0, 0, 480, reveal);
+        c.clip();
+      }
+      c.drawImage(img, 0, 0, 480, 300);
+      c.restore();
+    };
+    for (const [k, clip] of [["back", 1], ["face", 0], ["front", 1]]) {
+      c.globalAlpha = 1 - sil;
+      draw(L[k], clip);
+      if (sil > 0) {
+        c.globalAlpha = sil;
+        draw(L[k + "Sil"], clip);
+      }
+    }
+    c.globalAlpha = 1;
+    if (reveal > 100) box(300, 92, 22, 9, orange, 4);
+    return t < 2.4 ? "그리는 중" : sil > 0.5 ? "실루엣" : "완성";
+  }
+];
+
+function headbodyFigure(x, ground, H, heads, cloth) {
+  const h = H / heads,
+    top = ground - H,
+    crotch = top + H * (0.5 + (6 - heads) * 0.04),
+    sw = h * (heads > 5 ? 0.95 : 0.8);
+  box(x - sw * 0.55, crotch - 4, sw * 0.45, ground - crotch + 4, "#5d6a72", 4);
+  box(x + sw * 0.1, crotch - 4, sw * 0.45, ground - crotch + 4, "#5d6a72", 4);
+  box(x - sw - 7, top + h * 1.15, 8, (crotch - top - h) * 0.95, linelessSkin, 4);
+  box(x + sw - 1, top + h * 1.15, 8, (crotch - top - h) * 0.95, linelessSkin, 4);
+  box(x - sw, top + h * 1.05, sw * 2, crotch - top - h * 1.05 + 6, cloth, 8);
+  box(x - h * 0.12, top + h * 0.9, h * 0.24, h * 0.25, linelessSkin);
+  oval(x, top + h / 2, h * 0.42, h / 2, linelessSkin);
+  c.save();
+  c.beginPath();
+  c.ellipse(x, top + h / 2, h * 0.46, h * 0.53, 0, Math.PI, 2 * Math.PI);
+  c.fillStyle = linelessHair;
+  c.fill();
+  c.restore();
+  for (const s of [-1, 1]) oval(x + s * h * 0.15, top + h * 0.58, Math.max(1.5, h * 0.05), Math.max(2, h * 0.08), "#2a1d1a");
+}
+function headbodyRuler(x, ground, h, n, shown, color) {
+  for (let i = 0; i < n; i++) {
+    const a = clamp(shown - i);
+    if (a <= 0) break;
+    c.globalAlpha = a;
+    box(x, ground - (i + 1) * h + 1, 16, h - 2, color, 3);
+    path([x + 20, ground - (i + 1) * h, x + 40, ground - (i + 1) * h], "#ffffff30", 1);
+  }
+  c.globalAlpha = 1;
+}
+P.headbody = [
+  3.6,
+  (t, on) => {
+    grid();
+    const ground = 266;
+    box(30, ground, 420, 2, "#8b8f82");
+    const AH = 216,
+      CH = 132,
+      ch = on ? 4 : 6;
+    headbodyFigure(150, ground, AH, 6, "#5e7d6a");
+    headbodyFigure(320, ground, CH, ch, "#8a6a8e");
+    const shown = 6.4 * ease(t, 0.5, 3.1);
+    headbodyRuler(196, ground, AH / 6, 6, shown, muted);
+    headbodyRuler(362, ground, CH / ch, ch, shown * (ch / 6), orange);
+    const done = shown >= 6;
+    if (done) {
+      text("6등신", 150, 30, 18, paper);
+      text(ch + "등신", 330, 30, 18, on ? orange : paper);
+    }
+    return done ? "어른 6 · 아이 " + ch : "재는 중";
+  }
+];
+
+function detailhierCanvas(draw) {
+  const cv = document.createElement("canvas");
+  cv.width = 960;
+  cv.height = 600;
+  const g = cv.getContext("2d");
+  g.scale(2, 2);
+  g.lineCap = "round";
+  draw(g);
+  return cv;
+}
+function detailhierShapes() {
+  const torso = new Path2D();
+  torso.moveTo(110, 300);
+  torso.lineTo(124, 214);
+  torso.quadraticCurveTo(136, 182, 178, 172);
+  torso.lineTo(302, 172);
+  torso.quadraticCurveTo(344, 182, 356, 214);
+  torso.lineTo(370, 300);
+  torso.closePath();
+  const sleeve = (m) => {
+    const X = (x) => (m ? 480 - x : x);
+    const p = new Path2D();
+    p.moveTo(X(110), 300);
+    p.lineTo(X(124), 214);
+    p.quadraticCurveTo(X(136), 182, X(178), 172);
+    p.quadraticCurveTo(X(156), 216, X(164), 300);
+    p.closePath();
+    return p;
+  };
+  const neck = new Path2D();
+  neck.rect(222, 120, 36, 58);
+  const head = new Path2D();
+  head.ellipse(240, 96, 42, 50, 0, 0, Math.PI * 2);
+  const hair = new Path2D();
+  hair.moveTo(194, 110);
+  hair.bezierCurveTo(178, 16, 302, 16, 286, 110);
+  hair.lineTo(280, 84);
+  hair.lineTo(264, 94);
+  hair.lineTo(250, 78);
+  hair.lineTo(234, 94);
+  hair.lineTo(218, 80);
+  hair.lineTo(202, 96);
+  hair.closePath();
+  const yoke = new Path2D();
+  yoke.moveTo(206, 172);
+  yoke.lineTo(274, 172);
+  yoke.lineTo(266, 210);
+  yoke.quadraticCurveTo(240, 238, 214, 210);
+  yoke.closePath();
+  const strap = new Path2D();
+  strap.moveTo(158, 176);
+  strap.lineTo(182, 170);
+  strap.lineTo(232, 300);
+  strap.lineTo(206, 300);
+  strap.closePath();
+  const all = new Path2D();
+  for (const p of [torso, neck, head, hair]) all.addPath(p);
+  return { torso, sl: sleeve(false), sr: sleeve(true), neck, head, hair, yoke, strap, all };
+}
+function detailhierLin(g, x0, y0, x1, y1, a, b) {
+  const q = g.createLinearGradient(x0, y0, x1, y1);
+  q.addColorStop(0, a);
+  q.addColorStop(1, b);
+  return q;
+}
+function detailhierFlower(g, x, y, r, petal, mid) {
+  g.fillStyle = petal;
+  for (let k = 0; k < 5; k++) {
+    const a = (k / 5) * Math.PI * 2;
+    g.beginPath();
+    g.ellipse(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.7, r * 0.45, a, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.fillStyle = mid;
+  g.beginPath();
+  g.arc(x, y, r * 0.5, 0, Math.PI * 2);
+  g.fill();
+}
+let detailhierCache;
+function detailhierBuild() {
+  const S = detailhierShapes();
+  const base = detailhierCanvas((g) => {
+    g.fillStyle = "#c08e70";
+    g.fill(S.neck);
+    g.fillStyle = detailhierLin(g, 150, 170, 330, 300, "#a3b59a", "#4c6152");
+    g.fill(S.torso);
+    g.fillStyle = detailhierLin(g, 110, 190, 170, 300, "#8b9e84", "#3c4e42");
+    g.fill(S.sl);
+    g.fillStyle = detailhierLin(g, 320, 190, 370, 300, "#7d9077", "#33443a");
+    g.fill(S.sr);
+    g.fillStyle = detailhierLin(g, 206, 172, 266, 232, "#f1e6ca", "#bba984");
+    g.fill(S.yoke);
+    g.fillStyle = detailhierLin(g, 160, 170, 230, 300, "#a87452", "#4e3020");
+    g.fill(S.strap);
+    const rg = g.createRadialGradient(226, 82, 6, 240, 100, 58);
+    rg.addColorStop(0, "#f8dcc0");
+    rg.addColorStop(1, "#cc9674");
+    g.fillStyle = rg;
+    g.fill(S.head);
+    g.fillStyle = detailhierLin(g, 200, 40, 280, 110, "#5e4332", "#2a1b14");
+    g.fill(S.hair);
+    g.fillStyle = "#2a1c18";
+    for (const x of [225, 255]) {
+      g.beginPath();
+      g.ellipse(x, 107, 4, 5.5, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.strokeStyle = "#8a4a3a";
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.arc(240, 121, 5, 0.25 * Math.PI, 0.75 * Math.PI);
+    g.stroke();
+  });
+  const flat = detailhierCanvas((g) => {
+    const rnd = impastoRng(41);
+    g.save();
+    g.clip(S.all);
+    g.lineWidth = 1.1;
+    for (let i = 0; i < 2600; i++) {
+      const x = 106 + rnd() * 268,
+        y = 34 + rnd() * 266;
+      const a = (rnd() < 0.5 ? 0.75 : -0.75) + (rnd() - 0.5) * 0.5,
+        L = 2.5 + rnd() * 4;
+      g.strokeStyle = rnd() < 0.55 ? "rgba(24,14,10,0.36)" : "rgba(255,244,220,0.3)";
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L);
+      g.stroke();
+    }
+    g.setLineDash([3, 3]);
+    g.strokeStyle = "rgba(246,232,196,0.7)";
+    for (const [a, b, d, e] of [
+      [162, 180, 210, 300],
+      [178, 175, 228, 300],
+      [130, 214, 140, 300],
+      [350, 214, 340, 300],
+      [150, 190, 160, 300],
+      [330, 190, 320, 300],
+      [270, 180, 300, 300]
+    ]) {
+      g.beginPath();
+      g.moveTo(a, b);
+      g.lineTo(d, e);
+      g.stroke();
+    }
+    g.restore();
+  });
+  const focus = detailhierCanvas((g) => {
+    const rnd = impastoRng(43);
+    g.save();
+    g.clip(S.hair);
+    g.lineWidth = 1.2;
+    for (let i = 0; i < 34; i++) {
+      const ex = 196 + rnd() * 88,
+        ey = 84 + rnd() * 22;
+      g.strokeStyle = i % 3 ? "rgba(18,10,6,0.55)" : "rgba(176,128,92,0.7)";
+      g.beginPath();
+      g.moveTo(232 + rnd() * 16, 44);
+      g.quadraticCurveTo((ex + 240) / 2 + (ex - 240) * 0.5, 56, ex, ey);
+      g.stroke();
+    }
+    g.restore();
+    g.save();
+    g.clip(S.head);
+    for (const x of [216, 264]) {
+      const bl = g.createRadialGradient(x, 118, 1, x, 118, 10);
+      bl.addColorStop(0, "rgba(236,120,110,0.55)");
+      bl.addColorStop(1, "rgba(236,120,110,0)");
+      g.fillStyle = bl;
+      g.fillRect(x - 12, 106, 24, 24);
+    }
+    g.fillStyle = "#6a3c2a";
+    for (const x of [225, 255]) {
+      g.beginPath();
+      g.ellipse(x, 108.5, 2.6, 3.6, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = "#fff6e6";
+    for (const x of [226.5, 256.5]) {
+      g.beginPath();
+      g.arc(x, 104.5, 1.6, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.strokeStyle = "#1c120e";
+    g.lineWidth = 1.4;
+    for (const x of [225, 255]) {
+      g.beginPath();
+      g.arc(x, 108, 6.5, 1.15 * Math.PI, 1.85 * Math.PI);
+      g.stroke();
+    }
+    g.strokeStyle = "#a96c52";
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(242, 110);
+    g.lineTo(239, 116);
+    g.lineTo(242, 117);
+    g.stroke();
+    g.restore();
+    g.save();
+    g.clip(S.yoke);
+    g.setLineDash([2.5, 2]);
+    g.strokeStyle = "#7a5a3a";
+    g.lineWidth = 1.1;
+    g.beginPath();
+    g.moveTo(211, 176);
+    g.lineTo(204 + 66, 176);
+    g.lineTo(262, 208);
+    g.quadraticCurveTo(240, 232, 218, 208);
+    g.closePath();
+    g.stroke();
+    g.setLineDash([]);
+    g.strokeStyle = "#b8433a";
+    g.lineWidth = 1.2;
+    for (let x = 216; x <= 264; x += 6) {
+      g.beginPath();
+      g.moveTo(x - 2, 180);
+      g.lineTo(x + 2, 184);
+      g.moveTo(x + 2, 180);
+      g.lineTo(x - 2, 184);
+      g.stroke();
+    }
+    for (const [x, y, col] of [
+      [222, 196, "#4a6a9a"],
+      [258, 196, "#4a6a9a"],
+      [240, 216, "#b8433a"],
+      [230, 208, "#c9a33c"],
+      [250, 208, "#c9a33c"]
+    ])
+      detailhierFlower(g, x, y, 3.4, col, "#f6ecd2");
+    g.fillStyle = "#5f8a3a";
+    for (const [x, y, a] of [
+      [214, 190, 0.6],
+      [266, 190, -0.6],
+      [232, 222, 0.9],
+      [248, 222, -0.9]
+    ]) {
+      g.beginPath();
+      g.ellipse(x, y, 3.2, 1.5, a, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+  });
+  return { base, flat, focus };
+}
+P.detailhier = [
+  3.9,
+  (t, on) => {
+    grid();
+    const S = (detailhierCache ??= detailhierBuild());
+    c.drawImage(S.base, 0, 0, 480, 300);
+    const a = clamp((t - 0.4) / 2.6),
+      y = 34 + 266 * a;
+    if (a > 0) {
+      c.save();
+      c.beginPath();
+      c.rect(0, 0, 480, y);
+      c.clip();
+      c.drawImage(on ? S.focus : S.flat, 0, 0, 480, 300);
+      c.restore();
+    }
+    oval(240, 194, 8, 8, ink);
+    oval(240, 194, 6, 6, orange);
+    if (a > 0 && a < 1) impastoBrush(240 + 120 * Math.sin(t * 9), y, "#3a2a20");
+    if (t < 0.4) return "밑칠";
+    if (a < 1) return "질감 넣는 중";
+    return on ? "얼굴·브로치에 몰림" : "온몸이 같은 밀도";
+  }
+];
+
+function handpaintCanvas(draw) {
+  return detailhierCanvas(draw);
+}
+function handpaintShirt() {
+  const p = new Path2D();
+  p.moveTo(206, 52);
+  p.quadraticCurveTo(240, 86, 274, 52);
+  p.lineTo(330, 66);
+  p.lineTo(380, 124);
+  p.lineTo(352, 148);
+  p.lineTo(322, 122);
+  p.lineTo(328, 258);
+  p.quadraticCurveTo(240, 270, 152, 258);
+  p.lineTo(158, 122);
+  p.lineTo(128, 148);
+  p.lineTo(100, 124);
+  p.lineTo(150, 66);
+  p.closePath();
+  return p;
+}
+function handpaintMasked(shirt, fn) {
+  const baked = impastoBake(96, 44, 288, 232, fn);
+  return handpaintCanvas((g) => {
+    g.drawImage(baked, 96, 44, 288, 232);
+    g.globalCompositeOperation = "destination-in";
+    g.fill(shirt);
+  });
+}
+function handpaintCrayon(g, rnd, pts, color, w) {
+  for (let pass = 0; pass < 10; pass++) {
+    g.strokeStyle = color;
+    g.lineWidth = w * (0.25 + rnd() * 0.4);
+    g.beginPath();
+    let pen = false;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, y0] = pts[i],
+        [x1, y1] = pts[i + 1];
+      const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2);
+      for (let k = 0; k <= n; k++) {
+        const f = k / n,
+          x = x0 + (x1 - x0) * f + (rnd() - 0.5) * 2.6,
+          y = y0 + (y1 - y0) * f + (rnd() - 0.5) * 2.6;
+        if (rnd() < 0.38 || !pen) g.moveTo(x, y);
+        else g.lineTo(x, y);
+        pen = true;
+      }
+    }
+    g.stroke();
+  }
+}
+let handpaintCache;
+function handpaintBuild() {
+  const shirt = handpaintShirt();
+  const flat = handpaintCanvas((g) => {
+    g.fillStyle = "#5f8088";
+    g.fill(shirt);
+  });
+  const photo = handpaintMasked(shirt, (x, y, o) => {
+    const X = x * 0.9,
+      Y = y * 0.9,
+      cx = Math.floor(X),
+      cy = Math.floor(Y);
+    const thread = (cx + cy) & 1 ? Math.sin((X - cx) * Math.PI) : Math.sin((Y - cy) * Math.PI);
+    const k =
+      0.8 +
+      0.16 * thread +
+      0.12 * (impastoHash(cx, cy, 3) - 0.5) +
+      0.16 * (impastoNoise(x * 0.7, y * 0.1, 4) - 0.5) +
+      0.1 * (impastoNoise(x / 26, y / 26, 5) - 0.5);
+    o[0] = 98 * k;
+    o[1] = 128 * k;
+    o[2] = 134 * k;
+  });
+  const paint = handpaintMasked(shirt, (x, y, o) => {
+    const u = (x - 240) / 95;
+    let l = 0.3 + 0.45 * Math.sqrt(Math.max(0, 1 - u * u * 0.7)) - 0.26 * u - 0.32 * clamp((y - 60) / 200);
+    l += 0.22 * Math.exp(-(((y - 70) / 20) ** 2));
+    l += 0.18 * Math.sin((x - 240) * 0.08 + 0.6) * clamp((y - 160) / 90);
+    for (const ax of [172, 308]) l -= 0.3 * Math.exp(-((x - ax) ** 2) / 260 - ((y - 150) ** 2) / 1400);
+    if (x > 322) l -= 0.12;
+    if (x < 158) l += 0.04;
+    l += 0.18 * (impastoNoise((x * 0.8 - y * 0.6) / 14, (x * 0.6 + y * 0.8) / 3.2, 9) - 0.5);
+    l = clamp(l * 0.5 + (Math.round(l * 4) / 4) * 0.5);
+    const lo = [60, 66, 112],
+      mid = [92, 136, 134],
+      hi = [222, 210, 142];
+    const [A, B, f] = l < 0.5 ? [lo, mid, l / 0.5] : [mid, hi, (l - 0.5) / 0.5];
+    const k = 1 + 0.06 * (impastoNoise(x * 0.6, y * 0.6, 10) - 0.5);
+    o[0] = mix(A[0], B[0], f) * k;
+    o[1] = mix(A[1], B[1], f) * k;
+    o[2] = mix(A[2], B[2], f) * k;
+  });
+  const crayon = handpaintCanvas((g) => {
+    const rnd = impastoRng(71);
+    g.save();
+    g.clip(shirt);
+    g.lineCap = "round";
+    const dark = "rgba(34,32,74,0.3)",
+      pale = "rgba(252,238,190,0.34)";
+    for (const pts of [
+      [[166, 128], [174, 172], [168, 214], [176, 252]],
+      [[314, 128], [304, 172], [312, 214], [304, 252]],
+      [[212, 196], [206, 230], [212, 258]],
+      [[264, 192], [272, 228], [266, 258]],
+      [[240, 212], [236, 236], [240, 260]],
+      [[128, 122], [146, 104], [162, 98]],
+      [[352, 122], [334, 104], [318, 98]]
+    ])
+      handpaintCrayon(g, rnd, pts, dark, 2.6);
+    for (const pts of [
+      [[166, 78], [186, 70], [204, 66]],
+      [[180, 96], [200, 92]],
+      [[190, 150], [196, 190]],
+      [[226, 150], [222, 186]]
+    ])
+      handpaintCrayon(g, rnd, pts, pale, 2.4);
+    g.restore();
+  });
+  const stitch = handpaintCanvas((g) => {
+    g.strokeStyle = "#f3e6c2";
+    g.lineWidth = 1.5;
+    g.setLineDash([4, 3]);
+    g.beginPath();
+    g.moveTo(158, 250);
+    g.quadraticCurveTo(240, 262, 322, 250);
+    g.moveTo(212, 58);
+    g.quadraticCurveTo(240, 92, 268, 58);
+    g.moveTo(108, 120);
+    g.lineTo(134, 142);
+    g.moveTo(372, 120);
+    g.lineTo(346, 142);
+    g.moveTo(160, 124);
+    g.lineTo(156, 244);
+    g.moveTo(320, 124);
+    g.lineTo(324, 244);
+    g.stroke();
+  });
+  const embroid = handpaintCanvas((g) => {
+    for (let i = 0; i < 10; i++) {
+      const x = 170 + i * 15.6,
+        y = 238;
+      if (i % 2) {
+        g.fillStyle = "#e3b54a";
+        g.strokeStyle = "#3a2a22";
+        g.lineWidth = 1;
+        g.beginPath();
+        g.moveTo(x, y - 6);
+        g.lineTo(x + 4.5, y);
+        g.lineTo(x, y + 6);
+        g.lineTo(x - 4.5, y);
+        g.closePath();
+        g.fill();
+        g.stroke();
+      } else {
+        detailhierFlower(g, x, y, 3.6, "#c8473a", "#f6ecd2");
+        g.fillStyle = "#6a9a40";
+        g.beginPath();
+        g.ellipse(x - 6, y + 5, 3, 1.4, 0.5, 0, Math.PI * 2);
+        g.ellipse(x + 6, y + 5, 3, 1.4, -0.5, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    g.strokeStyle = "#c8473a";
+    g.lineWidth = 1.3;
+    for (let i = 0; i <= 10; i++) {
+      const f = i / 10;
+      if (Math.abs(f - 0.5) < 0.12) continue;
+      const x = (1 - f) ** 2 * 214 + 2 * (1 - f) * f * 240 + f * f * 266,
+        y = (1 - f) ** 2 * 64 + 2 * (1 - f) * f * 98 + f * f * 64;
+      g.beginPath();
+      g.moveTo(x - 2.4, y - 2.4);
+      g.lineTo(x + 2.4, y + 2.4);
+      g.moveTo(x + 2.4, y - 2.4);
+      g.lineTo(x - 2.4, y + 2.4);
+      g.stroke();
+    }
+    for (const x of [192, 288]) detailhierFlower(g, x, 74, 3.4, "#4a6a9a", "#f6ecd2");
+  });
+  return { flat, photo, paint, crayon, stitch, embroid };
+}
+P.handpaint = [
+  4.3,
+  (t, on) => {
+    grid();
+    const S = (handpaintCache ??= handpaintBuild());
+    c.drawImage(S.flat, 0, 0, 480, 300);
+    let front = -1;
+    const wipe = (img, a, b) => {
+      const f = clamp((t - a) / (b - a));
+      if (f <= 0) return f;
+      const x = 96 + 290 * f;
+      c.save();
+      c.beginPath();
+      c.rect(0, 0, x, 300);
+      c.clip();
+      c.drawImage(img, 0, 0, 480, 300);
+      c.restore();
+      if (f < 1) front = x;
+      return f;
+    };
+    let label;
+    if (!on) {
+      wipe(S.photo, 0.3, 3.7);
+      label = t < 0.3 ? "밑색" : t < 3.7 ? "사진 천 까는 중" : "명암 없는 사진 천";
+    } else {
+      wipe(S.paint, 0.3, 1.5);
+      wipe(S.crayon, 1.5, 2.4);
+      wipe(S.stitch, 2.4, 3.1);
+      wipe(S.embroid, 3.1, 3.8);
+      label = t < 0.3 ? "밑색" : t < 1.5 ? "빛·그늘 칠하기" : t < 2.4 ? "크레파스 주름선" : t < 3.1 ? "스티치" : t < 3.8 ? "민속 자수" : "손으로 그린 천";
+    }
+    oval(240, 84, 6, 6, ink);
+    oval(240, 84, 4.5, 4.5, orange);
+    if (front >= 0) impastoBrush(front, 156 + 80 * Math.sin(t * 8), "#e2d6a8");
+    return label;
+  }
+];
+
+let nprCache;
+function nprGeom() {
+  const W = 560,
+    H = 520,
+    N = W * H;
+  const type = new Uint8Array(N),
+    nx = new Float32Array(N),
+    ny = new Float32Array(N),
+    nz = new Float32Array(N),
+    n1 = new Float32Array(N),
+    n2 = new Float32Array(N);
+  const spots = [
+    [200, 90, 13],
+    [262, 76, 10],
+    [300, 110, 9],
+    [168, 120, 8],
+    [238, 116, 8],
+    [228, 72, 6]
+  ];
+  for (let j = 0; j < H; j++)
+    for (let i = 0; i < W; i++) {
+      const x = 100 + (i + 0.5) / 2,
+        y = 30 + (j + 0.5) / 2,
+        k = j * W + i;
+      n1[k] = impastoNoise((x * 0.8 + y * 0.6) / 16, (-x * 0.6 + y * 0.8) / 3.5, 50);
+      n2[k] = impastoNoise(x * 0.9, y * 0.9, 51);
+      const dx = (x - 240) / 112,
+        dy = (y - 134) / 76,
+        r2 = dx * dx + dy * dy;
+      const hw = 30 + 0.12 * (y - 134);
+      const gd = ((x - 240) / 130) ** 2 + ((y - 252) / 30) ** 2;
+      let a, b, cz;
+      if (y <= 134 && r2 < 1) {
+        const dz = Math.sqrt(1 - r2);
+        a = dx / 112;
+        b = dy / 76;
+        cz = dz / 90;
+        type[k] = spots.some(([sx, sy, sr]) => (x - sx) ** 2 + (y - sy) ** 2 < sr * sr) ? 2 : 1;
+      } else if (y > 134 && y < 240 && Math.abs(x - 240) < hw) {
+        a = (x - 240) / hw;
+        cz = Math.sqrt(Math.max(0, 1 - a * a));
+        b = 0.05;
+        type[k] = 4;
+      } else if (y > 134 && dx * dx + ((y - 134) / 16) ** 2 < 1) {
+        a = 0;
+        b = 1;
+        cz = 0.4;
+        type[k] = 3;
+      } else if (gd < 1) {
+        a = 0;
+        b = -0.8;
+        cz = 0.6;
+        type[k] = 5;
+      } else continue;
+      const L = Math.hypot(a, b, cz);
+      nx[k] = a / L;
+      ny[k] = b / L;
+      nz[k] = cz / L;
+    }
+  return { W, H, type, nx, ny, nz, n1, n2, frames: [new Map(), new Map()] };
+}
+const nprSteps = 24;
+function nprLight(s) {
+  const lx = mix(0.8, -0.68, s / (nprSteps - 1)),
+    ly = -0.5,
+    lz = Math.sqrt(Math.max(0.06, 1 - lx * lx - ly * ly)),
+    L = Math.hypot(lx, ly, lz);
+  return [lx / L, ly / L, lz / L];
+}
+function nprFrame(on, s) {
+  const G = (nprCache ??= nprGeom());
+  const hit = G.frames[on].get(s);
+  if (hit) return hit;
+  const { W, H, type, nx, ny, nz, n1, n2 } = G;
+  const [lx, ly, lz] = nprLight(s);
+  let hx = lx,
+    hy = ly,
+    hz = lz + 1;
+  const hn = Math.hypot(hx, hy, hz);
+  hx /= hn;
+  hy /= hn;
+  hz /= hn;
+  const cv = document.createElement("canvas");
+  cv.width = W;
+  cv.height = H;
+  const g = cv.getContext("2d");
+  const img = g.createImageData(W, H),
+    d = img.data;
+  const sx = 240 - lx * 95;
+  const alb = [null, [150, 42, 32], [226, 216, 200], [170, 138, 110], [214, 198, 172], [78, 96, 58]];
+  const pal = [
+    null,
+    [[96, 50, 100], [198, 80, 60], [248, 152, 98]],
+    [[150, 138, 182], [226, 214, 196], [255, 246, 222]],
+    [[104, 74, 108], [168, 118, 108], [204, 152, 120]],
+    [[126, 106, 152], [214, 188, 158], [250, 234, 200]],
+    [[70, 80, 122], [100, 140, 86], [172, 192, 106]]
+  ];
+  for (let j = 0; j < H; j++)
+    for (let i = 0; i < W; i++) {
+      const k = j * W + i,
+        ty = type[k];
+      if (!ty) continue;
+      const x = 100 + (i + 0.5) / 2,
+        y = 30 + (j + 0.5) / 2;
+      const Nx = nx[k],
+        Ny = ny[k],
+        Nz = nz[k];
+      const ndl = Nx * lx + Ny * ly + Nz * lz,
+        ndh = Nx * hx + Ny * hy + Nz * hz;
+      let sh = 0;
+      if (ty === 5) {
+        const q = ((x - sx) / 74) ** 2 + ((y - 250) / 13) ** 2;
+        sh = on ? clamp((1.3 - q + 0.5 * (n1[k] - 0.5)) / 0.6) : q < 1 ? 1 : 0;
+      } else if (ty === 4) sh = on ? clamp((166 - y + 10 * (n1[k] - 0.5)) / 14) : y < 156 ? 1 : 0;
+      else if (ty === 3) sh = on ? 0.7 : 1;
+      let r, gr, b;
+      const o = k * 4;
+      if (!on) {
+        const A = alb[ty],
+          m = 1 + (ty === 5 ? 0.35 : 0.08) * (n2[k] - 0.5);
+        const diff = Math.max(0, ndl) * (1 - 0.92 * sh);
+        const amb = 0.1 + 0.08 * (1 - Ny) * 0.5;
+        const gloss = ty <= 2 ? 1.3 : ty === 4 ? 0.22 : ty === 5 ? 0.04 : 0;
+        const spec = Math.pow(Math.max(0, ndh), ty <= 2 ? 90 : 24) * gloss * (1 - sh);
+        const fres = ty <= 2 ? 0.3 * (1 - Nz) ** 5 : 0;
+        r = A[0] * m * (amb + diff) + 255 * (spec + fres);
+        gr = A[1] * m * (amb + diff) + 255 * (spec + fres);
+        b = A[2] * m * (amb + diff) + 255 * (spec + fres * 1.1);
+      } else {
+        const p = pal[ty];
+        let v = ndl + 0.26 * (n1[k] - 0.5);
+        v = v * (1 - sh) - 0.4 * sh;
+        const s1 = clamp((v + 0.02) / 0.1),
+          s2 = clamp((v - 0.48) / 0.1);
+        const tone = (q) => mix(mix(p[0][q], p[1][q], s1), p[2][q], s2);
+        const grain = 1 + 0.08 * (n1[k] - 0.5) + 0.05 * (n2[k] - 0.5);
+        r = tone(0) * grain;
+        gr = tone(1) * grain;
+        b = tone(2) * grain;
+        if (ty <= 2) {
+          const hl = clamp((ndh - 0.955 + 0.06 * (n1[k] - 0.5)) / 0.02) * (1 - sh);
+          r = mix(r, 255, hl * 0.85);
+          gr = mix(gr, 238, hl * 0.85);
+          b = mix(b, 208, hl * 0.85);
+        }
+        if (ty !== 5) {
+          const rim = clamp((0.24 - Nz) / 0.14) * 0.75;
+          r = mix(r, 74, rim);
+          gr = mix(gr, 36, rim);
+          b = mix(b, 64, rim);
+        }
+      }
+      d[o] = r;
+      d[o + 1] = gr;
+      d[o + 2] = b;
+      d[o + 3] = 255;
+    }
+  g.putImageData(img, 0, 0);
+  G.frames[on].set(s, cv);
+  return cv;
+}
+P.npr = [
+  4.0,
+  (t, on) => {
+    grid();
+    const s = Math.round(ease(t, 0.3, 3.2) * (nprSteps - 1));
+    c.drawImage(nprFrame(on ? 1 : 0, s), 100, 30, 280, 260);
+    const [lx] = nprLight(s);
+    oval(240 + lx * 210, 36, 9, 9, orange);
+    if (t > 0.3 && t < 3.2) return "빛이 도는 중";
+    return on ? "붓 결 명암" : "번들거리는 PBR";
+  }
+];
