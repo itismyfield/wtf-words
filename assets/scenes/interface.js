@@ -312,3 +312,26 @@ P.inputprompt = [
     return pad ? (on ? "패드 안내" : "키보드 안내 남음") : "키보드 사용";
   }
 ];
+P.skeleton = [
+  1.7,
+  (t, on) => {
+    windowFrame("피드");
+    const loaded = t > 2.6,
+      asking = t > 0.5;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 6);
+    for (let i = 0; i < 3; i++) {
+      const y = 112 + i * 62;
+      if (loaded) {
+        oval(92, y, 18, 18, ink);
+        text("민수 · 방금", 206, y - 12, 19, ink);
+        text("배포를 마쳤다", 195, y + 12, 17, grey);
+      } else if (on && asking) {
+        const col = pulse > 0.5 ? "#d6d8cb" : "#bfc2b4";
+        oval(92, y, 18, 18, col);
+        box(122, y - 18, 190, 12, col, 5);
+        box(122, y + 6, 130, 12, col, 5);
+      }
+    }
+    return loaded ? "불러옴" : asking ? (on ? "자리 표시" : "빈 화면") : "요청 전";
+  }
+];

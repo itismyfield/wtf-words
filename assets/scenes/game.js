@@ -528,3 +528,32 @@ P.redundant = [
     return !filtered ? "색 구분" : on ? "적 3명" : "구분 불가";
   }
 ];
+P.objectpool = [
+  3.4,
+  (t, on) => {
+    grid();
+    text("총알 발사", 240, 40, 22, paper);
+    const shots = Math.max(0, Math.min(8, Math.floor((t - 0.5) / 0.3) + 1));
+    const slots = on ? 4 : 8;
+    for (let i = 0; i < slots; i++) {
+      const x = on ? 120 + i * 80 : 66 + i * 49;
+      const w = on ? 60 : 38;
+      let live = false;
+      if (on) {
+        for (let k = shots - 1; k >= 0; k--) {
+          if (k % 4 === i) {
+            live = t - (0.5 + 0.3 * k) < 0.7;
+            break;
+          }
+        }
+      } else live = i < shots;
+      box(x - w / 2, 96, w, 56, live ? orange : "#3b443e", 8);
+    }
+    const gc = !on && t > 2.8;
+    if (gc) text("GC 멈춤", 240, 178, 20, orange);
+    box(60, 205, 360, 58, ink, 9);
+    text("새로 할당", 150, 234, 19, paper);
+    text((on ? Math.min(shots, 4) : shots) + "회", 340, 234, 21, orange);
+    return gc ? "프레임 멈춤" : shots ? "발사 " + shots : "대기";
+  }
+];

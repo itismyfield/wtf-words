@@ -6,6 +6,7 @@ import {
   light,
   muted,
   grey,
+  clamp,
   ease,
   box,
   path,
@@ -234,5 +235,29 @@ P.goodhart = [
       else cross(382, 234);
     }
     return fresh ? (on ? "새 주문 정답" : "새 주문 오답") : "통과 " + passed + "/3";
+  }
+];
+P.twoway = [
+  1.8,
+  (t, on) => {
+    grid();
+    box(47, 17, 386, 266, paper, 12);
+    text("변경 계획", 240, 45, 22, ink);
+    const rows = [
+      ["문구 수정", "되돌림 가능", 1.2],
+      ["컬럼 삭제", "되돌림 불가", 3.6]
+    ];
+    rows.forEach(([name, tag, full], i) => {
+      const y = 112 + i * 84;
+      box(68, y - 36, 344, 68, "#dedfd2", 9);
+      text(name, 130, y - 14, 20, ink);
+      text(tag, 130, y + 14, 15, grey);
+      const span = on ? full : 3.6;
+      const k = clamp((t - 0.5) / span);
+      meter(206, y - 8, 140, k, i && on ? ink : orange, 12, muted);
+      if (k >= 1) check(382, y - 2);
+    });
+    const quick = on && t > 1.7;
+    return quick ? "문구 수정 완료" : t > 0.5 ? "검토 중" : "대기";
   }
 ];

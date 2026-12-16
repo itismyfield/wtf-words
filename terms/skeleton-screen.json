@@ -1,0 +1,26 @@
+{
+  "id": "skeleton-screen",
+  "term": "Skeleton screen",
+  "ko": "스켈레톤 화면",
+  "field": "frontend-ux",
+  "summary": "데이터를 불러오는 동안 실제 화면과 같은 배치의 회색 자리표시자를 먼저 보여 주는 방식이다.",
+  "without": "목록을 불러오는 동안 빈 화면만 보인다. 데이터가 도착하면 내용이 한꺼번에 들어차 화면이 튀고 기다린 시간이 길게 느껴진다.",
+  "with": "아바타와 두 줄 글 자리를 회색 블록으로 먼저 깐다. 데이터가 오면 같은 자리에서 내용만 바뀌어 화면이 튀지 않는다.",
+  "prompt": "피드 목록에 Skeleton screen을 넣어서 아바타와 두 줄 글 모양의 회색 블록을 먼저 보여 주고 데이터가 오면 같은 자리에서 바꿔 줘.",
+  "source": "wtfw",
+  "added": "2026-12-16",
+  "related": [
+    "perceived-latency",
+    "optimistic-ui",
+    "layout-shift"
+  ],
+  "anim": {
+    "preset": "skeleton",
+    "without": {
+      "caption": "불러오는 동안 빈 화면이다"
+    },
+    "with": {
+      "caption": "같은 모양의 회색 블록이 먼저 보인다"
+    }
+  }
+}
