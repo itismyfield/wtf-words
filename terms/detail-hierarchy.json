@@ -1,0 +1,30 @@
+{
+ "id": "detail-hierarchy",
+ "term": "Detail hierarchy",
+ "ko": "디테일 위계",
+ "field": "art",
+ "summary": "질감과 디테일을 얼굴, 가슴 장식 같은 초점에 몰아주고 가방끈·소매 같은 휴지 영역(rest area)은 면 그라데이션만 남겨 비우는 강약 배분 원리.",
+ "without": "캐릭터 원화에 질감을 넣어 달라고 하면 얼굴, 셔츠, 소매, 가방끈까지 같은 굵기의 붓 자국과 해칭이 고르게 깔린다. 가슴의 주황 브로치가 주변 잔결에 묻혀 시선이 머물 곳이 없다.",
+ "with": "머리카락 결, 눈 하이라이트, 볼 홍조와 가슴판 자수가 얼굴과 브로치 주변에 모인다. 가방끈과 소매는 밝은 면에서 어두운 면으로 넘어가는 그라데이션만 남아 시선이 얼굴에서 브로치로 내려간다.",
+ "prompt": "이 캐릭터 상반신에 Detail hierarchy를 잡아서 얼굴과 가슴 브로치 주변에만 질감을 몰고, 가방끈과 소매는 rest area로 두고 그라데이션만 남겨 줘.",
+ "source": "wtfw",
+ "added": "2026-12-16",
+ "related": [
+  "silhouette-readability",
+  "lost-and-found-edges",
+  "hand-painted-texture",
+  "head-to-body-ratio",
+  "gradient-iris",
+  "hair-clumping"
+ ],
+ "anim": {
+  "preset": "detailhier",
+  "params": {},
+  "without": {
+   "caption": "온몸에 같은 밀도로 질감이 깔린다"
+  },
+  "with": {
+   "caption": "얼굴과 브로치에 몰고 끈·소매는 비운다"
+  }
+ }
+}
