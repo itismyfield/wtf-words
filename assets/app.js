@@ -3,16 +3,7 @@ import * as viz from "./viz.js";
 (function () {
   "use strict";
 
-  const FIELDS = [
-    { id: "game-direction", en: "Game direction", ko: "게임연출" },
-    { id: "game-design", en: "Game design", ko: "게임디자인" },
-    { id: "frontend-ux", en: "Frontend UI/UX", ko: "프론트엔드 UI/UX" },
-    { id: "game-ux", en: "Game UI/UX", ko: "게임 UI/UX" },
-    { id: "backend", en: "Backend", ko: "백엔드" },
-    { id: "game-programming", en: "Game programming", ko: "게임 프로그래밍" },
-    { id: "art", en: "Art & illustration", ko: "아트·원화" },
-    { id: "misc", en: "Misc", ko: "자유주제" }
-  ];
+  let FIELDS = [];
   const fieldMeta = (id) => FIELDS.find((f) => f.id === id) || { id, en: id, ko: id };
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -568,6 +559,7 @@ import * as viz from "./viz.js";
 
   fetch("data/manifest.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("manifest " + r.status); return r.json(); }).then(async (m) => {
     M = m; L.w = window.innerWidth;
+    FIELDS = m.fields.map(({ id, ko, en }) => ({ id, ko, en }));
     const recent = await getJSON("recent.json");
     const rows = recent.map((a) => addRow(a[0], a.slice(1)));
     $("#stats").innerHTML = "<div><dt>용어</dt><dd>" + M.total.toLocaleString("ko-KR") + "</dd></div><div><dt>분야</dt><dd>" + FIELDS.length + "</dd></div><div><dt>마지막 추가</dt><dd>" + esc(M.last.slice(5).replace("-", ".")) + "</dd></div>";

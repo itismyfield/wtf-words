@@ -59,7 +59,7 @@ const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 terms.sort((a, b) => FI.get(a.field) - FI.get(b.field) || cmp(a.added, b.added) || cmp(a.id, b.id));
 const day = (s) => Date.parse(s) / 864e5;
 const byId = new Map(terms.map((t, o) => [t.id, o]));
-const fields = FIELDS.map(([id]) => ({ id, n: 0, s: 0 }));
+const fields = FIELDS.map(([id, ko, en]) => ({ id, ko, en, n: 0, s: 0 }));
 terms.forEach((t) => { fields[FI.get(t.field)].n++; });
 fields.forEach((f, i) => { f.s = i ? fields[i - 1].s + fields[i - 1].n : 0; });
 
