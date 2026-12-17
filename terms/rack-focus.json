@@ -1,0 +1,26 @@
+{
+ "id": "rack-focus",
+ "term": "Rack focus",
+ "ko": "랙 포커스",
+ "field": "film-direction",
+ "summary": "한 컷 안에서 초점을 앞뒤로 옮겨서 관객이 볼 곳을 바꿔 주는 거예요.",
+ "without": "앞에 놓인 표에만 초점이 맞아서 뒤에 누가 왔는지 잘 안 보여요.",
+ "with": "표가 흐려지면서 뒤에 서 있는 친구 얼굴이 또렷해져요. 카메라는 그대로고요.",
+ "prompt": "카메라를 고정하고 앞에 놓인 기차표에서 뒤에 있는 친구 얼굴로 Rack focus 해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "dolly-zoom",
+  "eyeline-match"
+ ],
+ "anim": {
+  "preset": "rack-focus",
+  "params": {},
+  "without": {
+   "caption": "기차표에 초점을 둔다"
+  },
+  "with": {
+   "caption": "기차표에서 얼굴로 초점을 옮긴다"
+  }
+ }
+}

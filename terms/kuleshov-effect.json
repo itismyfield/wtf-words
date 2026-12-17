@@ -1,0 +1,26 @@
+{
+ "id": "kuleshov-effect",
+ "term": "Kuleshov effect",
+ "ko": "쿨레쇼프 효과",
+ "field": "film-direction",
+ "summary": "똑같은 얼굴도 앞뒤에 어떤 컷을 붙이느냐에 따라 표정이 달라 보이는 현상이에요.",
+ "without": "무표정한 얼굴만 두 번 봐선 무슨 생각을 하는지 모르겠어요.",
+ "with": "김이 나는 국수 다음에 그 얼굴을 붙여 봐요. 표정은 그대로인데 배가 고파 보여요.",
+ "prompt": "쿨레쇼프 효과가 드러나게 김이 나는 국수 컷 다음에 앞서 쓴 무표정한 얼굴 컷을 그대로 붙여 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "eyeline-match",
+  "pillow-shot"
+ ],
+ "anim": {
+  "preset": "kuleshov-effect",
+  "params": {},
+  "without": {
+   "caption": "같은 얼굴을 반복한다"
+  },
+  "with": {
+   "caption": "국수 다음엔 배고파 보인다"
+  }
+ }
+}

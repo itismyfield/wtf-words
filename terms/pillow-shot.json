@@ -1,0 +1,26 @@
+{
+ "id": "pillow-shot",
+ "term": "Pillow shot",
+ "ko": "필로 숏",
+ "field": "film-direction",
+ "summary": "이야기가 잠깐 쉬어 가도록 장면 사이에 풍경이나 사물만 담은 컷을 끼우는 거예요.",
+ "without": "친구가 떠나자마자 기다리던 사람 얼굴로 넘어가요.",
+ "with": "빈 승강장 벤치가 잠시 보여요. 그 뒤에 얼굴을 보니 혼자 남은 시간이 더 길게 느껴져요.",
+ "prompt": "친구가 떠난 뒤 남은 사람 얼굴로 넘어가기 전에 빈 벤치를 Pillow shot으로 잠시 보여 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "establishing-shot",
+  "kuleshov-effect"
+ ],
+ "anim": {
+  "preset": "pillow-shot",
+  "params": {},
+  "without": {
+   "caption": "떠난 직후 얼굴로 넘어간다"
+  },
+  "with": {
+   "caption": "빈 벤치에서 한 박자 쉰다"
+  }
+ }
+}

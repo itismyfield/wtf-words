@@ -1,0 +1,34 @@
+{
+ "id": "smash-cut",
+ "term": "Smash cut",
+ "ko": "스매시 컷",
+ "field": "film-direction",
+ "summary": "분위기가 확 다른 장면으로 느닷없이 잘라 넘기는 편집이에요.",
+ "without": "고요한 바다가 서서히 사라지면서 달리는 열차가 보여요. 열차가 올 걸 미리 눈치채죠.",
+ "with": "잔잔한 파도를 보다가 갑자기 열차가 눈앞을 가득 메워요. 기적 소리까지 한꺼번에 터지고요.",
+ "prompt": "고요한 바다에서 기적을 울리며 달려오는 열차로 Smash cut 해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "match-cut",
+  "j-cut"
+ ],
+ "clips": [
+  {
+   "title": "인터스텔라 – 우주선의 굉음이 끊기고 암전 속에 들리는 속삭임",
+   "youtube": "zSWdZVtXT7E",
+   "start": 125,
+   "channel": "Warner Bros. UK & Ireland"
+  }
+ ],
+ "anim": {
+  "preset": "smash-cut",
+  "params": {},
+  "without": {
+   "caption": "두 화면이 천천히 겹친다"
+  },
+  "with": {
+   "caption": "바다에서 열차로 단번에 바뀐다"
+  }
+ }
+}

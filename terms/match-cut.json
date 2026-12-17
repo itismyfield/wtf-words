@@ -1,0 +1,26 @@
+{
+ "id": "match-cut",
+ "term": "Match cut",
+ "ko": "매치 컷",
+ "field": "film-direction",
+ "summary": "앞뒤 컷에서 모양이나 움직임이 닮은 부분을 맞춰서 장면을 잇는 거예요.",
+ "without": "둥근 역 시계 다음에 해가 화면 구석에 작게 떠요. 눈이 해를 찾아 옮겨 가죠.",
+ "with": "시계가 있던 자리에 같은 크기의 해가 떠요. 장소가 바뀌어도 두 원이 하나처럼 이어져요.",
+ "prompt": "역 시계에서 바다 위 해로 넘어갈 때 두 원의 위치와 크기를 맞춰 Match cut으로 연결해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "smash-cut",
+  "eyeline-match"
+ ],
+ "anim": {
+  "preset": "match-cut",
+  "params": {},
+  "without": {
+   "caption": "두 원의 위치와 크기가 다르다"
+  },
+  "with": {
+   "caption": "시계 자리에 해가 겹친다"
+  }
+ }
+}

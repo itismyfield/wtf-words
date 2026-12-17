@@ -1,0 +1,34 @@
+{
+ "id": "j-cut",
+ "term": "J-cut / L-cut",
+ "ko": "J컷 / L컷",
+ "field": "film-direction",
+ "summary": "화면과 소리를 서로 다른 순간에 자르는 편집이에요. 다음 장면 소리가 먼저 들리면 J컷, 앞 장면 소리가 뒤까지 남으면 L컷이죠.",
+ "without": "열차가 보이는 순간 파도 소리가 끊기고 기적이 울려요.",
+ "with": "바다를 보고 있는데 벌써 기적이 들려요. 반대로 열차가 보인 뒤에도 파도 소리를 남기면 L컷이고요.",
+ "prompt": "바다에서 열차로 넘어가는 콘티에 J컷으로 기적 소리를 먼저 들려주고 L컷으로 파도 소리를 잠깐 남겨 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "smash-cut",
+  "pillow-shot"
+ ],
+ "clips": [
+  {
+   "title": "위키드 – 기숙사 장면까지 이어지는 강의 목소리(L컷)",
+   "youtube": "6COmYeLsz4c",
+   "start": 50,
+   "channel": "Universal Pictures"
+  }
+ ],
+ "anim": {
+  "preset": "j-cut",
+  "params": {},
+  "without": {
+   "caption": "화면과 소리를 함께 자른다"
+  },
+  "with": {
+   "caption": "기적이 먼저 울리고 파도 소리가 남는다"
+  }
+ }
+}
