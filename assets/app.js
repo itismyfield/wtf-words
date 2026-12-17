@@ -108,7 +108,7 @@ import * as viz from "./viz.js";
 
   const listEl = $("#list"), qEl = $("#q");
   const OVER = 700, MAXROWS = 80;
-  const L = { groups: [], heads: new Set(), S: 0, h: null, off: null, est: 0, hEst: 90, a: 0, b: 0, nodes: [], seq: 0, top: null, bot: null, win: null, w: 0, lt: 0, raf: 0 };
+  const L = { groups: [], heads: new Set(), S: 0, h: null, bit: null, total: 0, pow: 0, est: 0, hEst: 90, a: 0, b: 0, topH: -1, botH: -1, nodes: [], seq: 0, top: null, bot: null, win: null, w: 0, lt: 0, raf: 0, rt: 0 };
 
   function cardHtml(t) {
     const f = fieldMeta(t.field);
@@ -149,10 +149,13 @@ import * as viz from "./viz.js";
     if (!groups.length) { listEl.innerHTML = '<p class="empty">검색 결과가 없어요. 검색어를 줄이거나 분야를 ‘전체’로 바꿔 보세요.</p>'; return; }
     let S = 0;
     groups.forEach((g) => { g.slot = S; S += g.n + (g.f ? 1 : 0); });
-    Object.assign(L, { groups, S, h: new Float32Array(S), off: new Float64Array(S + 1), a: 0, b: 0, heads: new Set(groups.filter((g) => g.f).map((g) => g.slot)) });
+    let pow = 1;
+    while ((pow << 1) < S) pow <<= 1;
+    if (S <= 1) pow = 0;
+    Object.assign(L, { groups, S, h: new Float32Array(S), bit: new Float64Array(S + 1), total: 0, pow, a: 0, b: 0, topH: -1, botH: -1, heads: new Set(groups.filter((g) => g.f).map((g) => g.slot)) });
     listEl.innerHTML = '<div class="vlist' + (groups[0].f ? "" : " list-flat") + '"><div class="vsp"></div><div class="vwin"></div><div class="vsp"></div></div>';
     [L.top, L.win, L.bot] = listEl.querySelector(".vlist").children;
-    layout(); update();
+    buildBit(); update();
   }
   function slotAt(i) {
     let g = L.groups[0];
@@ -160,13 +163,42 @@ import * as viz from "./viz.js";
     const k = i - g.slot - (g.f ? 1 : 0);
     return k < 0 ? { g, head: true } : { g, o: g.at(k) };
   }
-  function layout() {
-    const est = L.est || 220;
-    for (let i = 0, y = 0; i < L.S; i++) { L.off[i] = y; y += L.h[i] || (L.heads.has(i) ? L.hEst : est); L.off[i + 1] = y; }
-    L.top.style.height = L.off[L.a] + "px";
-    L.bot.style.height = (L.off[L.S] - L.off[L.b]) + "px";
+  function bitAdd(i, delta) {
+    if (!delta) return;
+    L.total += delta;
+    for (let k = i + 1; k <= L.S; k += k & -k) L.bit[k] += delta;
   }
-  function findSlot(y) { let lo = 0, hi = L.S - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (L.off[m] <= y) lo = m; else hi = m - 1; } return lo; }
+  function offsetOf(idx) {
+    if (idx <= 0) return 0;
+    if (idx >= L.S) return L.total;
+    let s = 0;
+    for (let k = idx; k > 0; k -= k & -k) s += L.bit[k];
+    return s;
+  }
+  function setSpacers() {
+    const topH = offsetOf(L.a), botH = L.total - offsetOf(L.b);
+    if (topH !== L.topH) { L.topH = topH; L.top.style.height = topH + "px"; }
+    if (botH !== L.botH) { L.botH = botH; L.bot.style.height = botH + "px"; }
+  }
+  function buildBit() {
+    const bit = L.bit, h = L.h, n = L.S, est = L.est || 220;
+    let total = 0;
+    for (let i = 0; i < n; i++) { const v = h[i] || est; bit[i + 1] = v; total += v; }
+    for (const g of L.groups) if (g.f && !h[g.slot]) { total += L.hEst - est; bit[g.slot + 1] = L.hEst; }
+    for (let i = 1; i <= n; i++) { const p = i + (i & -i); if (p <= n) bit[p] += bit[i]; }
+    L.total = total;
+    setSpacers();
+  }
+  function findSlot(y) {
+    if (L.S <= 1 || y <= 0) return 0;
+    if (y >= L.total) return L.S - 1;
+    let pos = 0, acc = 0;
+    for (let step = L.pow; step > 0; step >>= 1) {
+      const next = pos + step;
+      if (next < L.S && acc + L.bit[next] <= y) { pos = next; acc += L.bit[next]; }
+    }
+    return pos;
+  }
   function makeNode(i) {
     const el = document.createElement("div");
     el.className = "vrow";
@@ -184,35 +216,53 @@ import * as viz from "./viz.js";
   const drop = (el) => { viz.unmountAll(el); el.remove(); };
   function update() {
     if (state.view !== "list" || !L.S) return;
+    const base = listEl.getBoundingClientRect().top + window.scrollY, vh = window.innerHeight;
     for (let pass = 0; pass < 4; pass++) {
-      const base = listEl.getBoundingClientRect().top + window.scrollY;
       const y = window.scrollY - base;
-      let a = findSlot(Math.max(0, y - OVER)), b = Math.min(L.S, findSlot(y + window.innerHeight + OVER) + 1);
+      let a = findSlot(Math.max(0, y - OVER)), b = Math.min(L.S, findSlot(y + vh + OVER) + 1);
       if (b - a > MAXROWS) b = a + MAXROWS;
       if (a >= L.b || b <= L.a) { L.nodes.forEach(drop); L.nodes = []; L.a = L.b = a; }
       while (L.a < a) { drop(L.nodes.shift()); L.a++; }
       while (L.b > b) { drop(L.nodes.pop()); L.b--; }
-      while (L.a > a) { const n = makeNode(--L.a); L.win.prepend(n); L.nodes.unshift(n); }
-      while (L.b < b) { const n = makeNode(L.b++); L.win.append(n); L.nodes.push(n); }
-      L.top.style.height = L.off[L.a] + "px";
-      L.bot.style.height = (L.off[L.S] - L.off[L.b]) + "px";
+      if (L.a > a) {
+        const frag = document.createDocumentFragment(), pre = [];
+        for (let i = a; i < L.a; i++) { const n = makeNode(i); frag.append(n); pre.push(n); }
+        L.win.prepend(frag);
+        L.nodes = pre.concat(L.nodes);
+        L.a = a;
+      }
+      if (L.b < b) {
+        const frag = document.createDocumentFragment();
+        while (L.b < b) { const n = makeNode(L.b++); frag.append(n); L.nodes.push(n); }
+        L.win.append(frag);
+      }
+      setSpacers();
       if (!measure(y)) break;
     }
     if (!L.lt) L.lt = setTimeout(() => { L.lt = 0; loadVisible(); }, 80);
   }
   function measure(y) {
-    let changed = false, sum = 0, cnt = 0;
+    const deltas = [];
+    let sum = 0, cnt = 0;
+    const est = L.est || 220;
     L.nodes.forEach((n, j) => {
       if (n.classList.contains("vph")) return;
       const i = L.a + j, h = n.offsetHeight;
-      if (!L.heads.has(i)) { sum += h; cnt++; }
-      if (h && Math.abs(L.h[i] - h) > 0.5) { L.h[i] = h; changed = true; }
+      const isHead = L.heads.has(i);
+      if (!isHead) { sum += h; cnt++; }
+      if (h && Math.abs(L.h[i] - h) > 0.5) {
+        const oldH = L.h[i] || (isHead ? L.hEst : est);
+        deltas.push(i, h, h - oldH);
+      }
     });
-    if (!L.est && cnt) { L.est = Math.round(sum / cnt); changed = true; }
-    if (!changed) return false;
-    const anchor = findSlot(Math.max(0, y)), before = L.off[anchor];
-    layout();
-    const d = L.off[anchor] - before;
+    const newEst = cnt ? Math.round(sum / cnt) : 0;
+    const estChanged = !L.est && newEst > 0;
+    if (!deltas.length && !estChanged) return false;
+    const anchor = findSlot(Math.max(0, y)), before = offsetOf(anchor);
+    for (let k = 0; k < deltas.length; k += 3) L.h[deltas[k]] = deltas[k + 1];
+    if (estChanged) { L.est = newEst; buildBit(); }
+    else { for (let k = 0; k < deltas.length; k += 3) bitAdd(deltas[k], deltas[k + 2]); setSpacers(); }
+    const d = offsetOf(anchor) - before;
     if (d && y > 0) window.scrollBy(0, d);
     return true;
   }
@@ -229,8 +279,12 @@ import * as viz from "./viz.js";
   }
   window.addEventListener("scroll", () => { if (!L.raf) L.raf = requestAnimationFrame(() => { L.raf = 0; update(); }); }, { passive: true });
   window.addEventListener("resize", () => {
-    if (!L.S || window.innerWidth === L.w) return;
-    L.w = window.innerWidth; L.h.fill(0); L.est = 0; layout(); update();
+    clearTimeout(L.rt);
+    L.rt = setTimeout(() => {
+      L.rt = 0;
+      if (!L.S || window.innerWidth === L.w) return;
+      L.w = window.innerWidth; L.h.fill(0); L.est = 0; buildBit(); update();
+    }, 120);
   });
 
   function fieldChips(el, current, attr) {
