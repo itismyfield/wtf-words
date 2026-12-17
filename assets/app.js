@@ -137,7 +137,7 @@ import * as viz from "./viz.js";
       } else groups = fs.map((f) => ({ f, n: f.n, at: (k) => f.s + k }));
     } catch (e) {
       console.error(e);
-      if (seq === L.seq) { clearList(); listEl.innerHTML = '<p class="empty">목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>'; }
+      if (seq === L.seq) { clearList(); listEl.innerHTML = '<p class="empty">목록을 불러오지 못했어요. 잠시 뒤에 다시 해 보세요.</p>'; }
       return;
     }
     if (seq !== L.seq) return;
@@ -146,7 +146,7 @@ import * as viz from "./viz.js";
   function clearList() { L.nodes.forEach((n) => viz.unmountAll(n)); L.nodes = []; L.S = 0; listEl.innerHTML = ""; }
   function setModel(groups) {
     clearList();
-    if (!groups.length) { listEl.innerHTML = '<p class="empty">검색 결과가 없습니다. 검색어를 줄이거나 분야를 ‘전체’로 바꿔 보세요.</p>'; return; }
+    if (!groups.length) { listEl.innerHTML = '<p class="empty">검색 결과가 없어요. 검색어를 줄이거나 분야를 ‘전체’로 바꿔 보세요.</p>'; return; }
     let S = 0;
     groups.forEach((g) => { g.slot = S; S += g.n + (g.f ? 1 : 0); });
     Object.assign(L, { groups, S, h: new Float32Array(S), off: new Float64Array(S + 1), a: 0, b: 0, heads: new Set(groups.filter((g) => g.f).map((g) => g.slot)) });
@@ -336,14 +336,14 @@ import * as viz from "./viz.js";
     const knownN = known.size;
     let stage;
     if (!total) {
-      stage = '<div class="done"><h2>남은 카드가 없습니다</h2><p>이 분야의 카드를 모두 ‘알아요’로 표시했습니다. ‘모르는 것만’을 끄거나 기록을 지우면 다시 표시됩니다.</p></div>';
+      stage = '<div class="done"><h2>남은 카드가 없어요</h2><p>이 분야 카드를 전부 ‘알아요’로 표시했어요. ‘모르는 것만’을 끄거나 기록을 지우면 다시 나와요.</p></div>';
     } else if (fc.i >= total || !t) {
       stage = '<div class="done"><h2>한 회차 완료</h2><p>지금까지 ‘알아요’ ' + knownN + "개 / 전체 " + M.total + '개</p><div class="cta"><button type="button" class="btn primary" data-act="restart">다시 섞어서 시작</button><a class="btn" href="#/quiz">퀴즈로 확인하기</a></div></div>';
     } else {
       const f = fieldMeta(t.field);
       const termSide = '<p class="k">' + esc(f.ko) + '</p><p class="big">' + esc(t.term) + (t.ko ? "<small>" + esc(t.ko) + "</small>" : "") + "</p>";
       const defSide = '<p class="k">' + esc(f.ko) + ' · 뜻</p><p class="def">' + mask(t.summary, t) + "</p>";
-      const front = c.dir === "term" ? termSide + '<p class="hint">눌러서 뒤집기 · Space</p>' : defSide + '<p class="hint">해당하는 용어는? 눌러서 뒤집기 · Space</p>';
+      const front = c.dir === "term" ? termSide + '<p class="hint">눌러서 뒤집기 · Space</p>' : defSide + '<p class="hint">어떤 용어일까요? 눌러서 뒤집기 · Space</p>';
       const backHead = c.dir === "term"
         ? '<p class="k">' + esc(t.term) + (t.ko ? " · " + esc(t.ko) : "") + '</p><p class="def">' + esc(t.summary) + "</p>"
         : '<p class="k">' + esc(f.ko) + '</p><p class="big back-term">' + esc(t.term) + (t.ko ? "<small>" + esc(t.ko) + "</small>" : "") + "</p>";
@@ -356,7 +356,7 @@ import * as viz from "./viz.js";
     }
     const pct = total ? Math.round(100 * Math.min(fc.i, total) / total) : 0;
     cardsEl.innerHTML =
-      '<div class="study"><h1>플래시카드</h1><p class="lead">앞면을 보고 답을 떠올린 뒤 카드를 뒤집습니다. ‘알아요’로 표시한 카드는 다음 회차부터 제외됩니다.</p>' +
+      '<div class="study"><h1>플래시카드</h1><p class="lead">앞면을 보고 답을 떠올린 다음 카드를 뒤집어 보세요. ‘알아요’로 표시한 카드는 다음 회차부터 빠져요.</p>' +
       '<div class="study-bar"><div class="chips" id="cardChips"></div>' +
       '<div class="seg" role="group" aria-label="앞면"><button type="button" data-dir="term" aria-pressed="' + (c.dir === "term") + '">용어 → 뜻</button><button type="button" data-dir="def" aria-pressed="' + (c.dir === "def") + '">뜻 → 용어</button></div>' +
       '<label class="toggle"><input type="checkbox" data-act="onlynew"' + (c.onlyNew ? " checked" : "") + "> 모르는 것만</label>" +
@@ -441,15 +441,15 @@ import * as viz from "./viz.js";
     if (!qz.running) body = quizSetup();
     else if (qz.i >= qz.qs.length) {
       const n = qz.qs.length, pct = Math.round(100 * qz.score / n);
-      body = '<div class="done"><h2>' + qz.score + " / " + n + "</h2><p>" + (pct === 100 ? "모두 맞혔습니다." : "틀린 용어는 아래에서 다시 확인할 수 있습니다.") + " 최고 점수 " + store.quiz.best + "%</p>" +
+      body = '<div class="done"><h2>' + qz.score + " / " + n + "</h2><p>" + (pct === 100 ? "전부 맞혔어요." : "틀린 용어는 아래에서 다시 볼 수 있어요.") + " 최고 점수 " + store.quiz.best + "%</p>" +
         (qz.wrong.length ? '<ul class="review">' + qz.wrong.map((id) => '<li><a href="#' + esc(id) + '">' + esc(BYID.get(id).term) + "</a><p>" + esc(BYID.get(id).summary) + "</p></li>").join("") + "</ul>" : "") +
         '<div class="cta" style="margin-top:28px"><button type="button" class="btn primary" data-act="qstart">한 판 더 <kbd>Enter</kbd></button><button type="button" class="btn" data-act="qhome">설정으로</button></div></div>';
     } else {
       const q = qz.qs[qz.i], t = BYID.get(q.id), done = qz.picked >= 0;
       if (q.kind !== "def") demo = t;
       const ask = q.kind === "def"
-        ? '<div class="face-pad"><p class="ask">다음 정의에 해당하는 용어는?</p><p class="def">' + mask(t.summary, t) + "</p></div>"
-        : '<div class="face-pad"><p class="ask">다음 시각화에 해당하는 용어는? 01은 적용 전, 02는 적용 후입니다.</p></div><div class="quiz-viz"></div>';
+        ? '<div class="face-pad"><p class="ask">이 뜻에 맞는 용어는 뭘까요?</p><p class="def">' + mask(t.summary, t) + "</p></div>"
+        : '<div class="face-pad"><p class="ask">이 그림에 맞는 용어는 뭘까요? 01이 적용 전, 02가 적용 후예요.</p></div><div class="quiz-viz"></div>';
       const opts = q.opts.map((id, k) => {
         const o = BYID.get(id);
         let c = "opt";
@@ -457,11 +457,11 @@ import * as viz from "./viz.js";
         return '<button type="button" class="' + c + '" data-pick="' + k + '"' + (done ? " disabled" : "") + '><span class="num">' + (k + 1) + '</span><span><span class="nm">' + esc(o.term) + "</span>" + (o.ko ? ' <span class="ko">' + esc(o.ko) + "</span>" : "") + "</span></button>";
       }).join("");
       const ok = done && q.opts[qz.picked] === q.id;
-      const fb = done ? '<div class="feedback"><p>' + (ok ? "<strong>정답.</strong> " : "<strong>오답.</strong> 정답은 " + esc(t.term) + ". ") + esc(t.summary) + '</p><button type="button" class="btn primary" data-act="qnext">' + (qz.i + 1 < qz.qs.length ? "다음" : "결과 보기") + " <kbd>Enter</kbd></button></div>" : "";
+      const fb = done ? '<div class="feedback"><p>' + (ok ? "<strong>맞았어요.</strong> " : "<strong>틀렸어요.</strong> 정답은 " + esc(t.term) + ". ") + esc(t.summary) + '</p><button type="button" class="btn primary" data-act="qnext">' + (qz.i + 1 < qz.qs.length ? "다음" : "결과 보기") + " <kbd>Enter</kbd></button></div>" : "";
       body = '<div class="progress"><span>' + (qz.i + 1) + " / " + qz.qs.length + '</span><span class="bar"><i style="width:' + Math.round(100 * qz.i / qz.qs.length) + '%"></i></span><span>점수 ' + qz.score + "</span></div>" +
         '<div class="quiz-q">' + ask + "</div>" + '<div class="opts">' + opts + "</div>" + fb;
     }
-    quizEl.innerHTML = '<div class="study"><h1>퀴즈</h1><p class="lead">정의나 시각화를 보고 보기 네 개 중 해당하는 용어를 고릅니다. 점수와 오답 기록은 이 브라우저에 저장됩니다.</p>' + body + "</div>";
+    quizEl.innerHTML = '<div class="study"><h1>퀴즈</h1><p class="lead">뜻이나 그림을 보고 보기 네 개 중에서 맞는 용어를 골라요. 점수와 오답 기록은 이 브라우저에만 저장돼요.</p>' + body + "</div>";
     if (!qz.running) fieldChips($("#quizChips"), store.quiz.field, "data-qf");
     if (demo) viz.mount($(".quiz-viz", quizEl), demo.anim, { controls: true });
   }
@@ -518,7 +518,7 @@ import * as viz from "./viz.js";
     if (!el || (link && el.contains(link))) return;
     const d = el.dataset;
     if (d.copy) {
-      copyText(CUR && CUR.id === d.copy ? CUR.prompt : "").then(() => { el.textContent = "복사됨"; }).catch(() => { el.textContent = "복사 실패"; })
+      copyText(CUR && CUR.id === d.copy ? CUR.prompt : "").then(() => { el.textContent = "복사했어요"; }).catch(() => { el.textContent = "복사 실패"; })
         .finally(() => setTimeout(() => { if (el.isConnected) el.textContent = "복사"; }, 1400));
     } else if (d.lf) { state.field = d.lf; syncListControls(); buildModel(); }
     else if (d.sort) { state.sort = d.sort; syncListControls(); buildModel(); }
@@ -568,7 +568,7 @@ import * as viz from "./viz.js";
     route();
     buildModel();
   }).catch((err) => {
-    listEl.innerHTML = '<p class="empty">용어 데이터를 불러오지 못했습니다. 정적 서버로 열어 주세요. 로컬에서는 먼저 <code>node scripts/build.mjs</code>를 실행해야 합니다.</p>';
+    listEl.innerHTML = '<p class="empty">용어 데이터를 불러오지 못했어요. 정적 서버로 열어 주세요. 로컬이라면 먼저 <code>node scripts/build.mjs</code>를 돌려야 해요.</p>';
     console.error(err);
   });
 })();
