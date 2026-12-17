@@ -339,22 +339,300 @@ function hazard(t, on, kind) {
 }
 P.window = [2.68, (t, on) => hazard(t, on, "roll")];
 P.oneshot = [3.44, (t, on) => hazard(t, on, "hp")];
-P.telegraph = [2.42, (t, on) => hazard(t, on, "warn")];
+export const gdInk = "#233f59",
+  gdPaper = "#fff9e5",
+  gdRed = "#e25436",
+  gdSea = "#107e84";
+let gdSheet;
+export function gdPlan() {
+  if (!gdSheet) {
+    gdSheet = document.createElement("canvas");
+    gdSheet.width = 960;
+    gdSheet.height = 600;
+    const ctx = gdSheet.getContext("2d");
+    ctx.fillStyle = "#f5eed7";
+    ctx.fillRect(0, 0, 960, 600);
+    let seed = 27;
+    for (let i = 0; i < 48000; i++) {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      ctx.fillStyle = i % 2 ? "#6c552815" : "#ffffff6a";
+      ctx.fillRect(seed % 960, (seed >>> 12) % 600, 3, 1);
+    }
+    for (let i = 0; i < 24; i++) {
+      ctx.fillStyle = i % 5 ? "#477e9228" : "#477e9244";
+      ctx.fillRect(i * 40, 0, 1, 600);
+      ctx.fillRect(0, i * 40, 960, 1);
+    }
+  }
+  c.drawImage(gdSheet, 0, 0, 480, 300);
+  for (const x of [20, 460])
+    for (const y of [20, 280]) {
+      path([x - 9, y, x + 9, y], gdInk, 1.2);
+      path([x, y - 9, x, y + 9], gdInk, 1.2);
+      ring(x, y, 5, gdInk, 1);
+    }
+  for (let x = 40; x <= 440; x += 10) box(x, 18, 1, x % 50 ? 3 : 7, "#486a7f99");
+  c.lineJoin = "round";
+}
+export function gdWall(x, y, w, h) {
+  box(x + 5, y + 9, w, h, "#23476630");
+  box(x - 1.5, y - 1.5, w + 3, h + 8, gdInk);
+  box(x, y, w, h, "#a3b9bb");
+  for (let i = 0; i < w + h; i += 7) {
+    path([x + Math.max(0, i - h), y + Math.min(i, h), x + Math.min(i, w), y + Math.max(0, i - w)], "#527183", 1.2);
+  }
+  box(x, y, w, 2, "#e8f2e9");
+  for (let i = 16; i < w; i += 40) box(x + i, y + h + 1, 3, 3, "#a3b9bb");
+}
+export function gdPawn(x, y, red = false, size = 1, tilt = 0) {
+  const base = red ? "#ae342b" : "#085669",
+    mid = red ? gdRed : gdSea,
+    top = red ? "#ff9163" : "#54cbbf";
+  local(
+    x,
+    y,
+    () => {
+      oval(8, 6, 29, 12, "#233f5933");
+      oval(0, 0, 25, 13, gdInk);
+      oval(0, -3, 23, 11, gdPaper);
+      oval(0, -4, 20, 9, base);
+      path([-20, -5, -9, -23, 9, -23, 20, -5], gdInk);
+      path([-17, -5, -7, -23, 7, -23, 17, -5], mid);
+      oval(0, -6, 17, 6, mid);
+      path([-14, -6, -7, -18, -3, -16, -8, -4], top);
+      oval(0, -28, 18, 18, gdInk);
+      oval(0, -28, 15.5, 15.5, base);
+      oval(-1, -30, 14, 13, mid);
+      oval(-5, -34, 8, 7, top);
+      oval(-8, -36, 3, 2.5, gdPaper);
+      path([0, -29, 8, -26, 0, -23], gdPaper, 2.6);
+    },
+    tilt,
+    size
+  );
+}
+export function gdRoute(x, y, end, color = gdSea) {
+  const d = Math.sign(end - x);
+  c.setLineDash([7, 5]);
+  path([x, y, end - 8 * d, y], color, 3);
+  c.setLineDash([]);
+  path([end, y, end - 15 * d, y - 8, end - 12 * d, y, end - 15 * d, y + 8], color);
+}
+export function gdNote(label, x, y, color = gdInk) {
+  text(label, x, y, 18, color, 750);
+}
+P.telegraph = [
+  2.42,
+  (t, on) => {
+    const elapsed = t - 2.6,
+      warn = on && t >= 2 && elapsed < 0,
+      hit = elapsed >= 0;
+    const dodge = on ? ease(t, 2.12, 2.6) : 0;
+    gdPlan();
+    for (const x of [40, 340]) for (const y of [40, 220]) gdWall(x, y, 100, 20);
+    for (const x of [40, 420]) for (const y of [62, 180]) gdWall(x, y, 20, 37);
+    for (const r of [47, 80]) ring(240, 150, r, "#385f7644", 1.5);
+    for (const x of [152, 328]) path([x, 150, x + (x < 240 ? 16 : -16), 150], gdInk, 2);
+    if (warn || (hit && elapsed < 0.54)) {
+      oval(240, 150, 80, 80, hit ? "#e8593288" : "#f77b4e47");
+      ring(240, 150, 80, gdRed, 3);
+      ring(240, 150, 72, gdRed, 6, warn ? clamp((t - 2) / 0.6) : 1);
+      for (let i = 0; i < 8; i++) local(240, 150, () => path([-6, -63, 0, -54, 6, -63], gdRed), (i * tau) / 8);
+      if (warn) {
+        if (dodge > 0.27) text("!", 240, 150, 38, gdRed, 900);
+        gdRoute(259, 150, 396);
+      } else star(240, 150, 55, gdRed, 9);
+    }
+    gdPawn(240, 81 + 26 * (ease(t, 2.53, 2.6) - ease(t, 2.66, 2.97)), true, 1.12);
+    gdPawn(240 + 131 * dodge, 164 - 16 * Math.sin(dodge * Math.PI), false, 1, hit && !on ? -1.14 : 0);
+    gdNote(
+      hit ? (on ? "회피 성공" : "피해 −35") : warn ? "공격 범위" : "대기",
+      240,
+      269,
+      (hit && !on) || warn ? gdRed : gdInk
+    );
+    return hit ? (on ? "피해 없음" : "피격") : warn ? "경고" : "접근";
+  }
+];
+const guxDark = "#0c1c2b", guxWhite = "#f7fff9", guxMint = "#66ffdf", guxRed = "#ff5437";
+let guxVista;
+
+function guxCanyon() {
+  if (!guxVista) {
+    const sky = shade(0, 200, "#327391", "#ffd699");
+    sky.addColorStop(0.55, "#b8dfd7");
+    box(0, 0, 480, 300, sky);
+    const glow = c.createRadialGradient(324, 86, 21, 324, 86, 154);
+    glow.addColorStop(0, "#ffe8afdd");
+    glow.addColorStop(1, "#ffe2a400");
+    box(0, 0, 480, 220, glow);
+    oval(324, 86, 27, 27, "#fffad6");
+    for (let i = 1; i < 22; i++) {
+      const x = (i * 109) % 480, y = 40 + 44 * Math.sin(i * 6.8);
+      path([x - 64, y + 4, x, y, x + 14, y + 2, x + 60, y + 3], "#fff4cf51");
+    }
+    path([0, 130, 60, 59, 87, 88, 107, 81, 183, 123, 228, 104, 246, 106, 292, 141, 355, 105, 387, 88, 480, 134, 480, 225, 0, 225], "#879fa1");
+    for (const [x, y, w, side] of [[187, 96, 31, 1], [340, 118, 29, -1], [128, 62, 54, 1], [382, 77, 48, -1], [17, 37, 89, 1], [491, 31, 61, -1]]) {
+      local(x, y, () => {
+        c.scale(side * w / 50, 1);
+        const rock = shade(0, 148, "#325368", "#71919a");
+        path([-58, 200, -42, 35, -33, 29, -30, 4, 5, 0, 24, 5, 26, 29, 32, 34, 36, 75, 49, 82, 63, 210], rock);
+        path([5, 0, 24, 5, 26, 29, 32, 34, 36, 75, 49, 82, 54, 145, 28, 98, 22, 48, 16, 44], "#ffc48599");
+        for (let i = 0; i < 8; i++) {
+          const u = i * 6 - 26, v = 8 + (i * 31) % 23;
+          path([u, v, u + 5, v - 2, u + 7, v + 52, u + 2, v + 89], "#162f422e");
+        }
+      });
+    }
+    box(0, 94, 480, 126, shade(94, 212, "#f8ddb100", "#f6d7a7"));
+    for (const [x, h] of [[212, 63], [369, 85], [444, 129], [65, 149]]) {
+      const y = 195 - h;
+      path([x - 8, 202, x - 2, y, x + 2, y, x + 8, 202], "#304c58");
+      path([x - 12, y + 14, x + 14, y + 14, x + 4, y + 20, x - 6, y + 20, x - 12, y + 14], "#263e4e", 2);
+      box(x, y - 15, 1.8, 19, "#354f58");
+      oval(x, y - 14, 2.5, 2.5, "#ff784e");
+      for (const j of [0, 5]) {
+        c.beginPath();
+        c.moveTo(x - 11, y + 14 + j);
+        c.quadraticCurveTo(x - 48, y + 38 + j, x - 110, y - 9 + j);
+        c.strokeStyle = "#294556";
+        c.lineWidth = 1;
+        c.stroke();
+      }
+    }
+    path([0, 146, 61, 167, 127, 156, 220, 187, 291, 193, 376, 171, 432, 164, 480, 131, 480, 300, 0, 300], "#294552");
+    path([238, 183, 306, 183, 529, 300, -40, 300], shade(183, 300, "#86a3a4", "#233645"));
+    for (const side of [-1, 1]) {
+      const a = 272 + side * 33, b = 272 + side * 236;
+      path([a, 183, b, 300], "#172e3c", 8);
+      path([a, 183, b, 300], "#ffbd62", 2);
+      path([272 + side * 9, 183, 272 + side * 75, 300], "#293e48", 2);
+      for (let i = 0; i < 7; i++) {
+        const k = (i / 7) ** 2, y = 183 + k * 117, x = mix(a, b, k), h = 6 + k * 45;
+        box(x - 3 - 6 * k, y - h, 6 + 12 * k, h, "#172f40");
+        box(x - 3 - 6 * k, y - h, 6 + 12 * k, h * 0.21, "#ffcb7a");
+        path([272, y, x, y], "#19364799", 1 + k);
+      }
+    }
+    const layer = document.createElement("canvas");
+    layer.width = 960;
+    layer.height = 600;
+    const ctx = layer.getContext("2d");
+    ctx.filter = "blur(2.7px)";
+    ctx.drawImage(c.canvas, -6, -4, 972, 608);
+    guxVista = layer;
+  }
+  c.drawImage(guxVista, 0, 0, 480, 300);
+}
+
+function guxHealth(hp) {
+  box(-54, -15, 108, 30, guxDark, 6);
+  path([-45, 0, -33, 0, -39, 0, -39, -6, -39, 6], guxWhite, 3.8);
+  for (let j = 0; j < 10; j++) {
+    box(-25 + j * 7.3, -7, 5.6, 14, j * 10 >= hp ? "#384755" : hp > 30 ? guxMint : guxRed, 1);
+  }
+}
+
+function guxPilot(hp) {
+  const shell = shade(-77, -18, "#fff5cd", "#819fae");
+  path([-106, 154, -92, 47, -54, 9, 12, -4, 67, 33, 91, 152], guxDark);
+  path([48, 23, 74, 38, 91, 74, 86, 111, 64, 113, 39, 80], "#45637b");
+  path([38, 32, 57, 24, 74, 32, 87, 63, 76, 71, 60, 69], shell);
+  path([57, 24, 74, 32, 87, 63, 80, 66, 68, 37], "#ffe6a3");
+  path([65, 41, 72, 45, 77, 58, 70, 54], "#ee6035");
+  box(-34, -75, 82, 92, guxDark, 32);
+  box(-30, -80, 78, 83, shell, 32);
+  box(-28, -67, 77, 61, "#3f5a70", 24);
+  box(-31, -73, 66, 57, shell, 21);
+  path([-30, -48, -17, -57, 14, -57, 26, -50, 21, -30, -13, -26, -28, -32], "#476477");
+  path([-22, -44, 14, -47, 14, -40, -21, -37], guxDark);
+  path([-14, -43, 7, -45], guxMint, 2.5);
+  box(31, -61, 21, 42, guxDark, 8);
+  box(35, -57, 12, 34, "#ec8643", 5);
+  box(39, -54, 8, 27, "#ffc778", 4);
+  path([-26, -64, -13, -75, 18, -76, 32, -69], "#fff3c1", 3);
+  path([-48, -10, -29, -17, 16, -9, 43, -16, 49, 2, 28, 22, -44, 14], "#a92e2c");
+  path([-44, -11, -24, -16, 14, -9, 43, -16, 34, -2, -6, 4], "#ff693a");
+  path([-40, -5, -89, 17, -127, 13, -84, 33, -37, 19], "#e1472e");
+  box(-74, -49, 5, 87, guxDark, 2);
+  box(-74, -49, 5, 8, "#ffad54", 2);
+  box(-81, 4, 134, 135, guxDark, 20);
+  box(-76, 8, 124, 120, "#648198", 15);
+  box(-73, 14, 116, 105, "#233b50", 12);
+  box(-65, 21, 101, 29, "#122534", 6);
+  for (let j = 0; j < 4; j++) box(-54, 68 + 8 * j, 75, 4, guxDark, 2);
+  for (const x of [-69, 26]) box(x, 60, 10, 45, "#8298a0", 3);
+  if (hp != null) local(-14, 36, () => guxHealth(hp));
+}
+
+function guxScene(t, hp = 100, attached = false, close = false) {
+  c.lineCap = c.lineJoin = "round";
+  guxCanyon();
+  const sway = Math.sin(t * 3.2);
+  local(close ? 185 + 31 * sway : 102 + 6 * sway, (close ? 153 : 192) + 4 * Math.sin(t * 6.4),
+    () => guxPilot(attached ? hp : null), 0.04 * sway, close ? 1.33 : 1);
+  box(0, 0, 480, 68, shade(0, 68, "#061929ad", "#06192900"));
+  box(0, 243, 480, 57, shade(243, 300, "#06192900", "#06192999"));
+  if (!attached) local(75, 33, () => guxHealth(hp));
+  for (let i = -6; i <= 6; i++) {
+    const x = 270 + i * 15;
+    box(x, 19, 1.5, i % 3 ? 4 : 8, "#ffffffc9");
+  }
+  text("N", 270, 39, 13, guxWhite);
+  path([265, 12, 275, 12, 270, 18], guxMint);
+  for (let j = 0; j < 3; j++) {
+    const x = 383 + j * 34;
+    path([x, 252, x + 15, 267, x, 282, x - 15, 267], "#0d2130ce");
+    path([x, 252, x + 15, 267, x, 282, x - 15, 267, x, 252], j ? "#b7c9d5" : guxMint, 1.4);
+    if (j === 0) path([x + 2, 258, x - 5, 268, x, 268, x - 2, 276, x + 6, 265, x, 265], guxMint);
+    if (j === 1) path([x - 5, 267, x + 5, 267, x, 267, x, 262, x, 272], guxWhite, 2.5);
+    if (j === 2) ring(x, 267, 5, guxWhite, 2);
+  }
+}
+
+function guxScout(x, y, t) {
+  local(x, y, () => {
+    for (const side of [-1, 1]) {
+      c.save();
+      c.scale(side, 1);
+      path([9, -7, 46, -22, 39, 1, 16, 10], guxDark);
+      path([21, -9, 46, -22, 37, -8, 25, -3], "#ffe3ac");
+      path([24, 2, 39, -4, 36, 2, 25, 7], guxRed);
+      path([26, 7, 35, 4, 30, 15 + 3 * Math.sin(15 * t)], "#ffdb8e");
+      c.restore();
+    }
+    oval(0, 0, 23, 23, guxDark);
+    ring(0, 0, 20, "#95aab5", 2);
+    ring(0, 0, 14, guxRed, 5);
+    oval(0, 0, 7, 7, "#ffab62");
+    path([-7, -49, 7, -49, 0, -40], guxRed);
+  }, 0.1 * Math.sin(3 * t));
+}
+
+function guxSight(x, y, locked = false) {
+  const col = locked ? guxMint : guxWhite;
+  for (const [color, w] of [["#0a1a2caa", 5], [col, 2.5]]) {
+    for (let j = 0; j < 4; j++) local(x, y, () => {
+      ring(0, 0, 27, color, w, 0.13);
+      path([10, -25, 15, -36], color, w);
+    }, (j / 4 - 0.065) * tau);
+    oval(x, y, w * 0.95, w * 0.95, color);
+  }
+}
+
 P.hud = [
   3.4,
   (t, on) => {
-    landscape(48 * t);
-    const x = 96 + 250 * ease(t, 0.4, 4.5),
-      y = 220 + 4 * Math.sin(t * 13);
-    ledge(0, 220, 480);
-    bot(x, y, Math.sin(t * 13), 0, 2);
-    box(x - 46, y - 82, 67, 48, ink, 10);
-    box(x - 40, y - 75, 55, 34, panel, 6);
-    const hp = t < 1.55 ? 100 : t < 2.75 ? 65 : 30;
-    if (on) meter(x - 36, y - 66, 47, hp / 100, orange, 15);
-    else health(hp);
-    for (const at of [1.55, 2.75]) if (t >= at && t < at + 0.44) burst(x, y - 62, 85, (t - at) / 0.44);
-    text(on ? "장비에 붙은 게이지" : "화면에 고정된 게이지", 240, 266, 21, paper);
+    const hp = t < 1.55 ? 100 : t < 2.75 ? 60 : 30;
+    guxScene(t, hp, on, true);
+    for (const at of [1.55, 2.75]) {
+      if (t < at || t >= at + 0.5) continue;
+      const impact = c.createRadialGradient(240, 150, 70, 240, 150, 260);
+      impact.addColorStop(0, "#ff452400");
+      impact.addColorStop(1, "#ff4926c9");
+      c.globalAlpha = 1 - ease(t, at, at + 0.5);
+      box(0, 0, 480, 300, impact);
+    }
     return "체력 " + hp;
   }
 ];
@@ -381,26 +659,22 @@ P.safearea = [
 P.offscreen = [
   2.3,
   (t, on) => {
-    const x = 767 - t * 99,
-      y = 140 - 62 * Math.sin(1.8 * t);
-    landscape();
-    ledge(0, 230, 480);
-    bot(169, 230);
-    drone(x, y);
-    if (on && x > 480) {
-      const v = 186 + ((y - 186) * 276) / (x - 169);
-      local(
-        445,
-        v,
-        () => {
-          path([-15, -20, 20, 0, -15, 20, -8, 0], ink);
-          path([-10, -14, 15, 0, -10, 14, -5, 0], orange);
-        },
-        Math.atan2(y - 186, x - 169)
-      );
-      pill(Math.round((x - 480) / 10) + " m", 396, v - 38);
+    const x = 806 - 106 * t, y = 125 - 38 * Math.cos(2.45 * t);
+    guxScene(t);
+    guxSight(268, 146);
+    if (x < 528) guxScout(x, y, t);
+    if (on && x >= 528) {
+      const angle = Math.atan2(y - 146, x - 268), v = 146 + Math.tan(angle) * 171;
+      const distance = Math.ceil((x - 268) / 14);
+      local(439, v, () => {
+        path([-27, -29, 27, 0, -27, 29, -15, 0], guxDark);
+        path([-23, -25, 22, 0, -23, 25, -13, 0], guxRed);
+        path([-12, -13, 10, 0, -12, 13], guxWhite, 4);
+      }, angle, mix(0.6, 1.2, clamp((806 - x) / 278)));
+      box(346, v - 15, 63, 30, "#0c1c2be6", 6);
+      text(distance + " m", 377, v + 1, 17, guxWhite);
     }
-    return x > 480 ? "화면 밖" : "진입";
+    return x >= 528 ? "화면 밖" : "진입";
   }
 ];
 export function drone(x, y, angle = 0) {
@@ -425,17 +699,12 @@ function reticle(x, y) {
 P.assist = [
   3.52,
   (t, on) => {
-    landscape();
-    const u = ease(t, 0.3, 4.1),
-      x = 195 + 112 * u,
-      y = 126 + 34 * Math.cos(4 * u);
-    const pull = on * ease(u, 0.3, 0.6);
-    drone(x, y);
-    reticle(mix(49 + 383 * u, x, pull), mix(140, y, pull));
-    box(0, 225, 480, 75, ink);
-    text("스틱 입력", 89, 261, 21, paper);
-    meter(163, 255, 262, u);
-    return pull > 0.8 ? "표적 추적" : "이동";
+    const u = ease(t, 0.3, 4.1), x = 222 + 80 * u, y = 136 + 19 * Math.cos(4 * u);
+    const pull = on * ease(u, 0.35, 0.61);
+    guxScene(t);
+    guxScout(x, y, t);
+    guxSight(mix(115 + 301 * u, x, pull), mix(146, y, pull), pull > 0.95);
+    return pull > 0.95 ? "표적 추적" : "이동";
   }
 ];
 P.magnet = [
@@ -562,33 +831,84 @@ P.redundant = [
     return fade === 0 ? "색 구분" : fade < 1 ? "색 변화" : on ? "모양으로 구분" : "구분 불가";
   }
 ];
+const gpMint = "#63f6cf", gpOrange = "#ffad58", gpInk = "#0d141d", gpSteel = "#9db7cd";
+function gpLabel(str, x, y, color, size = 15, align = "center") {
+  c.fillStyle = color;
+  c.textBaseline = "middle";
+  c.textAlign = align;
+  c.font = `600 ${size}px Menlo, Consolas, monospace`;
+  c.fillText(str, x, y);
+}
+export function gpOverlay(view, settings, metric, value, warn) {
+  const accent = warn ? gpOrange : gpMint;
+  box(0, 0, 480, 37, gpInk);
+  box(0, 254, 480, 46, gpInk);
+  box(15, 13, 10, 10, gpMint);
+  gpLabel(view, 35, 19, "#edf6ff", 16, "left");
+  gpLabel(settings, 464, 19, gpSteel, 15, "right");
+  gpLabel(metric, 16, 277, gpSteel, 17, "left");
+  gpLabel(value, 464, 277, accent, 20, "right");
+  for (const [dx, dy, color] of [[22, 6, "#ff7e79"], [0, -23, gpMint], [-15, 10, "#76aeff"]]) {
+    path([34, 229, 34+dx, 229+dy], color, 2);
+    oval(34+dx, 229+dy, 3, 3, color);
+  }
+}
+function gpOrb(x, y, r, color) {
+  oval(x, y, r, r, "#1a3541");
+  c.strokeStyle = color;
+  c.lineWidth = 1.5;
+  c.stroke();
+  for (const f of [-0.6, 0, 0.6]) {
+    c.beginPath();
+    c.ellipse(x, y+f*r, r*Math.sqrt(1-f*f), r*0.19, 0, 0, tau);
+    c.stroke();
+  }
+  for (const a of [-0.35, 0.35]) {
+    c.beginPath();
+    c.ellipse(x, y, r*0.38, r, a, 0, tau);
+    c.stroke();
+  }
+}
 P.objectpool = [
-  3.4,
+  3.22,
   (t, on) => {
-    grid();
-    text("총알 발사", 240, 40, 22, paper);
-    const shots = Math.max(0, Math.min(8, Math.floor((t - 0.5) / 0.3) + 1));
-    const slots = on ? 4 : 8;
-    for (let i = 0; i < slots; i++) {
-      const x = on ? 120 + i * 80 : 66 + i * 49;
-      const w = on ? 60 : 38;
-      let live = false;
-      if (on) {
-        for (let k = shots - 1; k >= 0; k--) {
-          if (k % 4 === i) {
-            live = t - (0.5 + 0.3 * k) < 0.7;
-            break;
-          }
-        }
-      } else live = i < shots;
-      box(x - w / 2, 96, w, 56, live ? orange : "#3b443e", 8);
+    box(0, 0, 480, 300, shade(37, 254, "#101a27", "#273d50"));
+    for (let i = -18; i <= 18; i++) path([240+i*19, 37, 240+i*69, 254], "#44617b", 0.8);
+    for (let i = 0; i <= 12; i++) {
+      const y = 37 + 217 * i / (36 - 2*i);
+      path([0, y, 480, y], "#44617b", 0.8);
     }
-    const gc = !on && t > 2.8;
-    if (gc) text("GC 멈춤", 240, 178, 20, orange);
-    box(60, 205, 360, 58, ink, 9);
-    text("새로 할당", 150, 234, 19, paper);
-    text((on ? Math.min(shots, 4) : shots) + "회", 340, 234, 21, orange);
-    return gc ? "프레임 멈춤" : shots ? "발사 " + shots : "대기";
+    const shots = Math.max(0, Math.min(8, Math.floor((t-0.4)/0.38)+1));
+    const active = new Set();
+    for (let i = 0; i < shots; i++) {
+      const f = (t-0.4-i*0.38)/1.32;
+      if (f >= 1) continue;
+      const x = 44 + f*396, y = 122 - Math.sin(f*Math.PI)*34;
+      const id = on ? i%4 : i;
+      active.add(id);
+      oval(x, 152, 24, 6, "#050c1880");
+      path([x, y+21, x, 152], gpSteel, 1);
+      c.strokeStyle = gpMint;
+      c.lineWidth = 1;
+      c.strokeRect(x-21, y-21, 42, 42);
+      gpOrb(x, y, 17, gpMint);
+      gpLabel("#0"+(id+1), x, y-32, "#edf6ff");
+    }
+    for (let i = 0; i < 8; i++) {
+      const x = 92+i*48, allocated = i < (on ? 4 : shots);
+      const color = !allocated ? "#486177" : active.has(i) ? gpMint : on ? gpSteel : gpOrange;
+      box(x-21, 181, 42, 57, gpInk);
+      c.strokeStyle = color;
+      c.lineWidth = 1.5;
+      c.strokeRect(x-21, 181, 42, 57);
+      if (allocated) {
+        if (active.has(i) || on) gpOrb(x, 200, 11, color);
+        else for (const sign of [-1, 1]) path([x-8,200-8*sign,x+8,200+8*sign], color, 2);
+        gpLabel("0"+(i+1), x, 226, color);
+      }
+    }
+    gpOverlay("OBJECTS", "LIVE " + active.size + "  /  POOL " + (on ? 4 : 0), "RUNTIME ALLOC", on ? "0" : String(shots), !on && shots);
+    return shots ? "발사 " + shots + "회" : "대기";
   }
 ];
 P.deltatime = [

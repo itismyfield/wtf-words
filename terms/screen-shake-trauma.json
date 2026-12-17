@@ -1,37 +1,37 @@
 {
-  "id": "screen-shake-trauma",
-  "term": "Screen shake trauma",
-  "ko": "화면 흔들림 트라우마",
-  "field": "game-direction",
-  "summary": "타격마다 trauma 값을 누적하고 그 제곱에 비례해 화면 흔들림 강도를 정하는 카메라 기법.",
-  "without": "타격마다 같은 강도로 무작위로 흔들어 약타와 강타가 구분되지 않는다. 연타가 겹치면 화면이 불규칙하게 튈 뿐이다.",
-  "with": "약타는 trauma 0.2, 강타는 0.5를 더하고 시간에 따라 줄인다. 흔들림이 trauma²에 비례하므로 강한 타격만 크게 흔들린다.",
-  "prompt": "피격 카메라에 Screen shake trauma를 써서 강타는 0.5, 약타는 0.2를 더하고 흔들림은 trauma²로 계산하고 끄기 토글도 넣어 줘.",
-  "source": "가붕이",
-  "added": "2026-12-04",
-  "related": [
-    "hitstop",
-    "impact-frame",
-    "contact-frame"
-  ],
-  "anim": {
-    "preset": "trauma",
-    "params": {
-      "hits": 4,
-      "power": [
-        0.2,
-        0.2,
-        0.2,
-        0.5
-      ]
-    },
-    "without": {
-      "shake": "flat",
-      "caption": "약타와 강타가 같은 강도로 흔들린다"
-    },
-    "with": {
-      "shake": "trauma",
-      "caption": "누적 trauma²에 비례해 강타만 크게 흔들린다"
-    }
+ "id": "screen-shake-trauma",
+ "term": "Screen shake trauma",
+ "ko": "화면 흔들림 트라우마",
+ "field": "game-direction",
+ "summary": "맞을 때마다 trauma 값을 쌓고 그 값의 제곱만큼 화면을 흔드는 카메라 기법이에요.",
+ "without": "약하게 치든 세게 치든 똑같이 흔들려요. 연타가 겹치면 화면이 그냥 정신없이 튀고요.",
+ "with": "약타에 0.2, 강타에 0.5를 더하고 시간이 지나면 빼 줘요. 제곱으로 흔드니까 센 한 방만 크게 흔들리죠.",
+ "prompt": "피격 카메라에 Screen shake trauma를 써서 강타는 0.5, 약타는 0.2를 더하고 흔들림은 trauma²로 계산하고 끄기 토글도 넣어 줘.",
+ "source": "가붕이",
+ "added": "2026-12-04",
+ "related": [
+  "hitstop",
+  "impact-frame",
+  "contact-frame"
+ ],
+ "anim": {
+  "preset": "trauma",
+  "params": {
+   "hits": 4,
+   "power": [
+    0.2,
+    0.2,
+    0.2,
+    0.5
+   ]
+  },
+  "without": {
+   "shake": "flat",
+   "caption": "약타와 강타가 같은 강도로 흔들린다"
+  },
+  "with": {
+   "shake": "trauma",
+   "caption": "누적 trauma²에 비례해 강타만 크게 흔들린다"
   }
+ }
 }
