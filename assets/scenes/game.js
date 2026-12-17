@@ -339,7 +339,121 @@ function hazard(t, on, kind) {
 }
 P.window = [2.68, (t, on) => hazard(t, on, "roll")];
 P.oneshot = [3.44, (t, on) => hazard(t, on, "hp")];
-P.telegraph = [2.42, (t, on) => hazard(t, on, "warn")];
+export const gdInk = "#233f59",
+  gdPaper = "#fff9e5",
+  gdRed = "#e25436",
+  gdSea = "#107e84";
+let gdSheet;
+export function gdPlan() {
+  if (!gdSheet) {
+    gdSheet = document.createElement("canvas");
+    gdSheet.width = 960;
+    gdSheet.height = 600;
+    const ctx = gdSheet.getContext("2d");
+    ctx.fillStyle = "#f5eed7";
+    ctx.fillRect(0, 0, 960, 600);
+    let seed = 27;
+    for (let i = 0; i < 48000; i++) {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+      ctx.fillStyle = i % 2 ? "#6c552815" : "#ffffff6a";
+      ctx.fillRect(seed % 960, (seed >>> 12) % 600, 3, 1);
+    }
+    for (let i = 0; i < 24; i++) {
+      ctx.fillStyle = i % 5 ? "#477e9228" : "#477e9244";
+      ctx.fillRect(i * 40, 0, 1, 600);
+      ctx.fillRect(0, i * 40, 960, 1);
+    }
+  }
+  c.drawImage(gdSheet, 0, 0, 480, 300);
+  for (const x of [20, 460])
+    for (const y of [20, 280]) {
+      path([x - 9, y, x + 9, y], gdInk, 1.2);
+      path([x, y - 9, x, y + 9], gdInk, 1.2);
+      ring(x, y, 5, gdInk, 1);
+    }
+  for (let x = 40; x <= 440; x += 10) box(x, 18, 1, x % 50 ? 3 : 7, "#486a7f99");
+  c.lineJoin = "round";
+}
+export function gdWall(x, y, w, h) {
+  box(x + 5, y + 9, w, h, "#23476630");
+  box(x - 1.5, y - 1.5, w + 3, h + 8, gdInk);
+  box(x, y, w, h, "#a3b9bb");
+  for (let i = 0; i < w + h; i += 7) {
+    path([x + Math.max(0, i - h), y + Math.min(i, h), x + Math.min(i, w), y + Math.max(0, i - w)], "#527183", 1.2);
+  }
+  box(x, y, w, 2, "#e8f2e9");
+  for (let i = 16; i < w; i += 40) box(x + i, y + h + 1, 3, 3, "#a3b9bb");
+}
+export function gdPawn(x, y, red = false, size = 1, tilt = 0) {
+  const base = red ? "#ae342b" : "#085669",
+    mid = red ? gdRed : gdSea,
+    top = red ? "#ff9163" : "#54cbbf";
+  local(
+    x,
+    y,
+    () => {
+      oval(8, 6, 29, 12, "#233f5933");
+      oval(0, 0, 25, 13, gdInk);
+      oval(0, -3, 23, 11, gdPaper);
+      oval(0, -4, 20, 9, base);
+      path([-20, -5, -9, -23, 9, -23, 20, -5], gdInk);
+      path([-17, -5, -7, -23, 7, -23, 17, -5], mid);
+      oval(0, -6, 17, 6, mid);
+      path([-14, -6, -7, -18, -3, -16, -8, -4], top);
+      oval(0, -28, 18, 18, gdInk);
+      oval(0, -28, 15.5, 15.5, base);
+      oval(-1, -30, 14, 13, mid);
+      oval(-5, -34, 8, 7, top);
+      oval(-8, -36, 3, 2.5, gdPaper);
+      path([0, -29, 8, -26, 0, -23], gdPaper, 2.6);
+    },
+    tilt,
+    size
+  );
+}
+export function gdRoute(x, y, end, color = gdSea) {
+  const d = Math.sign(end - x);
+  c.setLineDash([7, 5]);
+  path([x, y, end - 8 * d, y], color, 3);
+  c.setLineDash([]);
+  path([end, y, end - 15 * d, y - 8, end - 12 * d, y, end - 15 * d, y + 8], color);
+}
+export function gdNote(label, x, y, color = gdInk) {
+  text(label, x, y, 18, color, 750);
+}
+P.telegraph = [
+  2.42,
+  (t, on) => {
+    const elapsed = t - 2.6,
+      warn = on && t >= 2 && elapsed < 0,
+      hit = elapsed >= 0;
+    const dodge = on ? ease(t, 2.12, 2.6) : 0;
+    gdPlan();
+    for (const x of [40, 340]) for (const y of [40, 220]) gdWall(x, y, 100, 20);
+    for (const x of [40, 420]) for (const y of [62, 180]) gdWall(x, y, 20, 37);
+    for (const r of [47, 80]) ring(240, 150, r, "#385f7644", 1.5);
+    for (const x of [152, 328]) path([x, 150, x + (x < 240 ? 16 : -16), 150], gdInk, 2);
+    if (warn || (hit && elapsed < 0.54)) {
+      oval(240, 150, 80, 80, hit ? "#e8593288" : "#f77b4e47");
+      ring(240, 150, 80, gdRed, 3);
+      ring(240, 150, 72, gdRed, 6, warn ? clamp((t - 2) / 0.6) : 1);
+      for (let i = 0; i < 8; i++) local(240, 150, () => path([-6, -63, 0, -54, 6, -63], gdRed), (i * tau) / 8);
+      if (warn) {
+        if (dodge > 0.27) text("!", 240, 150, 38, gdRed, 900);
+        gdRoute(259, 150, 396);
+      } else star(240, 150, 55, gdRed, 9);
+    }
+    gdPawn(240, 81 + 26 * (ease(t, 2.53, 2.6) - ease(t, 2.66, 2.97)), true, 1.12);
+    gdPawn(240 + 131 * dodge, 164 - 16 * Math.sin(dodge * Math.PI), false, 1, hit && !on ? -1.14 : 0);
+    gdNote(
+      hit ? (on ? "회피 성공" : "피해 −35") : warn ? "공격 범위" : "대기",
+      240,
+      269,
+      (hit && !on) || warn ? gdRed : gdInk
+    );
+    return hit ? (on ? "피해 없음" : "피격") : warn ? "경고" : "접근";
+  }
+];
 P.hud = [
   3.4,
   (t, on) => {
