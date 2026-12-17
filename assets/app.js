@@ -577,13 +577,14 @@ import * as viz from "./viz.js";
 
   fetch("data/manifest.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("manifest " + r.status); return r.json(); }).then(async (m) => {
     M = m; L.w = window.innerWidth;
+    viz.configure(m.scenes);
     FIELDS = m.fields.map(({ id, ko, en }) => ({ id, ko, en }));
     const recent = await getJSON("recent.json");
     const rows = recent.map((a) => addRow(a[0], a.slice(1)));
     $("#stats").innerHTML = "<div><dt>용어</dt><dd>" + M.total.toLocaleString("ko-KR") + "</dd></div><div><dt>분야</dt><dd>" + FIELDS.length + "</dd></div><div><dt>마지막 추가</dt><dd>" + esc(M.last.slice(5).replace("-", ".")) + "</dd></div>";
+    await route();
     renderFeature(rows[0]);
     fieldChips($("#fieldChips"), state.field, "data-lf");
-    route();
     buildModel();
   }).catch((err) => {
     listEl.innerHTML = '<p class="empty">용어 데이터를 불러오지 못했어요. 정적 서버로 열어 주세요. 로컬이라면 먼저 <code>node scripts/build.mjs</code>를 돌려야 해요.</p>';

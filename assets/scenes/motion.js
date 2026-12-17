@@ -1538,3 +1538,6 @@ export function gdirWeight(t, on) {
   gdirFrame();
   return step === 0 ? "준비" : step < 1 ? "한 발 들기" : "착지";
 }
+P.weight = [2.32, gdirWeight];
+P.silhouette = [3.2, gdirSilhouette];
+P.occlusion = [2.6, gdirOcclusion];
