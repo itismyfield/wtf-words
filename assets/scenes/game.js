@@ -591,3 +591,26 @@ P.objectpool = [
     return gc ? "프레임 멈춤" : shots ? "발사 " + shots : "대기";
   }
 ];
+// 30FPS와 120FPS 두 줄이 같은 시간에 가는 거리를 비교한다.
+P.deltatime = [
+  1.6,
+  (t, on, p) => {
+    grid();
+    text("달리기 4초", 240, 36, 21, paper);
+    const lanes = [
+      ["30 FPS", 1],
+      ["120 FPS", 4]
+    ];
+    for (const [i, [label, speed]] of lanes.entries()) {
+      const y = 92 + i * 78;
+      text(label, 86, y - 26, 19, light);
+      box(60, y, 360, 4, muted, 2);
+      const v = p.scaled ? clamp(t / 4) : clamp((t / 4) * speed);
+      box(60 + 330 * v, y - 22, 30, 36, v >= 1 ? orange : paper, 6);
+      if (v >= 1) text("도착", 405, y - 40, 19, orange);
+    }
+    box(60, 232, 360, 44, ink, 9);
+    text(p.scaled ? "이동 = 속도 × 프레임 간격" : "이동 = 프레임마다 +2", 240, 254, 20, paper);
+    return p.scaled ? (t >= 4 ? "동시에 도착" : "같은 속도") : t >= 1 ? "120 FPS가 4배 빠름" : "달리는 중";
+  }
+];
