@@ -166,55 +166,38 @@ function gdirPaintStage() {
     path([x, y, x + 8, y - 4, x + 3, y], i % 3 ? gdirFire : gdirGold);
   }
 }
-const gdirBlue = {
-  cloth: "#f1faff",
-  fold: "#88b4da",
-  dark: "#384b86",
+const gdirVolt = {
+  cloth: "#ffe82c",
+  fold: "#f59410",
+  dark: "#202543",
   skin: "#ffba89",
   shadow: "#c36a50",
-  hair: "#282039",
-  shine: "#584469",
-  belt: "#e94325"
+  hair: "#104378",
+  shine: "#18c6dc",
+  accent: "#20edfc"
 };
-const gdirRed = {
-  cloth: "#ff6845",
-  fold: "#be3341",
-  dark: "#652745",
-  skin: "#df8758",
-  shadow: "#944138",
-  hair: "#24182c",
-  shine: "#63354b",
-  belt: "#ffc04a"
-};
-function gdirFace(suit, hurt) {
+function gdirFace(suit) {
   const { skin, shadow, hair, shine } = suit;
   gdirShape("M-11-5L-14 15L-2 24L8 11L8 2Z", shadow, 3);
   gdirShape("M-13-6Q-14-21 4-19Q18-19 18-6L17-2L21 4L18 5L16 13Q14 17 10 16L-1 11L-10 2Z", skin, 2.5);
   gdirShape("M-10-6L17-10L17-5L9-6L3 3L1 8L9 15L-1 11L-11 1Z", shadow);
-  if (suit === gdirBlue) {
-    gdirShape(
-      "M-12 9L-19 4L-16 2L-23-5L-19-6L-25-15L-15-14L-19-23L-6-20L-3-26L4-22Q18-24 24-15L18-16L21-10L13-13L7-6L6-13L-2-4L-4 3L-8 1Z",
-      hair,
-      3
-    );
-    gdirShape("M-22-14L-12-13L-16-21L-6-18L-3-23L5-20L-2-19L-8-15L-12-17L-10-11Z", gdirRim);
-    gdirShape("M-13-11L0-18L13-18L2-15L-7-8L-6-12Z", shine);
-    gdirShape("M-16-5L-31-8L-53-2L-38-2L-25-4L-14 0Z", gdirFire, 1.8);
-    gdirShape("M-16-5Q-29-3-39 11L-30 8L-14-1Z", "#dd3f26", 1.8);
-    gdirShape("M-18-7L-2-9L-5-5L-17-2Z", gdirFire);
-  } else {
-    gdirShape("M-12 8Q-25 3-20-9Q-26-18-15-21Q-11-30-2-25Q5-30 11-23Q22-25 21-15Q26-7 16-9L10-12L2-9L-4 2Z", hair, 3);
-    gdirShape("M-18-10Q-24-17-13-19Q-11-26-3-23Q1-27 7-22L-1-20L-6-16L-11-18Z", shine);
-    gdirShape("M-18-10Q-24-17-13-19Q-11-26-3-23L-11-20L-12-17Z", gdirRim);
-    gdirShape("M1 6L9 11L16 10L16 14Q14 19 8 16L1 11Z", hair);
-  }
-  gdirShape("M-3 1Q-8-7-10-2Q-11 4-4 6", skin, 1.6);
-  path([-8, -1, -5, 1, -6, 3], shadow, 1.35);
-  if (hurt > 0.18) path([8, -3, 15, 0, 8, 1], gdirInk, 1.8);
-  else {
-    gdirShape("M7-3L16-2L14 1L10 1Z", "#fff9df");
-    oval(14, -1, 1.5, 2.1, gdirInk);
-  }
+  gdirShape(
+    "M-14 11L-24 14L-20 6L-29 8L-26-2L-37-3L-27-10L-39-16L-22-18Q-15-30-1-28L-4-34L11-29Q24-28 29-16L23-18L25-10L16-14L6-3L7-13L-4-2Z",
+    hair,
+    3
+  );
+  gdirShape("M-35-15L-20-17Q-6-32 13-24L-3-21L-13-14L-7-20L-22-11Z", shine);
+  gdirShape("M-34-15L-21-17Q-13-29 1-26L-13-21L-19-15Z", gdirRim);
+  gdirShape("M-3-32L12-28Q23-26 27-17L15-21L12-17L7-9L8-18L16-23L8-24Z", shine);
+  gdirShape("M-7-26Q-23-22-19 0L-11-1Q-15-16 1-25Z", gdirInk, 2);
+  path([-16, -10, -14, -18, -7, -24], suit.cloth, 2.8);
+  oval(-10, -1, 11, 13, gdirInk);
+  oval(-11, -2, 8, 10, suit.cloth);
+  oval(-12, -2, 5.5, 7, suit.dark);
+  path([-15, -4, -15, 0, -12, -6, -12, 2, -9, -3, -9, 0], suit.accent, 1.45);
+  path([-20, -1, -20, -6, -15, -12], gdirRim, 2);
+  gdirShape("M7-3L16-2L14 1L10 1Z", "#fff9df");
+  oval(14, -1, 1.5, 2.1, gdirInk);
   path([6, -6, 15, -3], gdirInk, 2.2);
   path([11, 8, 17, 7], gdirInk, 1.65);
 }
@@ -232,124 +215,377 @@ function gdirLimb(x, y, endX, endY, width, base, lightSide, edge) {
   );
 }
 function gdirLeg(suit, kneeX, kneeY, footX, footY, front) {
-  const base = front ? "#20203e" : "#171a34",
-    hi = front ? "#494575" : "#34345d";
-  gdirLimb(0, 0, kneeX, kneeY, 29, base, hi, gdirRim);
-  gdirLimb(kneeX, kneeY, footX, footY - 11, 22, base, hi, gdirRim);
+  const base = front ? "#191a32" : "#14142b",
+    hi = "#394063";
+  gdirLimb(0, 0, kneeX, kneeY, 33, base, hi, gdirRim);
+  gdirLimb(kneeX, kneeY, footX, footY - 11, 23, base, hi, gdirRim);
+  local(
+    kneeX * 0.73,
+    kneeY * 0.73,
+    () => {
+      gdirShape("M-14-11L11-12L14 9L-13 10Z", hi, 2.5);
+      gdirShape("M-13-11L11-12L11-6L-11-4Z", suit.dark, 1.6);
+      path([-10, -8, 1, -9], suit.accent, 2);
+      if (front) path([7, -7, 8, 5], suit.cloth, 3.5);
+    },
+    front ? -0.28 : 0.31
+  );
   local(footX, footY, () => {
-    gdirShape("M-10-16L6-16L11-10Q23-8 22-2L18 0H-12L-13-6Z", suit.dark, 3);
-    gdirShape("M-9-14L6-14L8-10L-6-7Z", suit.cloth);
-    path([-11, -3, 19, -3], suit.belt, 3);
-    path([4, -10, 11, -7], gdirRim, 2);
+    gdirShape("M-14-19L5-21L12-11Q26-10 25-1L19 2H-14L-16-6Z", suit.dark, 3);
+    gdirShape("M-13-15L-2-19L9-10L19-8L19-4L5-4L-6-10L-12-7Z", suit.cloth);
+    gdirShape("M-14-6L-1-3L24-5L23 0L-13 0Z", "#f7f7e5");
+    path([-12, -17, -7, -18, -9, -9], suit.accent, 3);
+    path([2, -12, 8, -15, 5, -10, 12, -11], gdirInk, 2);
   });
 }
 function gdirArm(suit, sx, sy, ex, ey, fx, fy) {
-  gdirLimb(sx, sy, ex, ey, 21, suit.dark, suit.fold, gdirRim);
-  gdirLimb(ex, ey, fx, fy, 15, suit.shadow, suit.skin, null);
+  local(
+    sx,
+    sy,
+    () => {
+      c.scale(Math.hypot(ex - sx, ey - sy) / 40, 1);
+      gdirShape("M-12-9Q-4-20 12-16L28-14L33-16L44-11L45 10L33 15L24 13Q-3 19-12 9Z", suit.fold, 3.4);
+      gdirShape("M-10-7Q-5-17 13-14L28-12L20-5L33-11L40-9L39-3L22 3L24 8L9 3L-9 7Z", suit.cloth);
+      gdirShape("M-9-8Q-4-18 16-14L-1-11L-9-2Z", gdirRim);
+      gdirShape("M4-14L11-14L16 12L9 13Z", suit.dark);
+      path([9, -10, 11, -3], suit.accent, 2.3);
+      gdirShape("M34-12L44-10L44 10L33 12Z", suit.dark, 2.4);
+    },
+    Math.atan2(ey - sy, ex - sx)
+  );
+  gdirLimb(ex, ey, fx, fy, 16, suit.shadow, suit.skin, null);
   local(
     fx,
     fy,
     () => {
-      gdirShape("M-14-7L-2-7L0 7L-13 7Z", "#f6eee3", 2.2);
-      path([-10, -6, -8, 6, -5, -6], "#7395b9", 1.5);
-      gdirShape("M-4-7Q1-13 10-10L14-6L13 3L9 7L1 8L-5 4Z", suit.skin, 2.6);
-      gdirShape("M-3 0L11 0L9 5L1 7L-3 4Z", suit.shadow);
-      path([11, 0, 4, -1, 0, 2], gdirInk, 1.6);
-      path([0, -8, 7, -9], "#ffdf9b", 2);
+      gdirShape("M-19-9L-5-11L3 9L-18 10Z", suit.dark, 2.5);
+      path([-14, -8, -13, 8], suit.accent, 3.5);
+      gdirShape("M-6-8L1-13L12-12L17-5L15 5L9 10L-4 8L-8 0Z", suit.dark, 3);
+      gdirShape("M-5-7L2-11L11-10L15-5L12-2L3-4L-3 0Z", "#505d85");
+      path([0, -10, 9, -10, 14, -5], suit.cloth, 3);
+      path([4, 2, 12, 3], suit.skin, 3.3);
+      path([6, 1, 6, 5, 10, 1, 10, 5], gdirInk, 1.4);
     },
     Math.atan2(fy - ey, fx - ex)
   );
 }
-function gdirFighter(x, y, suit, reach, hurt, crouch = 0, stretch = 1, airborne = 0) {
-  const rival = suit === gdirRed;
+function gdirJacket(suit) {
+  gdirShape("M-19-58L14-63L25-50L22 5L-24 6L-28-42Z", suit.dark, 3);
+  gdirShape("M-12-60L12-61L7-45Z", suit.skin);
+  gdirShape("M-21-62L-34-78L-43-66L-36-54L-40-33L-34-30L-44-12L-30-2L-6-4L5-49Z", suit.fold, 3.5);
+  gdirShape("M-32-73L-39-65L-30-52L-36-33L-23-37L-35-27L-37-14L-10-14L0-49Z", suit.cloth);
+  gdirShape("M-41-65L-34-75L-26-63L-33-68L-38-60Z", gdirRim);
+  gdirShape("M-39-15L-8-16L-9-4L-34-4Z", suit.dark, 2);
+  path([-36, -12, -19, -12], suit.accent, 3.5);
+  gdirShape("M12-63L21-65L32-46L27-26L31-11L17-4L11-19L16-38Z", suit.fold, 3);
+  gdirShape("M15-60L20-62L29-46L25-30L21-43Z", suit.cloth);
+  path([5, -42, -4, -9], "#d7edff", 1.7);
+  path([-7, -1, 14, -3], gdirInk, 8);
+  path([4, -3, 10, -3], "#e2e4ee", 3);
+  gdirShape("M-33-9L-23-5L-45 19L-55 16Z", suit.dark, 2.5);
+  path([-34, -3, -45, 11], suit.accent, 3);
+  path([-34, -4, -31, -2, -26, -8], suit.cloth, 3);
+  gdirShape("M-29-28L-6-34L-10-18L-31-15Z", gdirInk, 2);
+  path([-26, -24, -14, -27], suit.accent, 2.6);
+}
+function gdirFighter(crouch, stretch, airborne) {
+  const suit = gdirVolt;
   const hip = 88 - 38 * crouch - 8 * airborne;
-  const lean = 0.12 + 0.37 * reach - 0.93 * hurt + 0.49 * crouch;
-  local(x, y, () => {
-    c.scale((rival ? -1 : 1) / Math.sqrt(stretch), stretch);
+  const lean = 0.12 + 0.49 * crouch;
+  local(0, 0, () => {
+    c.scale(1 / Math.sqrt(stretch), stretch);
     c.translate(0, -hip);
-    gdirLeg(
-      suit,
-      -26 - 14 * reach - 20 * crouch,
-      35 - 11 * crouch,
-      -45 - 31 * reach - 18 * crouch,
-      hip - 18 * airborne,
-      false
-    );
-    gdirLeg(
-      suit,
-      32 + 11 * reach + 20 * crouch,
-      32 - 18 * crouch - 20 * airborne,
-      31 + 19 * reach + 12 * crouch,
-      hip - 7 * airborne,
-      true
-    );
+    gdirLeg(suit, -26 - 20 * crouch, 35 - 11 * crouch, -45 - 18 * crouch, hip - 18 * airborne, false);
+    gdirLeg(suit, 32 + 20 * crouch, 32 - 18 * crouch - 20 * airborne, 31 + 12 * crouch, hip - 7 * airborne, true);
     const sx = 54 * Math.sin(lean),
       sy = -54 * Math.cos(lean);
-    gdirArm(suit, sx + 4, sy + 4, sx + 19 - 17 * reach, sy + 30, sx + 39 - 14 * reach, sy + 1 + 7 * reach);
+    gdirArm(suit, sx + 4, sy + 4, sx + 19, sy + 30, sx + 39, sy + 1);
     local(
       0,
       0,
       () => {
-        gdirShape("M-19-59Q-2-72 17-57L26-35L19-14L24 4L-1 10L-26 3L-21-17L-29-40Z", suit.fold, 3.5);
-        gdirShape("M-19-54L6-60L17-55L23-34L13-20L20-27L15-13L-11-10L0-19L-20-16L-24-39Z", suit.cloth);
-        gdirShape("M-21-53L-11-37L6-31L-7-23L8-26L-12-13L-23-17L-24-39Z", suit.fold);
-        gdirShape("M-20-56L-7-67L17-59L6-30Z", suit.dark, 2.4);
-        gdirShape("M-8-61L12-58L6-43Z", suit.skin);
-        gdirShape("M13-61L20-55L-8-9L-14-12Z", suit.fold, 2);
-        gdirShape("M-23-60L-12-64L-5-56L-23-39L-30-43Z", suit.cloth, 2.5);
-        gdirShape("M-21-12L19-13L20-4L-22-3Z", gdirInk, 2);
-        path([-20, -9, 18, -10], suit.belt, 3);
-        gdirShape("M-11-10L-37-6L-60 7L-44 5L-26 0L-10-3Z", suit.belt, 2);
-        gdirShape("M-9-7L-14 8L-34 24L-26 24L-6 12L-3-7Z", suit.belt, 2);
-        local(6, -80, () => gdirFace(suit, hurt), -lean * 0.62 - 0.38 * hurt);
+        gdirJacket(suit);
+        local(6, -80, () => gdirFace(suit), -lean * 0.62);
       },
       lean
     );
-    gdirArm(
-      suit,
-      sx - 7,
-      sy,
-      sx - 22 + 57 * reach - 13 * hurt,
-      sy + 31 - 30 * reach,
-      sx + 9 + 64 * reach - 31 * hurt,
-      sy + 9 - 12 * reach + 39 * hurt
-    );
+    gdirArm(suit, sx - 7, sy, sx - 22, sy + 31, sx + 9, sy + 9);
   });
 }
-function gdirSparks(x, y, age, size) {
-  if (age < 0 || age >= 1) return;
-  local(
-    x,
-    y,
-    () => {
-      for (let i = 0; i < 19; i++) {
-        const r = 38 + ((i * 41) % 73),
-          start = r * age;
-        local(
-          0,
-          0,
-          () => {
-            path([start, -6 * (1 - age), r, 0, start, 7 * (1 - age)], i % 2 ? gdirFire : gdirGold);
-            path([start, -2, start + (r - start) * 0.86, 0, start, 2], "#fff4ba");
-          },
-          i * 2.4
-        );
-      }
-      star(0, 0, 49 * (1 - age), "#fffee0", 7);
-    },
-    0,
-    size
-  );
+const gdirPalette = {
+  k: "#1b1535",
+  d: "#373465",
+  b: "#5264a0",
+  s: "#859dd0",
+  i: "#c2e4fc",
+  w: "#ffffdb",
+  a: "#50ffeb",
+  t: "#21b9ca",
+  u: "#246790",
+  y: "#ffdf54",
+  g: "#f69335",
+  r: "#d64439",
+  m: "#8c2947",
+  p: "#733582",
+  v: "#a34fb0",
+  l: "#eb82cf",
+  f: "#f94573"
+};
+const gdirKnight = [
+  "      kkkkkkk",
+  "    kkaaaaaaakk",
+  "  kkaatttttaattk",
+  " kattttuukkkaattk",
+  "katuukkk   kkutuk",
+  "ktukk       kyyyk",
+  "kuk       kkkkkkkkk",
+  "kk      kkiiiwwiiiikk",
+  "       kiisiiwwisssiik",
+  "      kisbsiiwwissssbik",
+  "     kisbbsiwiwissssbbik",
+  "     ksbbbsiiwissssssbbk",
+  "    kbsbbsiwwwwwwwwwwwiik",
+  "    kbsbkiiiiisssssssiiik",
+  "    kbbskbbbkkkkkkkkkkkk",
+  "    kbbbkbbskkkkkkkkkkkk",
+  "    kbbbkbbskkkkaakkkakk",
+  "    kdbbkbiskkkkaakkkakk",
+  "     kdbkbiiskkktakkktkk",
+  "     kddkbsiskkkkkkkkkk",
+  "      kddkbbssbbbssbbsk",
+  "       kkkkbbbbbbbbbkk",
+  "     kkrrrkkkkkkkkkk",
+  "   kkrgggrrrrmmmmrrrk",
+  "  krgrrmmkrrrrrrrmmk",
+  " krmkkkbbskmmmmmmkkbk",
+  "kmk  kbsisikbbsiibksk",
+  "kk  kbbsiiskssiwisksk",
+  "    kdbbbbkbbssssbbbk",
+  "     kgggkkkbbbbbkkk",
+  "    kryyygkkkkyykkbk",
+  "    krgyygkddkggkddbk",
+  "     kmrrkbbbkkkkbbbk",
+  "      kkkbbbbk  kbbbk",
+  "       kbbssk   kbsssk",
+  "      kdbbbbk   kbbbbbk",
+  "      kddbbsk   kdbbbiik",
+  "      kkkkkkk   kkkkkkkk"
+];
+const gdirMaw = [
+  "    kk                 kk",
+  "   kwk                 kwk",
+  "  kiwk     kkkkkkk     kwik",
+  "  kiwk  kkklllllllkkk  kwik",
+  "  kswikklllvvvvvvvlllkkiwsk",
+  "  kbsiwklvvvvvvvvvvvvlkwisbk",
+  "  kdbsikvvppvvvvppvvvvkisbdk",
+  "   kdbkvppppvvvvvvppppvvkbdk",
+  "    kkvvvvllvvvvvvvvllvvvkk",
+  "   klvvlllvvvvvvvvvvvlllvvlk",
+  "  klvvppppvvvvvvvvvvppppvvvlk",
+  "  kvvppkkkppvvvvvvppkkkppvvvk",
+  " klvppkyyykkppvvppkkyyykppvvk",
+  " kvvpkkywwyykkkkkkyywwykkpvvpk",
+  " kvppkkggyygkkkkkkgyyggkkppvpk",
+  " kvppmkkkkkkkppppkkkkkkkmppppk",
+  " kvppmmppppppppppppppppmmppppk",
+  " kvppppkkkkkkkkkkkkkkkkkpppppk",
+  " kpppppkiwwkkkkkkkkkiwwkppppdk",
+  "  kpppppkiwkkkffkkkkwikppppdk",
+  "  kdpppppkkkfffffffkkkpppppdk",
+  "   kdpppppppmmmmmmmpppppppdk",
+  "    kddpppppppppppppppppddk",
+  "   kpvkkddddppppppppdddkvppk",
+  "  klvvvpkddddddddddddkvvvlvpk",
+  "  kvvpppkkppppppppppkkpppvvpk",
+  "  kpiiipkppvvvvvvvvppkpiiipdk",
+  "   kkkkddpppppppppppddkkkkkk",
+  "      kddddkkkkkkkkddddk",
+  "     kpvppdk      kdpvvpk",
+  "     kwwwidk      kdiwwwk",
+  "     kkkkkkk      kkkkkkk"
+];
+const gdirFist = [
+  "  kkkkkkk",
+  " kywwwyygk",
+  "kyyyggggygk",
+  "kyggggggggk",
+  "kggkyyygrrk",
+  "krgrgggrrmk",
+  " kmrrrmmmk",
+  "  kkkkkkk"
+];
+const gdirTiles = new Map();
+function gdirSprite(rows) {
+  if (!gdirTiles.has(rows)) {
+    const sprite = document.createElement("canvas");
+    sprite.width = Math.max(...rows.map((row) => row.length));
+    sprite.height = rows.length;
+    const ctx = sprite.getContext("2d");
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++)
+        if (row[x] !== " ") {
+          ctx.fillStyle = gdirPalette[row[x]];
+          ctx.fillRect(x, y, 1, 1);
+        }
+    });
+    gdirTiles.set(rows, sprite);
+  }
+  return gdirTiles.get(rows);
 }
-function gdirStrike(advance, retreat, flight, sparks, size) {
-  const x = 111 + 49 * advance + 12 * retreat;
-  const opponent = 292 + 60 * flight;
-  gdirStage();
-  oval(x, 245, 82, 7, "#0c0926ab");
-  oval(opponent, 245, 63, 7, "#0c0926ab");
-  gdirFighter(opponent, 246, gdirRed, 0, Math.min(1, flight * 1.8 + 0.12 * advance));
-  gdirFighter(x, 246, gdirBlue, advance - retreat * 0.89, 0);
-  gdirSparks(271, 108, sparks, size * 0.56);
+let gdirForest, gdirPixels;
+function gdirRuins() {
+  const tile = document.createElement("canvas");
+  tile.width = 160;
+  tile.height = 110;
+  const g = tile.getContext("2d");
+  const fill = (x, y, w, h, color) => {
+    g.fillStyle = color;
+    g.fillRect(x, y, w, h);
+  };
+  fill(0, 0, 160, 110, "#20547a");
+  for (const [y, color] of [
+    [26, "#31769a"],
+    [36, "#4798ae"],
+    [47, "#72c9bc"],
+    [59, "#bbdfab"]
+  ])
+    fill(0, y, 160, 40, color);
+  for (let x = 0; x < 160; x += 3) {
+    const y = 33 + Math.round(7 * Math.sin(x * 0.19) + 3 * Math.sin(x * 0.37));
+    fill(x, y, 3, 40, "#387e94");
+    fill(x, y + 14, 3, 28, "#2a6579");
+  }
+  for (const x of [32, 57, 97, 119]) {
+    const y = x === 57 ? 40 : 30;
+    fill(x, y, 7, 52, "#285976");
+    fill(x, y, 2, 52, "#438798");
+    fill(x - 1, y, 9, 3, "#438798");
+    for (let i = 0; i < 4; i++) fill(x + 1, y + 6 + i * 6, 3, 1, "#37758e");
+  }
+  for (let i = 0; i < 100; i++) {
+    const x = (i * 89) % 160,
+      y = 51 + ((i * 73) % 19);
+    fill(x, y, 9, 15, i % 3 ? "#20556b" : "#2f7379");
+  }
+  for (const x of [14, 131]) {
+    fill(x, 0, 13, 82, "#182d4c");
+    fill(x + 4, 0, 3, 74, "#203e5d");
+    fill(x + 11, 0, 2, 74, "#2e666e");
+    for (let j = 0; j < 6; j++) fill(x - 7 + j * 2, 73 - j * 2, 26 - j * 3, 2, "#182d4c");
+  }
+  for (let i = 0; i < 170; i++) {
+    const x = (i * 53) % 160,
+      y = ((i * 31) % 14) + Math.floor(Math.abs(x - 80) / 5);
+    fill(x, y, 11, 5, "#154b60");
+    fill(x + 3, y + 4, 4, 2, "#287373");
+    if (i % 7 === 0) fill(x, y, 1, 9, "#17465a");
+  }
+  for (let i = 0; i < 80; i++) fill((i * 37) % 160, ((i * 67) % 15) + 4, 13, 5, "#14304d");
+  for (const x of [21, 132]) {
+    fill(x, 30, 7, 41, "#162c4a");
+    fill(x + 1, 31, 4, 38, "#34576f");
+    fill(x + 4, 31, 2, 38, "#57889a");
+    for (let j = 0; j < 5; j++) {
+      fill(x, 37 + j * 7, 7, 1, "#18334e");
+      fill(x + 3, 38 + j * 7, 3, 1, "#649398");
+    }
+    fill(x - 2, 28, 11, 5, "#172e50");
+    fill(x - 1, 29, 9, 2, "#60949a");
+    fill(x - 2, 27, 11, 2, "#449978");
+    fill(x - 1, 27, 6, 1, "#92bd76");
+    fill(x, 28, 2, 7, "#31785e");
+    fill(x + 1, 34, 2, 3, "#52a669");
+    fill(x + 4, 45, 2, 5, "#5cdcca");
+    fill(x + 3, 46, 4, 3, "#5cdcca");
+    fill(x + 4, 46, 1, 3, "#ebffc7");
+  }
+  for (let i = 0; i < 86; i++) {
+    const x = (53 * i) % 160,
+      y = 65 + ((i * 17) % 10);
+    fill(x, y, 6, 15, "#153951");
+    fill(x, y, 3, 1, "#2c7771");
+  }
+  for (let i = 0; i < 32; i++) {
+    const x = (i * 37) % 157,
+      y = 22 + ((i * 71) % 45);
+    fill(x, y, 1, 1, i % 2 ? "#faff97" : "#70edde");
+  }
+  fill(0, 75, 160, 35, "#27314b");
+  for (let i = 0; i < 160; i += 12) {
+    fill(i, 75, 11, 8, "#6b7191");
+    fill(i, 76, 11, 3, "#93a1ae");
+    fill(i, 82, 11, 2, "#48486a");
+    fill(i + 2, 80, 4, 1, "#8489a1");
+    fill(i + 6, 84, 11, 5, "#454865");
+    fill(i, 74, 12, 3, "#4e9c66");
+    fill(i, 74, 9, 1, "#adcf6f");
+    for (let j = 0; j < 3; j++) fill(i + 2 + j * 3, 72 - ((i * j) % 5), 1, 4, "#83c766");
+    fill(i + 1, 85, 3, 1, "#6e6683");
+  }
+  return tile;
+}
+function gdirStrike(advance, retreat, flight, sparks, size, dx = 0, dy = 0) {
+  if (!gdirPixels) {
+    gdirPixels = document.createElement("canvas");
+    gdirPixels.width = 120;
+    gdirPixels.height = 75;
+    gdirForest = gdirRuins();
+  }
+  const g = gdirPixels.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  g.save();
+  g.translate(Math.round(dx), Math.round(dy));
+  g.drawImage(gdirForest, -20, -18);
+  const x = Math.round(15 + 19 * advance + 3 * retreat),
+    m = Math.round(65 + 21 * flight),
+    lift = Math.round(18 * flight);
+  g.fillStyle = gdirPalette.d;
+  g.fillRect(x + 2, 60, 25, 2);
+  g.fillRect(m + 1, 60, 28, 2);
+  g.fillStyle = gdirPalette.k;
+  g.drawImage(gdirSprite(gdirKnight), x, 23);
+  const fist = x + 17 + Math.round(7 * advance * (1 - retreat));
+  g.fillRect(x + 17, 46, fist - x - 10, 7);
+  g.fillStyle = gdirPalette.s;
+  g.fillRect(x + 18, 47, fist - x - 13, 4);
+  g.drawImage(gdirSprite(gdirFist), fist, 45 - Math.round(2 * advance));
+  if (flight > 0.1) {
+    for (let i = 0; i < 3; i++) {
+      g.fillStyle = i === 1 ? gdirPalette.y : gdirPalette.i;
+      const xx = m - 5 - i * 2,
+        yy = 37 + i * 8 - lift;
+      for (let j = 0; j < 3; j++) g.fillRect(xx + 3 * j, yy - j, 3, 1);
+    }
+  }
+  const maw = gdirSprite(gdirMaw);
+  for (let row = 0; row < maw.height; row++) {
+    const offset = Math.round((16 - row) * flight * 0.35);
+    g.drawImage(maw, 0, row, maw.width, 1, m + offset, 29 + row - lift, maw.width, 1);
+  }
+  if (sparks >= 0 && sparks < 1) {
+    for (let i = 0; i < 15; i++) {
+      const length = (9 + ((i * 7) % 13)) * size,
+        a = i * 2.4;
+      for (let j = Math.round(sparks * length); j < length; j++) {
+        const radius = Math.floor((1 - j / length) * 2.5);
+        const px = 67 + Math.round(j * Math.cos(a)),
+          py = 46 + Math.round(j * Math.sin(a));
+        g.fillStyle = j < length * 0.55 ? gdirPalette.y : gdirPalette.g;
+        g.fillRect(px - radius, py - radius, radius * 2 + 1, radius * 2 + 1);
+        if (j < length * 0.7) {
+          g.fillStyle = gdirPalette.w;
+          g.fillRect(px, py, 1, 1);
+        }
+      }
+    }
+    const r = Math.round(5 * size * (1 - sparks));
+    g.fillStyle = gdirPalette.w;
+    for (let i = -r; i <= r; i++) g.fillRect(67 - r + Math.abs(i), 46 + i, 2 * (r - Math.abs(i)) + 1, 1);
+  }
+  g.restore();
+  c.imageSmoothingEnabled = false;
+  c.drawImage(gdirPixels, 0, 0, 480, 300);
 }
 P.hitstop = [
   2.69,
@@ -357,6 +593,7 @@ P.hitstop = [
     const f = Math.floor((t - 2.24) * 9 + 0.0001);
     const frame = f < 0 ? f : Math.max(0, f - p.hitstop);
     gdirStrike(ease(frame, -5, 0), ease(frame, 0, 9), ease(frame, 0, 7) * (1 - ease(frame, 8, 16)), frame / 4, 1.1);
+    box(0, 257, 480, 43, gdirInk);
     for (let i = -3; i <= 8; i++) {
       const paused = i >= 0 && i < p.hitstop,
         x = 52 + 32 * (i + 3);
@@ -383,20 +620,14 @@ P.trauma = [
     const shake = on ? power ** 2 : Math.max(0, 0.14 - age * 0.24);
     const next = hits[index + 1] ?? 6;
     const jab = 1 - ease(age, 0.07, 0.51) + ease(t, next - 0.31, next);
-    local(
-      240 + shake * 67 * Math.sin(64 * age),
-      150 + shake * 44 * Math.sin(54 * age),
-      () => {
-        c.translate(-240, -150);
-        gdirStrike(
-          jab,
-          0,
-          (strong ? 0.65 : 0.21) * Math.sin(Math.PI * clamp(age / 0.64)),
-          age / 0.46,
-          strong ? 1.2 : 0.52
-        );
-      },
-      shake * 0.23 * Math.sin(67 * age)
+    gdirStrike(
+      jab,
+      0,
+      (strong ? 0.65 : 0.21) * Math.sin(Math.PI * clamp(age / 0.64)),
+      age / 0.46,
+      strong ? 1.2 : 0.52,
+      shake * 19 * Math.sin(64 * age),
+      shake * 13 * Math.sin(54 * age)
     );
     for (const x of [20, 460])
       for (const y of [20, 248])
@@ -522,7 +753,7 @@ P.squash = [
           path([131, -24, 168, -40, 149, -27], gdirGold);
         });
       }
-    local(240, y, () => gdirFighter(0, 0, gdirBlue, 0, 0, crouch, stretch, jump), 0, 0.91);
+    local(240, y, () => gdirFighter(crouch, stretch, jump), 0, 0.91);
     text("세로  " + Math.round(stretch * 100) + " %", 240, 279, 18, gdirGold);
     return u < 0.5 ? "도약" : u < 1 ? "낙하" : v === 0 ? "착지" : "반동";
   }
