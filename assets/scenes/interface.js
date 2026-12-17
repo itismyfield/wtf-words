@@ -344,31 +344,6 @@ P.optimistic = [
     return reject ? (on ? "되돌림" : "저장 거절") : waiting ? "처리 중" : "대기";
   }
 ];
-P.hold = [
-  1.82,
-  (t, on, p) => {
-    grid();
-    const short = t >= 0.64 && t < 1.02,
-      long = t >= 2.52 && t < 3.52;
-    const sold = t >= (on ? 3.52 : 0.64);
-    box(70, 30, 340, 240, ink, 15);
-    if (!sold) {
-      gem(239, 101, 41);
-      star(194, 71, 9, light);
-      text("전설 보석", 240, 160, 22, paper);
-      const f = short ? t - 0.64 : long ? t - 2.52 : 0;
-      box(119, 195, 242, 50, panel, 10);
-      meter(119, 195, 242, f, orange, 50, panel);
-      text(on ? "1초 눌러 " + p.act : p.act, 240, 220, 22, paper);
-      if (short || long) ring(339, 220, 13, paper, 4);
-      cursor(341, short || long ? 221 : 246, short || long);
-    } else {
-      text("판매 완료", 240, 116, 31, paper);
-      pill("+ 800 G", 240, 182, ink, orange, 24);
-    }
-    return sold ? "판매 완료" : short ? "짧은 입력" : long ? "누르는 중" : t > 1 ? "취소" : "대기";
-  }
-];
 P.focustrap = [
   2.48,
   (t, on) => {
@@ -450,28 +425,6 @@ P.virtualize = [
     text("DOM에 있는 행", 132, 253, 17, feSlate);
     text(on ? "12개" : "10,000개", 368, 253, 21, feIris, 750);
     return run ? (on ? "부드럽게 이동" : "끊김") : "스크롤 전";
-  }
-];
-
-P.inputprompt = [
-  3.1,
-  (t, on) => {
-    grid();
-    const pad = t > 1.8,
-      swapped = on && pad;
-    box(182, 104, 116, 70, muted, 8);
-    box(182, 104, 116, 22, grey, 8);
-    box(230, 122, 20, 24, ink, 4);
-    box(150, 38, 180, 46, paper, 10);
-    if (swapped) oval(194, 61, 15, 15, orange);
-    else box(179, 46, 30, 30, ink, 6);
-    text(swapped ? "X" : "E", 194, 61, 19, swapped ? ink : paper);
-    text("상자 열기", 264, 61, 21, ink);
-    box(48, 202, 160, 70, pad ? panel : orange, 10);
-    text("키보드", 128, 237, 21, pad ? paper : ink);
-    box(272, 202, 160, 70, pad ? orange : panel, 10);
-    text("게임패드", 352, 237, 21, pad ? ink : paper);
-    return pad ? (on ? "패드 안내" : "키보드 안내 남음") : "키보드 사용";
   }
 ];
 P.skeleton = [
