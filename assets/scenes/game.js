@@ -152,25 +152,49 @@ P.strafe = [
     return t < 1.4 ? "도약" : q < 1 ? "공중 이동" : on ? "착지" : "발판 이탈";
   }
 ];
+export function gdHall() {
+  gdPlan();
+  for (const y of [40, 225]) gdWall(34, y, 412, 13);
+}
 P.momentum = [
   3.42,
   (t, on) => {
-    const a = clamp((t - 1.35) / 0.93),
-      b = clamp((t - 2.28) / 1.1),
-      d = clamp((t - 3.38) / 1.6);
-    const lost = 0.93 * (a - (a * a) / 2) + 1.1 * (b - (b * b) / 2) + 1.6 * (d - (d * d) / 2);
-    const x = Math.min(437, 37 + 81 * t + (on ? 16.2 * Math.max(0, t - 1.35) : -81 * lost));
-    const speed = on ? (t >= 1.35 ? 12 : 10) : 10 * (t < 1.35 ? 1 : t < 2.28 ? a : t < 3.38 ? b : d);
-    landscape(t * 22);
-    ledge(0, 218, 480);
-    box(425, 106, 5, 112, paper);
-    path([430, 106, 471, 122, 430, 138], orange);
-    const slide = t >= 1.35 && t < 2.28;
-    if (on && a > 0) for (let i = 0; i < 3; i++) box(x - 80, 190 - 110 * 4 * b * (1 - b) + i * 8, 50 - i * 9, 2, light);
-    bot(x, 218 - 110 * 4 * b * (1 - b), Math.sin(t * 14), slide ? -0.9 : 0, slide ? 0.76 : 1);
-    pill(speed.toFixed(1) + " m/s", 87, 45);
-    meter(40, 264, 400, speed / 12);
-    return slide ? "슬라이드" : t < 1.35 ? "달리기" : b < 1 ? "점프" : "착지";
+    const stages = [0, 1.35, 2.28, 3.38, 5];
+    const stage = stages.slice(1, 4).filter((at) => t >= at).length;
+    const distance = (time) => {
+      let x = 61;
+      for (let i = 0; i < 4; i++) {
+        const duration = stages[i + 1] - stages[i],
+          u = clamp((time - stages[i]) / duration);
+        x += 72 * duration * u * (!i ? 1 : on ? 1.25 : u / 2);
+      }
+      return Math.min(x, 421);
+    };
+    const x = distance(t),
+      u = (t - stages[stage]) / (stages[stage + 1] - stages[stage]),
+      speed = !stage ? 10 : on ? 12.5 : 10 * u,
+      jump = stage === 2 ? Math.sin(Math.PI * u) : 0;
+    gdHall();
+    for (let i = 0; i < 2; i++)
+      for (let j = 0; j < 15; j++) box(411 + i * 11, 59 + j * 11, 11, 11, (i + j) % 2 ? gdPaper : gdInk);
+    path([42, 156, 411, 156], "#53778666", 2);
+    for (let i = 0; i < t * 5; i++) oval(distance(i / 5), 156, 3.5, 3.5, gdSea);
+    for (const at of stages.slice(1, 4)) {
+      if (at > t) break;
+      const mark = distance(at);
+      path([mark, 170, mark, 191], gdInk, 1.5);
+      ring(mark, 156, 7, gdInk, 2);
+      path([mark - 7, 198, mark, 191, mark + 7, 198], gdInk, 2);
+    }
+    if (x < 362 && speed > 2) gdRoute(x + 23, 156, Math.min(410, x + 38 + speed * 3));
+    if (speed > 9 && x > 114)
+      for (const dy of [-9, 0, 9]) path([x - 71 + dy, 137 + dy - jump * 37, x - 29, 137 + dy - jump * 37], gdSea, 2);
+    oval(x, 169, 21, 6, "#233f5926");
+    gdPawn(x, 165 - 37 * jump, false, 1, stage === 1 ? 0.83 : 0);
+    const action = ["달리기", "슬라이드", "점프", "착지"][stage];
+    gdNote(action, 154, 268);
+    gdNote(x === 421 ? "도착" : speed.toFixed(1) + " m/s", 306, 268, speed < 5 ? gdRed : gdSea);
+    return x === 421 ? "도착" : action;
   }
 ];
 P.burden = [
@@ -214,29 +238,70 @@ P.invisible = [
     return x < 113 ? (on ? "낮은 턱" : "설명 창") : x < 242 ? "첫 점프" : "응용";
   }
 ];
+function gdExit(open) {
+  for (const y of [60, 178]) gdWall(425, y, 20, 44);
+  if (open) {
+    box(425, 113, 20, 62, "#107e8433");
+    gdRoute(393, 144, 453);
+  } else {
+    box(425, 111, 20, 66, gdInk);
+    for (let i = 0; i < 5; i++) box(428, 114 + i * 13, 14, 8, gdRed);
+  }
+}
+export function sightline(t, on) {
+  gdHall();
+  gdExit(true);
+  const gap = on ? 144 : 92,
+    x = 58 + 40 * ease(t, 0.4, 1.7),
+    end = on ? 425 : 229,
+    spread = (end - x) * 0.09;
+  path([x, 144, end, 144 - spread, end, 144 + spread], on ? "#107e843b" : "#e2543638");
+  for (const dy of [-spread, spread]) path([x, 144, end, 144 + dy], on ? gdSea : gdRed, 1.5);
+  gdWall(230, 59, 20, gap - 83);
+  gdWall(230, gap + 24, 20, 197 - gap);
+  gdRoute(x + 19, 144, on ? 386 : 222, on ? gdSea : gdRed);
+  if (!on) {
+    oval(229, 144, 13, 13, gdPaper);
+    for (const d of [-1, 1]) path([221, 144 - d * 8, 237, 144 + d * 8], gdRed, 4);
+  }
+  gdPawn(x, 159);
+  gdNote("출구", 389, 93);
+  gdNote(on ? "출구까지 보임" : "시야 차단", 240, 268, on ? gdSea : gdRed);
+  return on ? "시야 확보" : "가림";
+}
 P.softlock = [
-  4.14,
+  4.32,
   (t, on) => {
-    landscape();
-    ledge(0, 207, 225);
-    ledge(304, 207, 176);
-    box(332, 200, 63, 7, orange);
-    box(405, 91, 56, 116, ink);
     const push = ease(t, 0.5, 1.82),
-      lost = ease(t, 1.82, 2.52),
-      reset = on && t >= 2.83;
-    const solved = reset && t > 4;
-    if (!solved) {
-      for (let i = 0; i < 4; i++) box(410 + i * 13, 91, 7, 116, grey);
-      pill("잠김", 428, 64);
-    } else box(409, 95, 48, 112, orange);
-    bot(reset ? 65 + 250 * ease(t, 3, 4) : 68 + 131 * push, 207, Math.sin(14 * t));
-    const x = reset ? 114 + 246 * ease(t, 3, 4) : 117 + 145 * push;
-    const y = reset ? 200 - 89 * Math.sin(Math.PI * ease(t, 3, 4)) : 207 + 156 * lost;
-    box(x - 23, y - 46, 46, 46, orange, 4);
-    path([x - 18, y - 40, x + 18, y - 5, x + 18, y - 40, x - 18, y - 5], ink, 4);
-    text(solved ? "발판 작동" : "무게 발판", 370, 251, 20, paper);
-    return solved ? "문 열림" : reset ? "상자 복구" : lost > 0 ? "상자 추락" : "밀기";
+      fall = ease(t, 1.82, 2.52),
+      reset = on && t >= 2.83,
+      retry = reset ? ease(t, 3.4, 4.24) : 0,
+      solved = retry === 1;
+    gdHall();
+    gdExit(solved);
+    box(225, 132, 76, 68, gdInk, 8);
+    box(231, 142, 64, 52, "#112739", 5);
+    for (const x of [235, 255, 275]) path([x, 154, x + 7, 163, x + 14, 154], "#547188", 3);
+    box(114, 68, 52, 50, gdInk, 6);
+    box(117, 71, 46, 44, solved ? gdSea : gdPaper, 4);
+    ring(140, 93, 16, gdSea, 4);
+    c.setLineDash([5, 4]);
+    path([166, 93, 365, 93, 365, 144, 420, 144], solved ? gdSea : "#53778688", 2.5);
+    c.setLineDash([]);
+    if (reset) gdRoute(223, 166, 166);
+    else gdRoute(147, 166, 218, gdRed);
+    const x = reset ? 140 : 140 + 123 * push,
+      size = reset ? ease(t, 2.83, 3.13) : 1 - fall;
+    if (size > 0) local(x, 166 - retry * 73, () => {
+      box(-21, -21, 42, 44, gdInk, 4);
+      box(-18, -18, 36, 35, "#ffb15c", 2);
+      for (const d of [-1, 1]) path([-14, 14 * d, 14, -14 * d], "#ac502d", 5);
+      box(-18, -18, 36, 4, gdPaper);
+    }, 0, size);
+    gdPawn(reset ? 140 : 86 + 123 * push, reset ? 217 - 65 * retry : 179, false, 0.86);
+    const status = solved ? "발판 작동 · 문 열림" : reset ? "상자 복구" : fall === 1 ? "상자 소실 · 문 잠김" : "상자 밀기";
+    gdNote(status, 240, 268, solved ? gdSea : !reset && fall === 1 ? gdRed : gdInk);
+    return solved ? "해결" : reset ? "재시도" : fall === 1 ? "진행 불가" : "밀기";
   }
 ];
 P.deadzone = [
@@ -289,56 +354,53 @@ function health(value, x = 35, y = 34) {
   meter(x, y, 102, value / 100, orange, 14, grey);
   text(value, x + 137, y + 8, 21, paper);
 }
-function hazard(t, on, kind) {
-  const elapsed = t - 2.6,
-    hit = elapsed >= 0,
-    roll = kind === "roll",
-    warn = kind === "warn";
-  const q = ease(t, 1.72, 3.46);
-  const x = roll ? 100 + 280 * q : 240 + (warn && on ? 147 * ease(t, 2, 2.61) : 0);
-  const evade = (warn || roll) && on;
-  const hp = !hit || evade ? 100 : warn || roll ? 65 : on ? 1 : 0;
-  landscape();
-  ledge(0, 232, 480);
-  if (warn && on && t >= 2 && !hit) {
-    oval(240, 227, 101, 20, "#ff894279");
-    meter(139, 233, 202, (t - 2) / 0.6);
-    pill("!", 240, 107, ink, orange, 27);
-  }
+function hazard(t, on, roll, p) {
+  const impact = roll ? p.hit * 5 : 2.5,
+    hit = t >= impact,
+    safe = roll && on && t >= p.band[0] * 5 && t <= p.band[1] * 5,
+    evaded = roll && on && p.hit >= p.band[0] && p.hit <= p.band[1],
+    hp = !hit || evaded ? 100 : roll ? 65 : on ? 1 : 0;
+  gdHall();
+  const q = roll ? ease(t, p.act * 5, 2 * impact - p.act * 5) : 0,
+    x = roll ? 94 + 292 * q : 240,
+    strike = ease(t, 1.93, impact) - ease(t, impact + 0.15, 3.17);
   if (roll) {
-    const safe = on && t > 1.9 && t < 3.1;
-    if (safe) ring(x, 200, 41, light, 4);
-    local(x, 200, () => bot(0, 31, 0, 0, 1, safe ? paper : orange), q * tau);
-    const a = 520 - 107 * t;
-    oval(a, 196, 18, 18, orange);
-    path([a + 9, 190, a + 69, 196, a + 10, 202], light);
-    box(65, 266, 350, 6, grey);
-    if (on) box(198, 262, 84, 14, orange, 4);
-    box(62 + 70 * t, 257, 6, 24, paper);
+    gdRoute(60, 142, 419);
+    const a = 240 + (impact - t) * 122;
+    if (a >= 40 && a <= 425) {
+      path([a, 142, a + 51, 130, a + 38, 142, a + 51, 154], gdRed);
+      oval(a, 142, 16, 16, gdInk);
+      oval(a, 142, 13, 13, gdRed);
+      oval(a - 4, 137, 5, 4, "#ffba65");
+    }
+    if (safe) {
+      oval(x, 142, 40, 40, "#66d6c766");
+      ring(x, 142, 40, gdSea, 4);
+    }
+    local(x, 142, () => gdPawn(0, 16), tau * q);
+    for (let i = 0; i < 25; i++) {
+      const covered = on && (i + 0.5) / 25 >= p.band[0] && (i + 0.5) / 25 <= p.band[1];
+      box(65 + 14 * i, 201, 12, 12, covered ? gdSea : "#9cafb0", 1);
+    }
+    path([240, 198, 233, 188, 247, 188], gdRed);
+    box(238 + (t - 2.5) * 70, 197, 4, 20, gdInk);
   } else {
-    if (hp) bot(x, 232, 0, hit && !evade ? -0.32 : 0, 1.28);
-    else local(x, 228, () => bot(0, 0), -1.45);
-    const y = -70 + 239 * ease(t, 2.48, 2.6) - 239 * ease(t, 2.72, 3.3);
-    path([191, y - 98, 289, y - 98, 289, y, 240, y + 48, 191, y], ink);
-    path([198, y - 14, 240, y + 25, 282, y - 14], orange, 7);
-    if (hit && !evade) pill(warn ? "−35" : "−120", 297, 98);
+    for (const r of [38, 62]) ring(240, 152, r, "#385f7644", 1.5);
+    gdPawn(240, 106 + 29 * strike, true, 1);
+    gdPawn(240, 190, false, 1, !hp ? -1.45 : hit ? -0.16 : 0);
+    if (hit) gdNote("−120", 337, 146, gdRed);
   }
-  if (hit && elapsed < 0.5 && !(roll && on)) burst(240, 200, 114, elapsed * 2);
-  health(hp);
-  return !hit
-    ? roll && on && t > 1.9
-      ? "무적"
-      : warn && on && t >= 2
-        ? "경고"
-        : "접근"
-    : evade
-      ? "피해 없음"
-      : hp
-        ? "생존"
-        : "탈락";
+  if (hit && t < impact + 0.45 && !evaded) {
+    const radius = 37 + 60 * (t - impact);
+    for (let i = 0; i < 10; i++) local(240, 145, () => path([0, radius - 9, 0, radius], gdRed, 3), i * tau / 10);
+  }
+  const result = !hit ? (safe ? "무적 구간" : roll ? "회피" : "강공격") : evaded ? "피해 없음" : roll ? "피격" : hp ? "생존" : "탈락";
+  gdNote("HP  " + hp, 157, 268, hit && !on ? gdRed : gdInk);
+  gdNote(result, 314, 268, hit ? (on ? gdSea : gdRed) : gdInk);
+  return result;
 }
-P.window = [2.68, (t, on) => hazard(t, on, "roll")];
-P.oneshot = [3.44, (t, on) => hazard(t, on, "hp")];
+P.window = [2.68, (t, on, p) => hazard(t, on, true, p)];
+P.oneshot = [3.44, (t, on, p) => hazard(t, on, false, p)];
 export const gdInk = "#233f59",
   gdPaper = "#fff9e5",
   gdRed = "#e25436",

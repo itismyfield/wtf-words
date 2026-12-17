@@ -20,8 +20,7 @@ import {
   arrow,
   star,
   grid,
-  gem,
-  burst
+  gem
 } from "../illustrations.js";
 
 export const P = {};
@@ -29,7 +28,7 @@ import {
   landscape,
   ledge,
   bot,
-  chest,
+  gdHall,
   drone,
   gdInk,
   gdPaper,
@@ -174,50 +173,92 @@ P.weenie = [
     return on ? "탑으로 이동" : "방향 탐색";
   }
 ];
+function gdChest(x, y, level, size = 1) {
+  local(x, y, () => {
+    const body = ["#869b9f", gdSea, gdRed][level - 1],
+      trim = ["#cedbd3", "#69d5c7", "#ffbf57"][level - 1];
+    if (level === 3) star(0, -4, 46, "#ffb94688", 12);
+    oval(5, 20, 33, 8, "#233f5933");
+    box(-30, -24, 60, 46, gdInk, 5);
+    box(-27, -21, 54, 39, body, 3);
+    for (const a of [-21, 15]) box(a, -21, 6, 39, trim);
+    box(-27, -18, 54, 3, gdPaper);
+    box(-29, -6, 58, 4, gdInk);
+    box(-8, -8, 16, 17, gdInk, 3);
+    box(-5, -5, 10, 11, "#ffcf61", 2);
+    oval(0, 0, 2, 3, gdInk);
+    if (level === 3) star(22, -21, 10, gdPaper);
+  }, 0, size);
+}
+function gdFort(x) {
+  gdWall(x - 20, 79, 40, 26);
+  for (const dx of [-20, -4, 12]) box(x + dx, 71, 8, 9, gdInk);
+  box(x - 6, 90, 12, 19, gdInk, 3);
+  path([x, 72, x, 43], gdInk, 2);
+  path([x, 43, x + 26, 51, x, 59], gdRed);
+}
 P.forty = [
-  3.09,
+  3.57,
   (t, on, p) => {
     const sec = Math.min(p.sec, Math.max(0, (t - 0.33) * 38)),
-      s = sec * 6;
-    landscape(s);
-    ledge(0, 212, 480);
-    for (let i = 1; i <= 4; i++) {
-      const x = 117 + i * 240 - s;
-      if (!on && i !== 4) continue;
-      if (i === 1 || i === 4) tower(x, 212, i === 1 ? 0.68 : 1);
-      if (i === 2) {
-        box(x - 38, 154, 76, 58, ink);
-        box(x - 31, 166, 62, 30, light);
-        for (let j = 0; j < 7; j++) box(x - 42 + j * 12, 142, 12, 24, j % 2 ? paper : orange, 3);
-      }
-      if (i === 3) chest(x, 212, 3);
+      x = 48 + 2.4 * sec;
+    gdPlan();
+    gdFort(48);
+    gdFort(432);
+    if (on) {
+      gdWall(123, 95, 42, 10);
+      gdWall(125, 65, 11, 28);
+      gdWall(151, 80, 11, 13);
+      gdWall(122, 55, 18, 7);
+      box(215, 70, 50, 38, gdInk, 3);
+      box(220, 77, 40, 20, gdPaper);
+      box(217, 97, 46, 9, "#ffb15c");
+      for (let j = 0; j < 7; j++) box(212 + j * 8, 58, 8, 23, j % 2 ? gdPaper : gdRed, 3);
+      gdChest(336, 88, 3, 0.78);
     }
-    bot(117, 212, Math.sin(t * 18));
-    pill(Math.floor(sec) + "초", 82, 45);
-    meter(40, 261, 400, sec / p.sec);
-    for (let i = 1; i <= 4; i++) if (on || i === 4) oval(40 + i * 100, 267, 9, 9, paper);
+    path([48, 160, 432, 160], "#53778688", 2);
+    for (let i = 0; i <= 4; i++) {
+      const a = 48 + 96 * i;
+      if (on || i === 0 || i === 4) {
+        path([a, 115, a, 212], gdInk, 1.5);
+        oval(a, 160, 7, 7, gdInk);
+        oval(a, 160, 5, 5, x >= a ? gdSea : gdPaper);
+      }
+    }
+    for (let i = 0; i < 4; i += on ? 1 : 4) {
+      const start = 48 + 96 * i, span = on ? 96 : 384;
+      path([start, 198, start + span, 198], gdInk, 1.5);
+      box(start + span / 2 - 29, 185, 58, 26, gdPaper, 3);
+      gdNote(on ? "40초" : "160초", start + span / 2, 199, on ? gdSea : gdRed);
+    }
+    if (x > 72) gdRoute(48, 160, x - 10);
+    gdPawn(x, 170, false, 0.88);
+    gdWall(34, 225, 412, 13);
+    gdNote("이동  " + Math.floor(sec) + "초", 240, 268);
     return "이동 시간";
   }
 ];
 P.gradient = [
   4.03,
   (t, on) => {
-    grid();
-    const f = ease(t, 0.4, 4),
-      x = 80 + 320 * f;
-    for (let i = 0; i < 3; i++) {
-      const a = 80 + i * 160,
-        h = 69 + i * 45,
-        level = on ? i + 1 : 1;
-      box(a - 65, h, 130, 119, ink, 9);
-      if (i < 2) path([a + 65, h + 60, a + 80, h + 60, a + 80, h + 105, a + 95, h + 105], grey, 7);
-      chest(a, h + 68, level);
-      text(["일반", "희귀", "전설"][level - 1], a, h + 94, 21, level === 1 ? paper : orange);
+    const x = 54 + 326 * ease(t, 0.4, 4);
+    gdHall();
+    for (const a of [163, 303]) {
+      gdWall(a, 59, 14, 78);
+      gdWall(a, 205, 14, 17);
     }
-    bot(x, 62 + f * 90, Math.sin(t * 15), 0, 0.76);
-    text("입구", 70, 249, 21, muted);
-    text("보스 방", 396, 73, 21, light);
-    return "탐험 깊이";
+    for (let i = 0; i < 3; i++) {
+      const a = 100 + i * 140, level = on ? i + 1 : 1;
+      gdChest(a, 101, level, 0.9);
+      gdRoute(a - 52, 176, a + 51);
+      for (let j = 0; j <= i; j++) {
+        const px = a + (j - i / 2) * 19;
+        path([px - 7, 214, px, 201, px + 7, 214], gdRed);
+      }
+      gdNote(["일반", "희귀", "전설"][level - 1], a, 268, [gdInk, gdSea, gdRed][level - 1]);
+    }
+    gdPawn(x, 188, false, 0.85);
+    return x < 170 ? "입구" : x < 310 ? "중앙" : "보스 방";
   }
 ];
 P.director = [
@@ -244,51 +285,66 @@ P.director = [
     return rest ? "휴식 구간" : "출현 중";
   }
 ];
+function gdFlame(x, y, size) {
+  local(x, y, () => {
+    path([-13, -3, -17, -16, -10, -34, -5, -23, 3, -48, 17, -20, 15, -7, 5, 0, -6, 0], gdInk);
+    path([-11, -5, -14, -16, -10, -27, -5, -17, 4, -40, 14, -19, 12, -9, 5, -3, -5, -3], gdRed);
+    path([-7, -5, 2, -24, 8, -12, 4, -3, -4, -3], "#ffcf61");
+  }, 0, size);
+}
 P.systemic = [
   3.72,
   (t, on) => {
-    landscape();
-    ledge(0, 228, 480);
-    drone(389, 150, Math.sin(9 * t) * 0.1);
-    for (let i = 0; i < 13; i++) {
-      const x = 56 + i * 29,
-        age = t - 0.9 - i * 0.188;
-      const lit = on && age > 0;
-      path([x - 14, 228, x - 21, 188, x - 4, 203, x, 175, x + 8, 199, x + 20, 181, x + 13, 228], lit ? ink : "#959f74");
-      if (lit && age < 1.66) {
-        const h = clamp(age * 4) * clamp(1.66 - age) * (80 + 19 * Math.cos(t * 18 + i));
-        path(
-          [x - 18, 221, x - 14, 214 - h * 0.7, x - 6, 197 - h * 0.5, x + 6, 212 - h, x + 19, 202 - h * 0.4, x + 14, 223],
-          orange
-        );
-        path([x - 8, 224, x + 3, 224 - h * 0.63, x + 10, 224], light);
-        star(x + 6, 185 - h, 5, light);
+    gdHall();
+    const hit = on && t >= 3.3;
+    for (let i = 0; i < 9; i++) {
+      const x = 80 + 40 * i,
+        age = t - 0.9 - i * 0.3,
+        lit = on && age >= 0;
+      for (let j = 0; j < 3; j++) {
+        const y = 120 + 38 * j;
+        oval(x, y, 17, 8, lit ? "#233f5936" : "#b4bd8955");
+        path([x - 10, y, x - 17, y - 18, x - 5, y - 9, x, y - 27, x + 6, y - 10, x + 16, y - 19, x + 9, y], lit ? "#667881" : "#879d60");
+        path([x, y, x, y - 14], gdInk, 2);
+        if (lit && age < 1.8) {
+          const scale = clamp(age * 4) * clamp(1.8 - age) * (0.85 + 0.1 * Math.sin(t * 17 + i + j));
+          gdFlame(x, y + 3, scale);
+        }
       }
     }
-    if (t < 0.9) oval(54, 42 + 149 * (t / 0.9) ** 2, 12, 15, orange);
-    if (t > 0.9 && t < 1.3) burst(54, 190, 61, (t - 0.9) / 0.4);
-    if (on && t > 3.1) burst(389, 150, 85, (t - 3.1) % 1);
-    text(on ? "불씨 → 마른 풀 → 다음 풀" : "불씨가 닿은 자리", 240, 265, 22, paper);
-    return t < 0.9 ? "불씨" : on ? "연쇄 반응" : "소멸";
+    if (t < 1.3) gdFlame(80, 84 + 74 * ease(t, 0.1, 0.9), on ? 0.9 : 0.9 * (1 - ease(t, 0.9, 1.3)));
+    if (on && t > 0.9) gdRoute(80, 73, Math.min(400, 100 + (t - 0.9) * 133), gdRed);
+    gdPawn(400, 160, true, 1, hit ? 1.08 : 0);
+    if (hit) gdFlame(397, 174, 1.1);
+    const status = t < 0.9 ? "불씨" : !on ? "불씨 소멸" : hit ? "적에게 번짐" : "풀에 번짐";
+    gdNote(status, 240, 268, on && t > 0.9 ? gdRed : gdInk);
+    return status;
   }
 ];
 P.paths = [
   3.73,
   (t, on, p) => {
-    grid();
-    const f = ease(t, 0.6, 3.9);
+    gdPlan();
+    const f = ease(t, 0.6, 3.9), risky = p.choose === "risky";
+    for (const y of [36, 261]) gdWall(36, y, 408, 11);
+    gdWall(140, 143, 304, 10);
     for (let i = 0; i < 2; i++) {
-      const y = 83 + 141 * i,
-        active = i === on;
-      const color = active ? orange : grey;
-      path([56, 151, 137, y, 372, y], color, 8);
-      if (i) for (let j = 0; j < 4; j++) path([151 + j * 39, y + 7, 163 + j * 39, y - 19, 175 + j * 39, y + 7], paper);
-      chest(405, y + 14, i && on ? 3 : 1);
-      text(i ? "위험한 길" : "안전한 길", 194, y - 44, 21, paper);
-      text("기댓값 " + (i ? p.ev.risky : p.ev.safe), 331, y + 43, 21, active ? light : muted);
+      const y = 103 + i * 114,
+        active = !!i === risky,
+        color = active ? gdSea : "#53778688";
+      path([56, 157, 137, y], color, 3);
+      gdRoute(137, y, 363, color);
+      if (i) for (let j = 0; j < 4; j++) {
+        const a = 157 + j * 33;
+        path([a - 12, y + 26, a, y + 4, a + 12, y + 26], gdInk);
+        path([a - 8, y + 24, a, y + 9, a + 8, y + 24], gdRed);
+      }
+      gdChest(403, y - 7, i && on ? 3 : 1, 0.9);
+      gdNote(i ? "위험한 길" : "안전한 길", 173, y - 37, i ? gdRed : gdInk);
+      gdNote("기댓값 " + (i ? p.ev.risky : p.ev.safe), 287, y - 37, active ? gdSea : gdInk);
     }
-    bot(56 + 316 * f, 166 + (-68 + 141 * on) * clamp(f * 4), Math.sin(t * 14), 0, 0.82);
-    return on ? "위험 감수" : "안전 우선";
+    gdPawn(56 + 283 * f, 169 + (risky ? 60 : -54) * clamp(f * 283 / 81), false, 0.78);
+    return risky ? "위험 감수" : "안전 우선";
   }
 ];
 P.stack = [
@@ -399,19 +455,26 @@ P.pity = [
 P.ratio = [
   4.6,
   (t, on) => {
-    grid();
-    const n = Math.min(20, Math.floor(t * 4.65));
-    const wins = on ? [2, 4, 15, 19] : [5, 10, 15, 20];
-    for (let i = 0; i < 20; i++) {
-      const x = 41 + (i % 10) * 44,
-        y = 107 + 59 * Math.floor(i / 10);
-      box(x - 18, y - 20, 36, 41, i < n ? grey : ink, 5);
-      if (i < n && wins.includes(i + 1)) gem(x, y);
-      else text(i + 1, x, y, 18, i < n ? paper : muted);
+    const n = Math.min(20, Math.floor(t * 4.65)),
+      wins = on ? [2, 4, 15, 19] : [5, 10, 15, 20],
+      drops = wins.filter((v) => v <= n);
+    gdHall();
+    for (let row = 0; row < 2; row++) {
+      const y = 112 + 83 * row;
+      gdRoute(39, y, 446);
+      for (let j = 0; j < 10; j++) {
+        const x = 58 + 40 * j, i = row * 10 + j + 1;
+        if (drops.includes(i)) gdChest(x, y, 3, 0.52);
+        else {
+          oval(x, y, 10, 10, gdInk);
+          oval(x, y, 8, 8, i <= n ? "#5cc2b2" : gdPaper);
+        }
+        if (n === i) gdPawn(x, y - 23, false, 0.55);
+      }
     }
-    text("시도  " + n + " / 20", 116, 45, 22, paper);
-    text("보상  " + wins.filter((v) => v <= n).length + "개", 373, 45, 22, light);
-    text(on ? "간격  2 · 2 · 11 · 4" : "간격  5 · 5 · 5 · 5", 240, 248, 24, paper);
-    return "보상 간격";
+    const gaps = drops.map((v, i) => v - (drops[i - 1] || 0));
+    gdNote("간격  " + (gaps.join(" · ") || "—"), 151, 268);
+    gdNote("보상  " + drops.length + "개", 375, 268, gdRed);
+    return n + "회 처치";
   }
 ];
