@@ -591,7 +591,6 @@ P.objectpool = [
     return gc ? "프레임 멈춤" : shots ? "발사 " + shots : "대기";
   }
 ];
-// 30FPS와 120FPS 두 줄이 같은 시간에 가는 거리를 비교한다.
 P.deltatime = [
   1.6,
   (t, on, p) => {
