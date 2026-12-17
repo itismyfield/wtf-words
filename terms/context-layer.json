@@ -15,7 +15,7 @@
     "observability"
   ],
   "anim": {
-    "preset": "filter",
+    "preset": "contextLayer",
     "params": {
       "sink": "모델",
       "action": "drop",
