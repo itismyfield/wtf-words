@@ -1,0 +1,26 @@
+{
+ "id": "target-priority",
+ "term": "Target priority",
+ "ko": "타깃 우선순위",
+ "field": "game-design",
+ "summary": "공격할 수 있는 적이 여럿일 때 누구부터 노릴지 정해 두는 규칙이에요.",
+ "without": "딜러가 눈앞의 경비병부터 때려요. 뒤에 있는 적 힐러가 자꾸 경비병의 체력을 채워 줘요.",
+ "with": "따로 적을 찍지 않으면 딜러가 적 힐러부터 노려요. 힐러를 먼저 쓰러뜨리면 경비병은 더는 회복을 못 하죠.",
+ "prompt": "딜러의 자동 공격에 Target priority를 넣어서 직접 찍은 적이 없으면 적 힐러부터 공격하게 해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "aggro",
+  "party-synergy"
+ ],
+ "anim": {
+  "preset": "targetPriority",
+  "params": {},
+  "without": {
+   "caption": "경비병이 계속 치료를 받아요"
+  },
+  "with": {
+   "caption": "뒤에 있는 힐러부터 노려요"
+  }
+ }
+}

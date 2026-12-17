@@ -1,0 +1,27 @@
+{
+ "id": "secure-container",
+ "term": "Secure container",
+ "ko": "보호 슬롯",
+ "field": "game-design",
+ "summary": "탈출에 실패해도 안에 넣어 둔 물건은 지킬 수 있는 가방 칸이에요.",
+ "without": "보석 4개를 주웠는데 탈출 직전에 파티가 전멸했어요. 빈손으로 돌아왔죠.",
+ "with": "보호 슬롯 2칸에 비싼 보석부터 하나씩 넣어 뒀어요. 전멸해도 그 2개는 가져와요.",
+ "prompt": "가방에 Secure container를 2칸 만들어서 탈출에 실패해도 그 안의 아이템은 보존해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "gear-fear",
+  "encumbrance",
+  "push-your-luck"
+ ],
+ "anim": {
+  "preset": "secureSlots",
+  "params": {},
+  "without": {
+   "caption": "가방 속 보석을 전부 잃어요"
+  },
+  "with": {
+   "caption": "보호 슬롯에 넣은 2개만 남아요"
+  }
+ }
+}

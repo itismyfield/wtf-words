@@ -1,0 +1,26 @@
+{
+ "id": "point-of-no-return",
+ "term": "Point of no return",
+ "ko": "돌아갈 수 없는 지점",
+ "field": "game-design",
+ "summary": "한번 넘으면 왔던 길로는 돌아갈 수 없는 지점이에요. 던전 깊숙이 내려갈수록 이런 턱이 하나씩 늘면 귀환도 어려워져요.",
+ "without": "보물방에서 발길을 돌리면 바로 옆 사다리로 올라갈 수 있어요. 입구에 있는 탈출 지점도 금방이고요.",
+ "with": "보물방으로 뛰어내리면 턱이 높아서 다시 못 올라가요. 이제 강한 적이 지키는 아래쪽 통로로 돌아가야 해요.",
+ "prompt": "보물방 입구에 Point of no return을 만들어서 뛰어내린 뒤엔 아래쪽 통로로만 탈출하게 해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "push-your-luck",
+  "loot-gradient"
+ ],
+ "anim": {
+  "preset": "noReturn",
+  "params": {},
+  "without": {
+   "caption": "사다리로 되돌아가요"
+  },
+  "with": {
+   "caption": "턱에 막혀 적이 있는 길로 돌아가요"
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "id": "aggro",
+ "term": "Aggro / Threat",
+ "ko": "어그로",
+ "field": "game-design",
+ "summary": "적이 나를 노리면 어그로가 끌렸다고 해요. 누구를 노릴지 정할 때 쓰는 수치가 위협도(Threat)고요.",
+ "without": "보스가 맨 처음 마주친 힐러만 쫓아요. 탱커가 아무리 도발해도 돌아보질 않죠.",
+ "with": "힐러의 위협도는 30인데 도발한 탱커는 80까지 올라가요. 보스가 힐러를 놓고 탱커 쪽으로 돌아서죠.",
+ "prompt": "보스의 Aggro 대상을 Threat가 가장 높은 파티원으로 정하고 탱커가 도발하면 위협도를 80 올려 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "target-priority",
+  "party-synergy"
+ ],
+ "anim": {
+  "preset": "aggro",
+  "params": {},
+  "without": {
+   "caption": "처음 본 힐러를 계속 노려요"
+  },
+  "with": {
+   "caption": "도발한 탱커에게 어그로가 옮겨 가요"
+  }
+ }
+}

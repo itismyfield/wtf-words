@@ -1,0 +1,27 @@
+{
+ "id": "push-your-luck",
+ "term": "Push your luck",
+ "ko": "한 번 더 도전하기",
+ "field": "game-design",
+ "summary": "지금까지 챙긴 걸 걸고 한 번 더 도전할지 여기서 멈출지 고르는 거예요.",
+ "without": "보석 3개를 줍자마자 창고로 보내요. 다음 방에서 전멸해도 손해가 없으니 일단 들어가죠.",
+ "with": "지금 탈출하면 보석 3개는 내 거예요. 한 방 더 가면 2개를 더 얻을 수 있지만 전멸하면 가방이 통째로 날아가요.",
+ "prompt": "탈출 지점마다 Push your luck 선택을 넣어 지금 보석을 챙겨 나갈지 전부 걸고 다음 방에 갈지 고르게 해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "point-of-no-return",
+  "risk-reward-loop",
+  "secure-container"
+ ],
+ "anim": {
+  "preset": "pushLuck",
+  "params": {},
+  "without": {
+   "caption": "이미 챙긴 3개는 안전해요"
+  },
+  "with": {
+   "caption": "3개를 걸고 2개를 더 노릴까요?"
+  }
+ }
+}
