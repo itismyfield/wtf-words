@@ -309,7 +309,9 @@ function testScale(targetSlots) {
       const h = isHead ? (80 + Math.floor(rng() * 30)) : (180 + Math.floor(rng() * 140));
       L.nodes.push({
         classList: { contains: () => false },
-        offsetHeight: h
+        dataset: {},
+        offsetHeight: h,
+        remove() {}
       });
     }
     const y = round === 0 ? 0 : Math.floor(refBefore[start] + 300);
@@ -402,7 +404,9 @@ function benchmark50k() {
   const rng = makeRng(42);
   const nodes = Array.from({ length: 24 }, () => ({
     classList: { contains: () => false },
-    offsetHeight: 230
+    dataset: {},
+    offsetHeight: 230,
+    remove() {}
   }));
   L.nodes = nodes;
 
