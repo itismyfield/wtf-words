@@ -5,7 +5,6 @@ import {
   party,
   jump,
   sound,
-  shop,
   doorClosure,
   makeMusic,
   ink,
@@ -23,7 +22,7 @@ import {
 import { P as game } from "./scenes/game.js";
 import { P as world } from "./scenes/world.js";
 import { P as motion, duckAmount } from "./scenes/motion.js";
-import { P as ui } from "./scenes/interface.js";
+import { P as ui, feShop } from "./scenes/interface.js";
 import { P as systems } from "./scenes/systems.js";
 import { P as ideas } from "./scenes/ideas.js";
 import { P as art } from "./scenes/art.js";
@@ -34,7 +33,7 @@ P.weight = [2.32, step];
 P.silhouette = [3.2, party];
 P.nudge = [2.32, jump];
 P.occlusion = [2.6, sound];
-P["layout-shift"] = [3.18, shop];
+P["layout-shift"] = [3.18, feShop];
 
 function depthDiagram(t, on) {
   grid();
