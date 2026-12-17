@@ -375,7 +375,6 @@ P.skeleton = [
     return loaded ? "불러옴" : asking ? (on ? "자리 표시" : "빈 화면") : "요청 전";
   }
 ];
-// 스크롤 이벤트 28개가 들어올 때 핸들러가 몇 번 도는지 센다.
 P.throttle = [
   2.4,
   (t, on, p) => {
