@@ -1,0 +1,26 @@
+{
+ "id": "drag-to-command",
+ "term": "Drag to command",
+ "ko": "드래그로 동료 지시",
+ "field": "game-ux",
+ "summary": "동료를 손가락으로 꾹 짚고 목표까지 끌어다 놓으면 그 동료만 지시를 따라요. 땅에 놓으면 거기서 기다리고 적에 놓으면 싸우죠.",
+ "without": "딜러로 싸우다가 힐러를 옮기려면 힐러 초상화를 누르고 땅을 찍어요. 다시 딜러로 돌아오려면 초상화를 한 번 더 눌러야 해요.",
+ "with": "힐러를 빈 땅까지 끌었다 놓으면 그 자리로 가서 기다려요. 나는 계속 딜러를 조작하고요.",
+ "prompt": "Drag to command를 넣어서 동료를 땅으로 끌면 그 자리에서 대기하고 적에게 끌면 처치할 때까지 싸우게 해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "auto-skill-toggle",
+  "input-buffering"
+ ],
+ "anim": {
+  "preset": "dragCommand",
+  "params": {},
+  "without": {
+   "caption": "힐러로 바꿔서 이동해요"
+  },
+  "with": {
+   "caption": "딜러를 조작하면서 힐러만 옮겨요"
+  }
+ }
+}

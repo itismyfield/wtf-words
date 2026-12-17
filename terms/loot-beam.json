@@ -1,0 +1,26 @@
+{
+ "id": "loot-beam",
+ "term": "Loot beam",
+ "ko": "전리품 빛기둥",
+ "field": "game-ux",
+ "summary": "바닥에 떨어진 전리품에서 빛기둥이 솟아요. 희귀도마다 색을 달리하면 멀리서도 뭘 먼저 주울지 보이죠.",
+ "without": "풀밭에 수정 세 개가 떨어졌는데 다 비슷하게 생겼어요. 어느 게 전설 등급인지 하나씩 확인해야 해요.",
+ "with": "가운데 수정에서 금빛 기둥이 솟아요. 가방에 한 칸만 남았으니 저 전설 수정부터 챙겨요.",
+ "prompt": "전리품 위에 Loot beam을 띄우고 일반은 흰색, 희귀는 파란색, 전설은 금색으로 구분해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "loot-gradient",
+  "grid-inventory"
+ ],
+ "anim": {
+  "preset": "lootBeam",
+  "params": {},
+  "without": {
+   "caption": "수정만 봐선 등급을 알기 어려워요"
+  },
+  "with": {
+   "caption": "금빛 기둥 아래 전설 수정이 있어요"
+  }
+ }
+}

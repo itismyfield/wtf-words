@@ -1,0 +1,26 @@
+{
+ "id": "auto-skill-toggle",
+ "term": "Auto/Manual skill toggle",
+ "ko": "스킬 자동/수동 전환",
+ "field": "game-ux",
+ "summary": "스킬을 알아서 쓰게 둘지 내가 눌러서 쓸지 바꾸는 버튼이에요. 파티원마다 따로 고를 수 있어요.",
+ "without": "탱커가 살짝 다쳤는데 힐러가 벌써 치유를 써 버려요. 정작 큰 공격을 맞았을 땐 다시 쓸 수가 없죠.",
+ "with": "힐러만 수동으로 바꿔 둬요. 탱커가 큰 공격을 맞은 직후에 치유를 눌러 주면 돼요.",
+ "prompt": "초상화마다 Auto/Manual skill toggle을 달고 궁극기는 항상 수동으로만 쓰게 해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "drag-to-command",
+  "battle-speed-toggle"
+ ],
+ "anim": {
+  "preset": "autoSkill",
+  "params": {},
+  "without": {
+   "caption": "살짝 다쳐도 바로 치유해요"
+  },
+  "with": {
+   "caption": "힐러만 수동으로 바꿔 치유를 아껴요"
+  }
+ }
+}

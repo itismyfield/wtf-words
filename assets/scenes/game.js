@@ -28,7 +28,7 @@ import {
   burst
 } from "../illustrations.js";
 
-import { P as gameUX } from "./game-ux.js";
+import { P as gameUX, ink as uxInk, cream, gold, mint, field, unit, foe, portraits, party, label, tap, battle, stamp, shield, staff, crystal } from "./game-ux.js";
 
 export const P = { ...gameUX };
 
@@ -561,5 +561,174 @@ P.deltatime = [
     }
     gpOverlay("MOTION", "TIME  " + elapsed.toFixed(2) + " s", "MOVE / FRAME", p.scaled ? "60 px/s × Δt" : "+2 px", !p.scaled);
     return p.scaled ? (t >= 4 ? "동시에 도착" : "같은 속도") : t >= 1 ? "120 FPS가 4배 빠름" : "달리는 중";
+  }
+];
+
+P.gridInventory = [
+  2.4,
+  (t, on) => {
+    field(true);
+    party(t, 233, 147);
+    box(0, 0, 480, 300, "#20142e88");
+    box(39, 24, 402, 252, uxInk, 14);
+    box(44, 29, 392, 242, "#4d4163", 10);
+    text("가방", 88, 57, 22, cream);
+    text("적재 무게", 250, 57, 15, cream);
+    box(293, 51, 117, 12, uxInk, 3);
+    box(295, 53, t < 1.7 ? 51 : 88, 8, gold, 2);
+    const tile = (x, y, color, fill = uxInk) => {
+      box(x, y, 54, 54, color, 6);
+      box(x + 3, y + 3, 48, 48, fill, 4);
+    };
+    for (let i = 0; i < 12; i++) {
+      const col = i % 4, row = Math.floor(i / 4);
+      const blue = on ? col < 2 && row < 2 : i === 0;
+      const picked = on ? col === 3 : i === 2;
+      tile(64 + col * 59, 81 + row * 59, picked ? gold : blue ? "#90cbff" : "#867698", picked ? "#79503c" : blue ? "#393c75" : uxInk);
+    }
+    local(on ? 120 : 91, on ? 137 : 108, () => stamp(shield, -7, -8), 0, on ? 5 : 2.5);
+    local(on ? 209 : 150, 108, () => stamp(crystal, -5, -5), 0, 3);
+    text("보호 슬롯", 364, 100, 16, cream);
+    for (const y of [122, 187]) {
+      tile(337, y, mint);
+      ring(364, y + 22, 7, mint, 3);
+      box(354, y + 22, 21, 15, mint, 2);
+    }
+    const move = ease(t, 0.45, 1.7);
+    local(mix(205, on ? 268 : 209, move), mix(222, on ? 167 : 108, move), () => stamp(staff, -5, -14), 0, mix(2, on ? 5 : 1.6, move));
+    return move < 1 ? "지팡이 넣기" : on ? "세로 세 칸" : "한 칸";
+  }
+];
+P.autoSkill = [
+  1.75,
+  (t, on) => {
+    field(false, true);
+    const manual = on && t >= 0.6, hit = t >= 2.8, heal = manual ? 3.55 : 1.25;
+    const hp = 0.88 - (hit ? 0.65 : 0) + (t >= heal ? manual ? 0.55 : 0.12 : 0);
+    const slam = ease(t, 2.43, 2.8) - ease(t, 2.88, 3.25);
+    unit(1, 115, 126, t, 2);
+    unit(2, 83, 222, t, 2);
+    unit(0, 235, 198, t, 2.75, { hp });
+    foe(385 - slam * 69, 179, t, 1, 3.5);
+    if (t >= heal && t < heal + 1.15) {
+      label(manual ? "+55" : "+12", 235, 57 - 23 * (t - heal), mint, 31);
+      for (let i = 0; i < 5; i++) {
+        const x = 188 + i * 25, y = 207 - ((t - heal) * 80 + i * 39) % 97;
+        box(x - 7, y - 2, 14, 5, mint);
+        box(x - 2, y - 7, 5, 15, mint);
+      }
+    }
+    portraits(1, 166, 263, manual ? [1, 2] : [1]);
+    if (manual) {
+      box(288, 274, 52, 18, mint, 3);
+      text("수동", 314, 284, 14, uxInk);
+      tap(314, 282, t - 0.6);
+    }
+    return t >= heal ? hit && !manual ? "치유 대기 중" : "치유 사용" : manual ? "치유 보류" : "자동 치유";
+  }
+];
+P.combatText = [
+  2.26,
+  (t, on) => {
+    field(false, true);
+    const swing = ease(t, 1.68, 2.02) - ease(t, 2.13, 2.54);
+    unit(2, 69, 211, t, 2);
+    unit(0, 165, 167, t, 2.25, { hp: t < 1.86 ? 0.36 : 0.91 });
+    unit(1, 246 + 39 * swing, 205, t, 2.25, { swing });
+    foe(371, 181, t, t < 1.26 ? 1 : t < 2.02 ? 0.84 : 0.36, 3.25);
+    if (on) {
+      const rise = (at, str, x, y, color, size) => {
+        const age = t - at;
+        if (age < 0 || age >= 1.5) return;
+        c.save();
+        c.globalAlpha = 1 - ease(age, 1.1, 1.5);
+        label(str, x, y - age * 29, color, size);
+        c.restore();
+      };
+      rise(1.26, "42", 312, 68, "#fff", 24);
+      rise(1.86, "+68", 165, 49, mint, 29);
+      rise(2.02, "126", 394, 61, "#ffac36", 42);
+    }
+    portraits(1);
+    return on ? "피해와 치유" : "체력 변화";
+  }
+];
+P.dragCommand = [
+  1.85,
+  (t, on) => {
+    field(true);
+    const drag = ease(t, 0.55, 1.95), move = ease(t, 2.05, 3.35);
+    const x = 83 + 98 * move, y = 193 - 92 * move;
+    const selected = !on && t >= 0.55 && t < 3.55;
+    oval(181, 101, 30, 10, uxInk);
+    oval(181, 101, 27, 8, gold);
+    oval(181, 101, 22, 5, "#987144");
+    unit(0, 290, 117, t, 2);
+    unit(2, x, y, t, 2, { walk: move > 0 && move < 1 });
+    unit(1, 248, 210, t, 2, { swing: Math.max(0, Math.sin(5 * t)) });
+    foe(372, 185, t, 1 - 0.12 * t, 3);
+    portraits(selected ? 2 : 1);
+    if (on && t >= 0.55 && t < 2.2) {
+      const u = 86 + drag * 95, v = 163 - drag * 62;
+      for (let i = 0; i < 8; i++) {
+        const f = (i + t * 3 % 1) / 8;
+        oval(mix(86, u, f), mix(163, v, f), 5, 5, uxInk);
+        oval(mix(86, u, f), mix(163, v, f), 3, 3, gold);
+      }
+      ring(u, v, 17, uxInk, 6);
+      ring(u, v, 17, cream, 3);
+      oval(u, v, 6, 6, cream);
+    } else if (!on) {
+      tap(314, 253, t - 0.55);
+      tap(181, 101, t - 1.95);
+      tap(240, 253, t - 3.55);
+    }
+    return selected ? "힐러 조작 중" : move === 1 ? "힐러 대기" : on && drag > 0 ? "딜러 조작 중" : "딜러 선택";
+  }
+];
+P.lootBeam = [
+  2.5,
+  (t, on) => {
+    field(true);
+    party(t, 145, 163);
+    for (const [x, y, height, color] of [[221, 126, 82, "#ffffff"], [310, 178, 158, "#ffb415"], [392, 123, 102, "#439aff"]]) {
+      oval(x, y, 20, 6, "#30213f66");
+      if (on) {
+        oval(x, y, 31, 9, color + "88");
+        oval(x, y, 23, 5, cream);
+        for (let i = 0; i < 12; i++) {
+          const h = height / 12;
+          c.globalAlpha = 1 - i / 12;
+          box(x - 19, y - (i + 1) * h, 38, h + 1, color + "66");
+          box(x - 11, y - (i + 1) * h, 22, h + 1, color);
+          box(x - 3, y - (i + 1) * h, 6, h + 1, cream);
+        }
+        c.globalAlpha = 1;
+        for (let j = 0; j < 9; j++) {
+          const u = x + (j % 2 ? 1 : -1) * (14 + j * 7 % 16), v = y - (j * 37 + t * 32) % height;
+          box(u - 2, v - 4, 4, 8, color);
+          box(u - 4, v - 1, 8, 2, cream);
+        }
+      }
+      local(x, y - 12, () => stamp(crystal, -5, -5), 0, 2);
+    }
+    portraits(0);
+    return on ? "희귀도별 빛기둥" : "전리품 발견";
+  }
+];
+P.battleSpeed = [
+  2.63,
+  (t, on) => {
+    const fast = on && t >= 0.5, clock = Math.max(0, t - 0.5) * (fast ? 2 : 1);
+    const count = Math.floor(clock);
+    const age = clock - count - (count === 0 || clock % 1 > 0.71 ? 1 : 0);
+    battle(clock, age, 1 - count * 0.11, true, false, false);
+    if (on) {
+      box(18, 20, 77, 38, uxInk, 7);
+      for (const x of [27, 37]) path([x, 31, x + 9, 39, x, 47], gold);
+      text(fast ? "×2" : "×1", 68, 40, 22, gold);
+      tap(66, 39, t - 0.5);
+    }
+    return `공격 ${count}회`;
   }
 ];
