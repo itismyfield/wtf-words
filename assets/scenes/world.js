@@ -152,28 +152,6 @@ function tower(x, y, k) {
     k
   );
 }
-P.weenie = [
-  3.76,
-  (t, on) => {
-    landscape();
-    const f = ease(t, 0.6, 4.5),
-      x = on ? 155 + 182 * f : 155 + 54 * Math.sin(t * 2.4);
-    path([0, 181, 480, 165, 480, 315, 0, 315], "#596453");
-    path([0, 211, 480, 178, 480, 190, 0, 252], "#8c8a74");
-    for (let i = 0; i < 19; i++) {
-      const a = (i * 71) % 480,
-        b = 172 + ((i * 47) % 117);
-      path([a, b, a - 6, b - 11, a + 4, b - 4, a + 9, b - 13, a + 6, b], panel);
-    }
-    if (on) tower(371, 184, 1.08);
-    for (let i = 0; i < f * 15; i++) {
-      const v = i / 15;
-      oval(on ? 155 + 182 * v : 155 + 54 * Math.sin(v * 10), 253 - (on ? 65 : 9) * v, 5, 2, light);
-    }
-    bot(x, 253 - (on ? 65 : 9) * f, Math.sin(t * 15), 0, 1.1 - f * 0.44);
-    return on ? "탑으로 이동" : "방향 탐색";
-  }
-];
 P.forty = [
   3.09,
   (t, on, p) => {
