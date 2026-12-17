@@ -49,6 +49,10 @@ button { cursor: pointer; }
 .nav a { padding: 8px 12px; border-radius: 6px; font-size: 15px; font-weight: 500; color: var(--lime-muted); }
 .nav a:hover { color: #fff; }
 .nav a[aria-current="page"] { color: var(--green-deep); background: var(--lime); }
+.anim-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid rgba(195, 211, 223, 0.35); border-radius: 6px; background: transparent; color: var(--lime); font-size: 14px; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+.anim-toggle:hover { color: #fff; border-color: var(--lime); }
+.anim-toggle[aria-pressed="true"] { background: var(--lime); border-color: var(--lime); color: var(--green-deep); }
+.anim-toggle-icon { font-size: 13px; line-height: 1; }
 
 .hero { background: var(--green); color: #fff; padding: 36px var(--gut) 48px; }
 .hero-in { max-width: var(--wide); margin: 0 auto; }
@@ -201,8 +205,9 @@ button { cursor: pointer; }
 .flash-card.is-flipped .face-back { position: relative; min-height: inherit; }
 .flash-card:not(.is-flipped) .card-viz { display: none; }
 .face { position: absolute; inset: 0; display: flex; flex-direction: column; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
-.face-front { background: var(--green); color: #fff; }
+.face-front { background: var(--green); color: #fff; cursor: pointer; }
 .face-back { transform: rotateY(180deg); background: var(--bg); border: 1px solid var(--rule2); }
+.back-flip { cursor: pointer; }
 .face-pad { padding: 28px 30px; flex: 1; display: flex; flex-direction: column; }
 .face .k { margin: 0; font-size: 14px; font-weight: 600; color: var(--coral); }
 .face-back .k { color: var(--coral-ink); }
@@ -263,10 +268,12 @@ footer code { font-size: 13px; color: #fff; }
   .entry { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 20px; }
 }
 @media (max-width: 640px) {
-  .top-in { gap: 10px; }
-  .brand { font-size: 17px; }
+  .top-in { gap: 8px; }
+  .brand { font-size: 16px; white-space: nowrap; }
   .brand-mark { display: none; }
-  .nav a { padding: 7px 9px; font-size: 14px; }
+  .nav a { padding: 7px 7px; font-size: 14px; white-space: nowrap; }
+  .anim-toggle { padding: 0; }
+  .anim-toggle-label { display: none; }
   .hero { padding-top: 24px; padding-bottom: 32px; }
   .hero-head { grid-template-columns: minmax(0, 1fr); }
   .stats { gap: 24px; }
