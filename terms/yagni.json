@@ -9,7 +9,7 @@
   "source": "wtfw",
   "added": "2026-12-06",
   "anim": {
-    "preset": "filter",
+    "preset": "yagni",
     "params": {
       "sink": "코드",
       "action": "drop",
