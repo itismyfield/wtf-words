@@ -152,7 +152,7 @@ import * as viz from "./viz.js";
     Object.assign(L, { groups, S, h: new Float32Array(S), off: new Float64Array(S + 1), a: 0, b: 0, heads: new Set(groups.filter((g) => g.f).map((g) => g.slot)) });
     listEl.innerHTML = '<div class="vlist' + (groups[0].f ? "" : " list-flat") + '"><div class="vsp"></div><div class="vwin"></div><div class="vsp"></div></div>';
     [L.top, L.win, L.bot] = listEl.querySelector(".vlist").children;
-    layout(); update();
+    layout(); update(true);
   }
   function slotAt(i) {
     let g = L.groups[0];
@@ -182,7 +182,7 @@ import * as viz from "./viz.js";
     return el;
   }
   const drop = (el) => { viz.unmountAll(el); el.remove(); };
-  function update() {
+  function update(immediate) {
     if (state.view !== "list" || !L.S) return;
     for (let pass = 0; pass < 4; pass++) {
       const base = listEl.getBoundingClientRect().top + window.scrollY;
@@ -198,7 +198,8 @@ import * as viz from "./viz.js";
       L.bot.style.height = (L.off[L.S] - L.off[L.b]) + "px";
       if (!measure(y)) break;
     }
-    if (!L.lt) L.lt = setTimeout(() => { L.lt = 0; loadVisible(); }, 80);
+    if (immediate) { clearTimeout(L.lt); L.lt = 0; loadVisible(); }
+    else if (!L.lt) L.lt = setTimeout(() => { L.lt = 0; loadVisible(); }, 80);
   }
   function measure(y) {
     let changed = false, sum = 0, cnt = 0;
@@ -246,7 +247,9 @@ import * as viz from "./viz.js";
 
   function renderFeature(t) {
     const el = $("#feature");
-    if (!t) { el.hidden = true; return; }
+    viz.unmountAll(el);
+    if (!t) { el.hidden = true; el.innerHTML = ""; return; }
+    el.hidden = false;
     el.innerHTML = '<div class="feature-text"><p class="feature-k">최근 추가된 용어</p>' +
       '<h2><a href="#' + esc(t.id) + '">' + esc(t.term) + "</a></h2>" + (t.ko ? '<p class="feature-ko">' + esc(t.ko) + "</p>" : "") +
       '<p class="feature-sum">' + esc(t.summary) + '</p><p class="feature-cta"><a class="btn primary" href="#' + esc(t.id) + '">자세히 보기</a><a class="btn" href="#/cards">플래시카드</a><a class="btn" href="#/quiz">퀴즈</a></p></div>' +
@@ -495,7 +498,29 @@ import * as viz from "./viz.js";
 
   const views = { list: $("#view-list"), term: termEl, cards: cardsEl, quiz: quizEl };
   history.scrollRestoration = "manual";
-  let routeSeq = 0;
+  let routeSeq = 0, listReady = false, recentLoaded = false;
+  function loadRecent() {
+    if (recentLoaded) return;
+    recentLoaded = true;
+    getJSON("recent.json").then((recent) => {
+      const rows = recent.map((a) => ROWS.get(a[0]) || addRow(a[0], a.slice(1)));
+      renderFeature(rows[0]);
+      if (state.view === "list") update();
+    }).catch((e) => {
+      recentLoaded = false;
+      renderFeature(null);
+      console.error(e);
+    });
+  }
+  function initList() {
+    const first = !listReady;
+    if (first) {
+      listReady = true;
+      buildModel();
+    }
+    loadRecent();
+    return first;
+  }
   async function route() {
     const seq = ++routeSeq;
     let h = "";
@@ -515,7 +540,11 @@ import * as viz from "./viz.js";
       if (a.dataset.nav === (name === "term" ? "list" : name)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     const was = state.view; state.view = name;
-    if (name === "list") { document.title = "WTF Words"; if (was && was !== "list") window.scrollTo(0, state.listY); update(); }
+    if (name === "list") {
+      document.title = "WTF Words";
+      if (was && was !== "list") window.scrollTo(0, state.listY);
+      if (!initList()) update();
+    }
     else {
       if (name === "term") renderTerm(rec);
       if (name === "cards") { document.title = "플래시카드 · WTF Words"; cardsStart(); }
@@ -575,17 +604,13 @@ import * as viz from "./viz.js";
   });
   window.addEventListener("hashchange", route);
 
-  fetch("data/manifest.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("manifest " + r.status); return r.json(); }).then(async (m) => {
+  fetch("data/manifest.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("manifest " + r.status); return r.json(); }).then((m) => {
     M = m; L.w = window.innerWidth;
     viz.configure(m.scenes);
     FIELDS = m.fields.map(({ id, ko, en }) => ({ id, ko, en }));
-    const recent = await getJSON("recent.json");
-    const rows = recent.map((a) => addRow(a[0], a.slice(1)));
     $("#stats").innerHTML = "<div><dt>용어</dt><dd>" + M.total.toLocaleString("ko-KR") + "</dd></div><div><dt>분야</dt><dd>" + FIELDS.length + "</dd></div><div><dt>마지막 추가</dt><dd>" + esc(M.last.slice(5).replace("-", ".")) + "</dd></div>";
-    await route();
-    renderFeature(rows[0]);
     fieldChips($("#fieldChips"), state.field, "data-lf");
-    buildModel();
+    route();
   }).catch((err) => {
     listEl.innerHTML = '<p class="empty">용어 데이터를 불러오지 못했어요. 정적 서버로 열어 주세요. 로컬이라면 먼저 <code>node scripts/build.mjs</code>를 돌려야 해요.</p>';
     console.error(err);
