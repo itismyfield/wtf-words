@@ -369,27 +369,6 @@ P.contextLayer = [
     return t < 3.5 ? "전달 중" : "전달 완료";
   }
 ];
-P.filter = [
-  3.62,
-  (t, on, p) => {
-    grid();
-    text("입력", 100, 43, 22, paper);
-    text(on ? p.gate : "그대로", 241, 43, 19, light);
-    text(p.sink, 384, 43, 22, paper);
-    box(234, 71, 12, 196, on ? orange : grey, 5);
-    p.items.forEach(({ t: name, s }, i) => {
-      const y = 96 + 51 * i,
-        q = ease(t, 0.34 + i * 0.48, 2.05 + i * 0.48);
-      const stop = on && s && p.action === "drop";
-      const masked = on && s && q > 0.5;
-      const value = masked ? (stop ? "제외" : i === 1 ? "a•••@•••" : "••••••") : name;
-      const x = stop ? mix(93, 182, Math.min(q * 2, 1)) : mix(93, 383, q);
-      pill(value, x, y, s ? light : paper, ink, 19);
-      if (stop && q > 0.5) cross(240, y, ink);
-    });
-    return t < 3.5 ? "분류 중" : p.sink + " 전달";
-  }
-];
 P.lock = [
   3.92,
   (t, on) => {

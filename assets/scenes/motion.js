@@ -62,7 +62,7 @@ P.impact = [
   }
 ];
 let gdirCut;
-function gdirSilhouette() {
+function gdirCutIn() {
   if (!gdirCut) {
     gdirCut = document.createElement("canvas");
     gdirCut.width = 240;
@@ -98,7 +98,7 @@ P.flash = [
   (t, on, p) => {
     const f = gdirContactFrame(t),
       cut = on && f >= 0 && f < p.flash;
-    if (cut) gdirSilhouette();
+    if (cut) gdirCutIn();
     else gdirContact(f, 0, 0);
     box(0, 257, 480, 43, gdirInk);
     for (let i = -4; i <= 7; i++) {
