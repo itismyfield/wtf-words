@@ -131,6 +131,22 @@ import * as viz from "./viz.js";
   }
 
   const listEl = $("#list"), qEl = $("#q");
+  const liveStatus = $("#live-status"), liveAlert = $("#live-alert");
+  const liveRaf = { polite: 0, assertive: 0 };
+  let searchAnnounceTimer = 0;
+  function announce(message, politeness = "polite") {
+    const mode = politeness === "assertive" ? "assertive" : "polite";
+    const el = mode === "assertive" ? liveAlert : liveStatus;
+    if (!el) return;
+    if (liveRaf[mode]) cancelAnimationFrame(liveRaf[mode]);
+    el.textContent = "";
+    const text = String(message || "").trim();
+    if (!text) return;
+    liveRaf[mode] = requestAnimationFrame(() => {
+      liveRaf[mode] = 0;
+      el.textContent = text;
+    });
+  }
   const OVER = 700, MAXROWS = 80;
   const L = { groups: [], heads: new Set(), S: 0, h: null, off: null, est: 0, hEst: 90, a: 0, b: 0, nodes: [], seq: 0, top: null, bot: null, win: null, w: 0, lt: 0, raf: 0 };
 
@@ -143,7 +159,7 @@ import * as viz from "./viz.js";
       '<p class="e-meta">' + esc(f.ko) + ", " + esc(t.added) + " 추가</p></div>" +
       '<div class="e-viz"></div></a>';
   }
-  async function buildModel() {
+  async function buildModel(announceMode = "") {
     const seq = ++L.seq, fs = fieldRanges(state.field), q = state.q.trim();
     let groups;
     try {
@@ -161,22 +177,47 @@ import * as viz from "./viz.js";
       } else groups = fs.map((f) => ({ f, n: f.n, at: (k) => f.s + k }));
     } catch (e) {
       console.error(e);
-      if (seq === L.seq) { clearList(); listEl.innerHTML = '<p class="empty">목록을 불러오지 못했어요. 잠시 뒤에 다시 해 보세요.</p>'; }
+      if (seq === L.seq) {
+        clearTimeout(searchAnnounceTimer);
+        clearList();
+        listEl.innerHTML = '<p class="empty">목록을 불러오지 못했어요. 잠시 뒤에 다시 해 보세요.</p>';
+        announce("목록을 불러오지 못했어요. 잠시 뒤에 다시 해 보세요.", "assertive");
+      }
       return;
     }
     if (seq !== L.seq) return;
-    setModel(groups.filter((g) => g.n));
+    setModel(groups.filter((g) => g.n), announceMode);
   }
   function clearList() { L.nodes.forEach((n) => viz.unmountAll(n)); L.nodes = []; L.S = 0; listEl.innerHTML = ""; }
-  function setModel(groups) {
+  function announceListResult(total, announceMode) {
+    if (!announceMode) return;
+    clearTimeout(searchAnnounceTimer);
+    let msg;
+    if (!total) msg = "검색 결과가 없어요.";
+    else if (state.q.trim()) msg = "검색 결과 " + total.toLocaleString("ko-KR") + "개";
+    else {
+      const scope = state.field === "all" ? "전체" : fieldMeta(state.field).ko;
+      const sortLabel = state.sort === "new" ? "최신순" : "분야별";
+      msg = scope + " " + sortLabel + ", 용어 " + total.toLocaleString("ko-KR") + "개";
+    }
+    if (announceMode === "search") {
+      searchAnnounceTimer = setTimeout(() => { searchAnnounceTimer = 0; if (state.view === "list") announce(msg); }, 180);
+    } else announce(msg);
+  }
+  function setModel(groups, announceMode = "") {
     clearList();
-    if (!groups.length) { listEl.innerHTML = '<p class="empty">검색 결과가 없어요. 검색어를 줄이거나 분야를 ‘전체’로 바꿔 보세요.</p>'; return; }
-    let S = 0;
-    groups.forEach((g) => { g.slot = S; S += g.n + (g.f ? 1 : 0); });
+    if (!groups.length) {
+      listEl.innerHTML = '<p class="empty">검색 결과가 없어요. 검색어를 줄이거나 분야를 ‘전체’로 바꿔 보세요.</p>';
+      announceListResult(0, announceMode);
+      return;
+    }
+    let S = 0, total = 0;
+    groups.forEach((g) => { g.slot = S; S += g.n + (g.f ? 1 : 0); total += g.n; });
     Object.assign(L, { groups, S, h: new Float32Array(S), off: new Float64Array(S + 1), a: 0, b: 0, heads: new Set(groups.filter((g) => g.f).map((g) => g.slot)) });
     listEl.innerHTML = '<div class="vlist' + (groups[0].f ? "" : " list-flat") + '"><div class="vsp"></div><div class="vwin"></div><div class="vsp"></div></div>';
     [L.top, L.win, L.bot] = listEl.querySelector(".vlist").children;
     layout(); update(true);
+    announceListResult(total, announceMode);
   }
   function slotAt(i) {
     let g = L.groups[0];
@@ -351,9 +392,10 @@ import * as viz from "./viz.js";
     recs.forEach((r, i) => { if (r) store.cards.kf[miss[i]] = r.field; else if (r === null) known.delete(miss[i]); });
     save();
   }
-  async function cardsStart() {
+  async function cardsStart(reason = "") {
     const c = store.cards, seq = ++fc.seq;
     cardsEl.innerHTML = '<div class="study"><h1>플래시카드</h1><p class="lead">카드를 섞는 중…</p></div>';
+    announce("카드를 섞는 중…");
     await resolveKnownFields();
     if (seq !== fc.seq) return;
     const fs = fieldRanges(c.field), n = fs.reduce((s, f) => s + f.n, 0), order = new Int32Array(n);
@@ -364,7 +406,15 @@ import * as viz from "./viz.js";
     if (c.onlyNew) known.forEach((id) => { if (c.field === "all" || c.kf[id] === c.field) kn++; });
     Object.assign(fc, { order, p: 0, list: [], tail: [], i: 0, flipped: false, total: Math.max(0, n - kn) });
     await fcEnsure(1);
-    if (seq === fc.seq) renderCards();
+    if (seq === fc.seq) {
+      renderCards();
+      if (state.view === "cards") {
+        if (!fc.total) announce("남은 카드가 없어요.");
+        else if (reason === "reset") announce("기록을 지우고 카드를 다시 섞었어요. " + fc.total + "장");
+        else if (reason === "restart") announce("카드를 다시 섞었어요. " + fc.total + "장");
+        else announce("플래시카드 " + fc.total + "장을 준비했어요.");
+      }
+    }
   }
   function mask(text, t) {
     let out = text;
@@ -400,7 +450,8 @@ import * as viz from "./viz.js";
         "</div></div>" +
         '<div class="actions"><button type="button" class="btn" data-act="again">← 다시</button><button type="button" class="btn" data-act="flip" aria-pressed="' + flipped + '">뒤집기</button><button type="button" class="btn known" data-act="known">알아요 →</button></div>';
     }
-    const pct = total ? Math.round(100 * Math.min(fc.i, total) / total) : 0;
+    const doneCount = Math.min(fc.i, total);
+    const pct = total ? Math.round(100 * doneCount / total) : 0;
     cardsEl.innerHTML =
       '<div class="study"><h1>플래시카드</h1><p class="lead">앞면을 보고 답을 떠올린 다음 카드를 뒤집어 보세요. ‘알아요’로 표시한 카드는 다음 회차부터 빠져요.</p>' +
       '<div class="study-bar"><div class="chips" id="cardChips"></div>' +
@@ -408,7 +459,7 @@ import * as viz from "./viz.js";
       '<label class="toggle"><input type="checkbox" data-act="onlynew"' + (c.onlyNew ? " checked" : "") + "> 모르는 것만</label>" +
       '<button type="button" class="linkbtn" data-act="restart">섞기</button>' +
       '<button type="button" class="linkbtn" data-act="reset">기록 지우기</button></div>' +
-      '<div class="progress"><span>' + Math.min(fc.i + (total && fc.i < total ? 1 : 0), total) + " / " + total + '</span><span class="bar"><i style="width:' + pct + '%"></i></span><span>알아요 ' + knownN + "</span></div>" +
+      '<div class="progress"><span>' + Math.min(fc.i + (total && fc.i < total ? 1 : 0), total) + " / " + total + '</span><span class="bar" role="progressbar" aria-label="플래시카드 진행률" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + doneCount + '"><i style="width:' + pct + '%"></i></span><span>알아요 ' + knownN + "</span></div>" +
       stage + "</div>";
     fieldChips($("#cardChips"), c.field, "data-cf");
     const host = $(".card-viz", cardsEl);
@@ -434,6 +485,12 @@ import * as viz from "./viz.js";
           if (nextBtn) nextBtn.focus();
         }
       }
+      const t = BYID.get(id);
+      if (fc.flipped) {
+        announce(t ? "뒷면. " + (c.dir === "term" ? t.summary : t.term + (t.ko ? ", " + t.ko : "")) : "카드를 뒤집었어요. 뒷면");
+      } else {
+        announce(t ? "앞면. " + (c.dir === "term" ? t.term : "뜻 보기") : "카드를 뒤집었어요. 앞면");
+      }
       return;
     }
     if ((act === "known" || act === "again") && id && !fc.busy) {
@@ -446,10 +503,19 @@ import * as viz from "./viz.js";
       save(); fc.i += 1; fc.flipped = false;
       fc.busy = true;
       try { await fcEnsure(fc.i + 1); } finally { fc.busy = false; }
-      renderCards(); return;
+      renderCards();
+      const prefix = act === "known" ? "알아요로 표시했어요." : "다시 보기에 넣었어요.";
+      const nextId = fcAt(fc.i);
+      if (fc.i >= fc.total || !nextId) {
+        announce(prefix + " 한 회차 완료. 지금까지 알아요 " + known.size + "개, 전체 " + M.total + "개.");
+      } else {
+        const next = BYID.get(nextId);
+        announce(prefix + " 다음 카드 " + (fc.i + 1) + " / " + fc.total + (next && c.dir === "term" ? ", " + next.term : ""));
+      }
+      return;
     }
-    if (act === "restart") { cardsStart(); return; }
-    if (act === "reset") { known.clear(); again.clear(); c.kf = {}; save(); cardsStart(); }
+    if (act === "restart") { cardsStart("restart"); return; }
+    if (act === "reset") { known.clear(); again.clear(); c.kf = {}; save(); cardsStart("reset"); }
   }
 
   const quizEl = $("#view-quiz");
@@ -480,7 +546,7 @@ import * as viz from "./viz.js";
       Object.assign(qz, { i: 0, score: 0, picked: -1, wrong: [], running: true });
       z.played += 1; save();
       if (state.view === "quiz") renderQuiz();
-    } catch (e) { console.error(e); } finally { qz.starting = false; }
+    } catch (e) { console.error(e); announce("퀴즈를 불러오지 못했어요. 잠시 뒤에 다시 해 보세요.", "assertive"); } finally { qz.starting = false; }
   }
   const missTried = new Set();
   function quizSetup() {
@@ -509,6 +575,7 @@ import * as viz from "./viz.js";
       body = '<div class="done"><h2>' + qz.score + " / " + n + "</h2><p>" + (pct === 100 ? "전부 맞혔어요." : "틀린 용어는 아래에서 다시 볼 수 있어요.") + " 최고 점수 " + store.quiz.best + "%</p>" +
         (qz.wrong.length ? '<ul class="review">' + qz.wrong.map((id) => '<li><a href="#' + esc(id) + '">' + esc(BYID.get(id).term) + "</a><p>" + esc(BYID.get(id).summary) + "</p></li>").join("") + "</ul>" : "") +
         '<div class="cta" style="margin-top:28px"><button type="button" class="btn primary" data-act="qstart">한 판 더 <kbd>Enter</kbd></button><button type="button" class="btn" data-act="qhome">설정으로</button></div></div>';
+      announce("퀴즈 완료. " + n + "문제 중 " + qz.score + "개 맞혔어요. " + pct + "%, 최고 점수 " + store.quiz.best + "%");
     } else {
       const q = qz.qs[qz.i], t = BYID.get(q.id), done = qz.picked >= 0;
       if (q.kind !== "def") demo = t;
@@ -523,7 +590,7 @@ import * as viz from "./viz.js";
       }).join("");
       const ok = done && q.opts[qz.picked] === q.id;
       const fb = done ? '<div class="feedback"><p>' + (ok ? "<strong>맞았어요.</strong> " : "<strong>틀렸어요.</strong> 정답은 " + esc(t.term) + ". ") + esc(t.summary) + '</p><button type="button" class="btn primary" data-act="qnext">' + (qz.i + 1 < qz.qs.length ? "다음" : "결과 보기") + " <kbd>Enter</kbd></button></div>" : "";
-      body = '<div class="progress"><span>' + (qz.i + 1) + " / " + qz.qs.length + '</span><span class="bar"><i style="width:' + Math.round(100 * qz.i / qz.qs.length) + '%"></i></span><span>점수 ' + qz.score + "</span></div>" +
+      body = '<div class="progress"><span>' + (qz.i + 1) + " / " + qz.qs.length + '</span><span class="bar" role="progressbar" aria-label="퀴즈 진행률" aria-valuemin="0" aria-valuemax="' + qz.qs.length + '" aria-valuenow="' + qz.i + '"><i style="width:' + Math.round(100 * qz.i / qz.qs.length) + '%"></i></span><span>점수 ' + qz.score + "</span></div>" +
         '<div class="quiz-q">' + ask + "</div>" + '<div class="opts">' + opts + "</div>" + fb;
     }
     quizEl.innerHTML = '<div class="study"><h1>퀴즈</h1><p class="lead">뜻이나 그림을 보고 보기 네 개 중에서 맞는 용어를 골라요. 점수와 오답 기록은 이 브라우저에만 저장돼요.</p>' + body + "</div>";
@@ -532,12 +599,14 @@ import * as viz from "./viz.js";
   }
   function quizPick(k) {
     if (!qz.running || qz.i >= qz.qs.length || qz.picked >= 0) return;
-    const q = qz.qs[qz.i], z = store.quiz;
+    const q = qz.qs[qz.i], z = store.quiz, t = BYID.get(q.id);
+    const ok = q.opts[k] === q.id;
     qz.picked = k; z.answered += 1;
-    if (q.opts[k] === q.id) { qz.score += 1; z.correct += 1; }
+    if (ok) { qz.score += 1; z.correct += 1; }
     else { qz.wrong.push(q.id); z.miss[q.id] = (z.miss[q.id] || 0) + 1; }
     if (qz.i + 1 === qz.qs.length) z.best = Math.max(z.best, Math.round(100 * qz.score / qz.qs.length));
     save(); renderQuiz();
+    announce(ok ? "맞았어요. " + t.summary : "틀렸어요. 정답은 " + t.term + ". " + t.summary);
   }
 
   const views = { list: $("#view-list"), term: termEl, cards: cardsEl, quiz: quizEl };
@@ -610,10 +679,12 @@ import * as viz from "./viz.js";
     if (!el || (link && el.contains(link))) return;
     const d = el.dataset;
     if (d.copy) {
-      copyText(CUR && CUR.id === d.copy ? CUR.prompt : "").then(() => { el.textContent = "복사했어요"; }).catch(() => { el.textContent = "복사 실패"; })
+      copyText(CUR && CUR.id === d.copy ? CUR.prompt : "")
+        .then(() => { el.textContent = "복사했어요"; announce("복사했어요"); })
+        .catch(() => { el.textContent = "복사 실패"; announce("복사 실패", "assertive"); })
         .finally(() => setTimeout(() => { if (el.isConnected) el.textContent = "복사"; }, 1400));
-    } else if (d.lf) { state.field = d.lf; syncListControls(); buildModel(); }
-    else if (d.sort) { state.sort = d.sort; syncListControls(); buildModel(); }
+    } else if (d.lf) { state.field = d.lf; syncListControls(); buildModel("control"); }
+    else if (d.sort) { state.sort = d.sort; syncListControls(); buildModel("control"); }
     else if (d.cf) { store.cards.field = d.cf; save(); cardsStart(); }
     else if (d.dir) { store.cards.dir = d.dir; save(); fc.flipped = false; renderCards(); }
     else if (d.qf) { store.quiz.field = d.qf; save(); renderQuiz(); }
@@ -627,7 +698,7 @@ import * as viz from "./viz.js";
     else cardsAct(d.act);
   });
   let qTimer = 0;
-  qEl.addEventListener("input", () => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = qEl.value; buildModel(); }, 120); });
+  qEl.addEventListener("input", () => { clearTimeout(qTimer); clearTimeout(searchAnnounceTimer); qTimer = setTimeout(() => { state.q = qEl.value; buildModel("search"); }, 120); });
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const active = document.activeElement;
@@ -659,6 +730,7 @@ import * as viz from "./viz.js";
     route();
   }).catch((err) => {
     listEl.innerHTML = '<p class="empty">용어 데이터를 불러오지 못했어요. 정적 서버로 열어 주세요. 로컬이라면 먼저 <code>node scripts/build.mjs</code>를 돌려야 해요.</p>';
+    announce("용어 데이터를 불러오지 못했어요.", "assertive");
     console.error(err);
   });
 })();
