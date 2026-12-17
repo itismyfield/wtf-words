@@ -166,78 +166,155 @@ function gdirPaintStage() {
     path([x, y, x + 8, y - 4, x + 3, y], i % 3 ? gdirFire : gdirGold);
   }
 }
-function gdirOrb(x, y, scale, stretch = 1, angle = 0) {
+const gdirBlue = {
+  cloth: "#f1faff",
+  fold: "#88b4da",
+  dark: "#384b86",
+  skin: "#ffba89",
+  shadow: "#c36a50",
+  hair: "#282039",
+  shine: "#584469",
+  belt: "#e94325"
+};
+const gdirRed = {
+  cloth: "#ff6845",
+  fold: "#be3341",
+  dark: "#652745",
+  skin: "#df8758",
+  shadow: "#944138",
+  hair: "#24182c",
+  shine: "#63354b",
+  belt: "#ffc04a"
+};
+function gdirFace(suit, hurt) {
+  const { skin, shadow, hair, shine } = suit;
+  gdirShape("M-11-5L-14 15L-2 24L8 11L8 2Z", shadow, 3);
+  gdirShape("M-13-6Q-14-21 4-19Q18-19 18-6L17-2L21 4L18 5L16 13Q14 17 10 16L-1 11L-10 2Z", skin, 2.5);
+  gdirShape("M-10-6L17-10L17-5L9-6L3 3L1 8L9 15L-1 11L-11 1Z", shadow);
+  if (suit === gdirBlue) {
+    gdirShape(
+      "M-12 9L-19 4L-16 2L-23-5L-19-6L-25-15L-15-14L-19-23L-6-20L-3-26L4-22Q18-24 24-15L18-16L21-10L13-13L7-6L6-13L-2-4L-4 3L-8 1Z",
+      hair,
+      3
+    );
+    gdirShape("M-22-14L-12-13L-16-21L-6-18L-3-23L5-20L-2-19L-8-15L-12-17L-10-11Z", gdirRim);
+    gdirShape("M-13-11L0-18L13-18L2-15L-7-8L-6-12Z", shine);
+    gdirShape("M-16-5L-31-8L-53-2L-38-2L-25-4L-14 0Z", gdirFire, 1.8);
+    gdirShape("M-16-5Q-29-3-39 11L-30 8L-14-1Z", "#dd3f26", 1.8);
+    gdirShape("M-18-7L-2-9L-5-5L-17-2Z", gdirFire);
+  } else {
+    gdirShape("M-12 8Q-25 3-20-9Q-26-18-15-21Q-11-30-2-25Q5-30 11-23Q22-25 21-15Q26-7 16-9L10-12L2-9L-4 2Z", hair, 3);
+    gdirShape("M-18-10Q-24-17-13-19Q-11-26-3-23Q1-27 7-22L-1-20L-6-16L-11-18Z", shine);
+    gdirShape("M-18-10Q-24-17-13-19Q-11-26-3-23L-11-20L-12-17Z", gdirRim);
+    gdirShape("M1 6L9 11L16 10L16 14Q14 19 8 16L1 11Z", hair);
+  }
+  gdirShape("M-3 1Q-8-7-10-2Q-11 4-4 6", skin, 1.6);
+  path([-8, -1, -5, 1, -6, 3], shadow, 1.35);
+  if (hurt > 0.18) path([8, -3, 15, 0, 8, 1], gdirInk, 1.8);
+  else {
+    gdirShape("M7-3L16-2L14 1L10 1Z", "#fff9df");
+    oval(14, -1, 1.5, 2.1, gdirInk);
+  }
+  path([6, -6, 15, -3], gdirInk, 2.2);
+  path([11, 8, 17, 7], gdirInk, 1.65);
+}
+function gdirLimb(x, y, endX, endY, width, base, lightSide, edge) {
   local(
     x,
     y,
     () => {
-      c.scale(1 / stretch, stretch);
-      oval(0, 0, 52, 52, gdirInk);
-      oval(0, 0, 48, 48, "#ad3040");
-      oval(-4, -6, 43, 41, gdirFire);
-      gdirShape("M-46 1Q-44-41-6-47Q24-50 40-24Q14-38-8-23Q-37-20-46 1", gdirGold);
-      gdirShape("M-42 21Q-13 56 28 31L19 42Q-18 60-42 21", "#ff9952");
-      gdirShape("M-38-13Q-34-26-18-25L20-22Q37-20 33-2Q29 19 10 16L-22 13Q-42 11-38-13", gdirInk);
-      for (const u of [-24, 4]) {
-        path([u, -11, u + 11, -4, u, 2], "#ffffc9", 5);
-      }
-      gdirShape("M-31-30Q-21-43-5-41L-11-36Z", "#fffde4");
-      gdirShape("M33-16Q46-1 32 21L42 19Q54-5 33-16", "#ffd469");
+      c.scale(Math.hypot(endX - x, endY - y) / 40, width / 20);
+      gdirShape("M-7-6Q-4-13 11-10L24-9L30-10L42-7L43 7L32 9L28 8Q9 14-5 8Q-10 4-7-6Z", base, 3);
+      gdirShape("M-5-5Q3-12 19-7L12-3L30-8L40-5L37-2L19-1L15 3L-4 1Z", lightSide);
+      if (edge) gdirShape("M-6-4Q-3-12 15-8L6-7L0-5Z", edge);
     },
-    angle,
-    scale
+    Math.atan2(endY - y, endX - x)
   );
 }
-function gdirRunner(x, y, punch, scale) {
+function gdirLeg(suit, kneeX, kneeY, footX, footY, front) {
+  const base = front ? "#20203e" : "#171a34",
+    hi = front ? "#494575" : "#34345d";
+  gdirLimb(0, 0, kneeX, kneeY, 29, base, hi, gdirRim);
+  gdirLimb(kneeX, kneeY, footX, footY - 11, 22, base, hi, gdirRim);
+  local(footX, footY, () => {
+    gdirShape("M-10-16L6-16L11-10Q23-8 22-2L18 0H-12L-13-6Z", suit.dark, 3);
+    gdirShape("M-9-14L6-14L8-10L-6-7Z", suit.cloth);
+    path([-11, -3, 19, -3], suit.belt, 3);
+    path([4, -10, 11, -7], gdirRim, 2);
+  });
+}
+function gdirArm(suit, sx, sy, ex, ey, fx, fy) {
+  gdirLimb(sx, sy, ex, ey, 21, suit.dark, suit.fold, gdirRim);
+  gdirLimb(ex, ey, fx, fy, 15, suit.shadow, suit.skin, null);
   local(
-    x,
-    y,
+    fx,
+    fy,
     () => {
-      oval(-6, 0, 87, 8, "#0c0926ab");
-      gdirShape("M-21-65L13-59L-37-22L-49-2L-86-2L-80-21L-61-25Z", "#353057", 5);
-      gdirShape("M-19-63L-58-20L-80-17L-77-22L-62-26Z", gdirRim);
-      gdirShape("M-18-64L27-65L49-53L40-19L60-9L62 0H15L17-34L-14-29Z", "#252340", 5);
-      gdirShape("M12-59L42-53L34-29L31-46L-3-39Z", "#5c6199");
-      gdirShape("M16-20L39-23L56-10L27-12L17-5Z", "#8b95bc");
-      path([15, -3, 61, -3], gdirFire, 4);
-      local(
-        -8,
-        -57,
-        () => {
-          gdirShape("M-8-51Q-46-38-78-62L-122-59L-97-49L-113-43Q-82-48-63-35Q-31-16 1-36Z", "#d63531", 4);
-          gdirShape("M-8-51Q-39-37-77-62L-119-59L-82-54Q-38-26-8-51", "#ff9535");
-          gdirShape("M-39-7L-13-54L25-51L39-29L7 6Z", "#39467d", 5);
-          gdirShape("M-33-10L-11-51L6-46L-11-17L-4-8Z", "#81cddd");
-          gdirShape("M-15-43L-48-31L-74-11L-58 6L-36-12L-10-17Z", "#23223f", 4);
-          gdirShape("M-73-10L-56-23L-43-6L-55 9L-71 7Z", "#ee5732", 4);
-          gdirShape("M-20-56L-35-97L-25-105L-2-82L8-114L20-117L23-82Q48-76 44-55L29-37L-3-36Z", "#e6f6ef", 5);
-          gdirShape("M-30-96L-16-66L4-75L-10-55L13-41L-9-42L-22-58Z", "#7183a8");
-          gdirShape("M-28-99L-15-76L-23-80ZM14-107L17-81L10-86Z", gdirFire);
-          gdirShape("M-1-63L42-74L46-59L32-46L6-47Z", gdirInk, 2);
-          gdirShape("M10-61L35-63L19-54Z", gdirRim);
-          gdirShape("M-20-57L5-44L36-47L28-33L-6-31L-25-42Z", gdirFire, 4);
-          path([-20, -54, 5, -43, 32, -46], gdirGold, 3);
-          local(
-            6,
-            -29,
-            () => {
-              gdirShape("M-5-14L51-11L57 11L-1 16L-13 5Z", "#454d85", 5);
-              gdirShape("M-6-12L43-10L37-4L-11-2Z", gdirRim);
-              gdirShape("M34-17L64-24L79-16L83 4L72 18L35 16Z", "#ad3040", 5);
-              gdirShape("M35-15L64-22L77-15L77 3L61 7L43 3Z", gdirFire);
-              gdirShape("M36-14L63-22L76-15L61-15L50-9Z", "#ffde81");
-              path([41, -16, 45, 13], gdirInk, 5);
-              path([66, -10, 76, -9], "#c0402d", 3);
-            },
-            -1.15 * (1 - punch)
-          );
-        },
-        0.39 * punch - 0.22
-      );
+      gdirShape("M-14-7L-2-7L0 7L-13 7Z", "#f6eee3", 2.2);
+      path([-10, -6, -8, 6, -5, -6], "#7395b9", 1.5);
+      gdirShape("M-4-7Q1-13 10-10L14-6L13 3L9 7L1 8L-5 4Z", suit.skin, 2.6);
+      gdirShape("M-3 0L11 0L9 5L1 7L-3 4Z", suit.shadow);
+      path([11, 0, 4, -1, 0, 2], gdirInk, 1.6);
+      path([0, -8, 7, -9], "#ffdf9b", 2);
     },
-    0,
-    scale
+    Math.atan2(fy - ey, fx - ex)
   );
+}
+function gdirFighter(x, y, suit, reach, hurt, crouch = 0, stretch = 1, airborne = 0) {
+  const rival = suit === gdirRed;
+  const hip = 88 - 38 * crouch - 8 * airborne;
+  const lean = 0.12 + 0.37 * reach - 0.93 * hurt + 0.49 * crouch;
+  local(x, y, () => {
+    c.scale((rival ? -1 : 1) / Math.sqrt(stretch), stretch);
+    c.translate(0, -hip);
+    gdirLeg(
+      suit,
+      -26 - 14 * reach - 20 * crouch,
+      35 - 11 * crouch,
+      -45 - 31 * reach - 18 * crouch,
+      hip - 18 * airborne,
+      false
+    );
+    gdirLeg(
+      suit,
+      32 + 11 * reach + 20 * crouch,
+      32 - 18 * crouch - 20 * airborne,
+      31 + 19 * reach + 12 * crouch,
+      hip - 7 * airborne,
+      true
+    );
+    const sx = 54 * Math.sin(lean),
+      sy = -54 * Math.cos(lean);
+    gdirArm(suit, sx + 4, sy + 4, sx + 19 - 17 * reach, sy + 30, sx + 39 - 14 * reach, sy + 1 + 7 * reach);
+    local(
+      0,
+      0,
+      () => {
+        gdirShape("M-19-59Q-2-72 17-57L26-35L19-14L24 4L-1 10L-26 3L-21-17L-29-40Z", suit.fold, 3.5);
+        gdirShape("M-19-54L6-60L17-55L23-34L13-20L20-27L15-13L-11-10L0-19L-20-16L-24-39Z", suit.cloth);
+        gdirShape("M-21-53L-11-37L6-31L-7-23L8-26L-12-13L-23-17L-24-39Z", suit.fold);
+        gdirShape("M-20-56L-7-67L17-59L6-30Z", suit.dark, 2.4);
+        gdirShape("M-8-61L12-58L6-43Z", suit.skin);
+        gdirShape("M13-61L20-55L-8-9L-14-12Z", suit.fold, 2);
+        gdirShape("M-23-60L-12-64L-5-56L-23-39L-30-43Z", suit.cloth, 2.5);
+        gdirShape("M-21-12L19-13L20-4L-22-3Z", gdirInk, 2);
+        path([-20, -9, 18, -10], suit.belt, 3);
+        gdirShape("M-11-10L-37-6L-60 7L-44 5L-26 0L-10-3Z", suit.belt, 2);
+        gdirShape("M-9-7L-14 8L-34 24L-26 24L-6 12L-3-7Z", suit.belt, 2);
+        local(6, -80, () => gdirFace(suit, hurt), -lean * 0.62 - 0.38 * hurt);
+      },
+      lean
+    );
+    gdirArm(
+      suit,
+      sx - 7,
+      sy,
+      sx - 22 + 57 * reach - 13 * hurt,
+      sy + 31 - 30 * reach,
+      sx + 9 + 64 * reach - 31 * hurt,
+      sy + 9 - 12 * reach + 39 * hurt
+    );
+  });
 }
 function gdirSparks(x, y, age, size) {
   if (age < 0 || age >= 1) return;
@@ -265,19 +342,21 @@ function gdirSparks(x, y, age, size) {
   );
 }
 function gdirStrike(advance, retreat, flight, sparks, size) {
-  const x = 109 + 67 * advance + 27 * retreat;
+  const x = 111 + 49 * advance + 12 * retreat;
+  const opponent = 292 + 60 * flight;
   gdirStage();
-  oval(317 + 99 * flight, 246, 45 - 11 * flight, 6, "#0e092688");
-  gdirOrb(317 + 99 * flight, 156 - 70 * flight, 0.84, 1, flight * 2);
-  gdirRunner(x, 246, advance - retreat * 0.74, 1.12);
-  gdirSparks(276, 159, sparks, size);
+  oval(x, 245, 82, 7, "#0c0926ab");
+  oval(opponent, 245, 63, 7, "#0c0926ab");
+  gdirFighter(opponent, 246, gdirRed, 0, Math.min(1, flight * 1.8 + 0.12 * advance));
+  gdirFighter(x, 246, gdirBlue, advance - retreat * 0.89, 0);
+  gdirSparks(271, 108, sparks, size * 0.56);
 }
 P.hitstop = [
   2.69,
   (t, on, p) => {
     const f = Math.floor((t - 2.24) * 9 + 0.0001);
     const frame = f < 0 ? f : Math.max(0, f - p.hitstop);
-    gdirStrike(ease(frame, -5, 0), ease(frame, 0, 9), ease(frame, 0, 7), frame / 4, 1.1);
+    gdirStrike(ease(frame, -5, 0), ease(frame, 0, 9), ease(frame, 0, 7) * (1 - ease(frame, 8, 16)), frame / 4, 1.1);
     for (let i = -3; i <= 8; i++) {
       const paused = i >= 0 && i < p.hitstop,
         x = 52 + 32 * (i + 3);
@@ -424,15 +503,15 @@ P.squash = [
   (t, on) => {
     const u = clamp((t - 0.48) / 1.65),
       v = clamp((t - 2.34) / 1.87);
-    const y = 117 + 129 * u * u - 91 * 4 * v * (1 - v);
+    const jump = 4 * u * (1 - u) + 2.25 * v * (1 - v);
+    const y = 246 - 62 * jump;
+    const land = ease(t, 2.08, 2.21) - ease(t, 2.24, 2.59);
+    const crouch = on ? land + 0.4 * (ease(t, 0, 0.29) - ease(t, 0.29, 0.57)) : 0;
     const stretch = on
-      ? 1 +
-        0.32 * u ** 3 * (1 - ease(t, 2.03, 2.14)) -
-        0.42 * (ease(t, 2.1, 2.21) - ease(t, 2.24, 2.49)) +
-        0.18 * Math.sin(tau * v) * Math.exp(-v)
+      ? 1 + 0.16 * (ease(t, 1.48, 1.96) - ease(t, 1.96, 2.12)) - 0.16 * land + 0.1 * Math.sin(tau * v) * Math.exp(-v)
       : 1;
     gdirStage();
-    oval(240, 246, 42 + (y - 117) * 0.39, 8, "#090828ac");
+    oval(240, 246, 71 - 26 * jump, 8, "#090828ac");
     if (t >= 2.13 && t < 2.46)
       for (const d of [-1, 1]) {
         local(240, 246, () => {
@@ -443,9 +522,9 @@ P.squash = [
           path([131, -24, 168, -40, 149, -27], gdirGold);
         });
       }
-    gdirOrb(240, y - 56 * stretch, 56 / 52, stretch);
-    text(Math.round(112 / stretch) + "  ×  " + Math.round(112 * stretch), 240, 279, 18, gdirGold);
-    return u < 1 ? "낙하" : v === 0 ? "접촉" : "반동";
+    local(240, y, () => gdirFighter(0, 0, gdirBlue, 0, 0, crouch, stretch, jump), 0, 0.91);
+    text("세로  " + Math.round(stretch * 100) + " %", 240, 279, 18, gdirGold);
+    return u < 0.5 ? "도약" : u < 1 ? "낙하" : v === 0 ? "착지" : "반동";
   }
 ];
 P.ragdoll = [
