@@ -1,9 +1,5 @@
 import {
   bind,
-  step,
-  party,
-  jump,
-  sound,
   doorClosure,
   makeMusic,
   ink,
@@ -20,7 +16,7 @@ import {
 } from "./illustrations.js";
 import { P as game, sightline } from "./scenes/game.js";
 import { P as world } from "./scenes/world.js";
-import { P as motion, duckAmount } from "./scenes/motion.js";
+import { P as motion, duckAmount, gdirWeight, gdirOcclusion, gdirSilhouette } from "./scenes/motion.js";
 import { P as ui, feShop } from "./scenes/interface.js";
 import { P as systems } from "./scenes/systems.js";
 import { P as ideas } from "./scenes/ideas.js";
@@ -28,9 +24,9 @@ import { P as art } from "./scenes/art.js";
 
 const P = { ...game, ...world, ...motion, ...ui, ...systems, ...ideas, ...art };
 P.sightline = [2.4, sightline];
-P.weight = [2.32, step];
-P.silhouette = [3.2, party];
-P.occlusion = [2.6, sound];
+P.weight = [2.32, gdirWeight];
+P.silhouette = [3.2, gdirSilhouette];
+P.occlusion = [2.6, gdirOcclusion];
 P["layout-shift"] = [3.18, feShop];
 
 function depthDiagram(t, on) {

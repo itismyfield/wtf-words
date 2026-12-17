@@ -1,6 +1,7 @@
 import {
   c,
   bind,
+  doorClosure,
   ink,
   paper,
   orange,
@@ -1139,41 +1140,401 @@ P.ragdoll = [
 export function duckAmount(t) {
   return ease(t, 1.2, 1.4) - ease(t, 3.2, 3.8);
 }
-P.duck = [
-  2.23,
-  (t, on) => {
-    grid();
-    const active = t >= 1.2 && t < 3.2;
-    for (let i = 0; i < 2; i++) {
-      const y = 105 + i * 119;
-      const db = on ? -8 * duckAmount(t) : 0;
-      text(i ? "배경 음악" : "안내음", 86, y - 61, 21, paper);
-      text(i ? Math.round(db) + " dB" : active ? "재생 중" : "대기", 385, y - 61, 20, light);
-      box(26, y - 36, 428, 72, ink, 10);
-      for (let j = 0; j < 50; j++) {
-        const k = (0.45 + 0.55 * Math.abs(Math.cos(3 * t + j * 0.43))) * Math.abs(Math.sin(j * 1.9 + t * 6));
-        const h = 1 + 31 * k * (i ? 10 ** (db / 20) : Number(active));
-        box(42 + j * 8, y - h, 5, h * 2, i ? paper : orange, 2);
-      }
+const gdirBell = [
+  "       kkkk",
+  "      kywwyk",
+  "      kyggrk",
+  "    kkkyyygkkk",
+  "   kywwwwyyyygk",
+  "  kywwwyyyyygggk",
+  "  kywwyyyyygggrk",
+  " kywwyyyyyygggrrk",
+  " kywyyyyyyggggrrk",
+  " kyyyyyyyggggrrrk",
+  " kyyyyyygggggrrrk",
+  "kyyyyyygggggrrrrrk",
+  "kwwwwyyyyyyyyyyggk",
+  "kgggggggggggggrrrk",
+  " kkkkkkyyygkkkkkk",
+  "      kgygrk",
+  "       kkkk"
+];
+const gdirMusicBox = [
+  "      kkkkkkkkkkkkkkkkkkk",
+  "    kkwwyyyyyyyyyyyyyyyggkk",
+  "   kyggggggggggggggggggggrrk",
+  "  kykkmmmmmmmmmmmmmmmmmmkkgrk",
+  " kywkklvvvvvvvvvvvvvvvvpkkyrk",
+  " kywkklpppppppppppppppppkkyrk",
+  " kywkkppppppppppppppppppkkyrk",
+  " kykkkkkkkkkkkkkkkkkkkkkkkkgk",
+  " kggggggggggggggggggggggggrrk",
+  "kwwwwwwwwwwwwwwwwwwwwyyyyyyggk",
+  "kyyyyyyyyyyyyyyyyyyyyyyyyyygrk",
+  "kggggggggggggggggggggggggggrrk",
+  " kkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+  " kyyrcccccccccccccccccccchhgrk",
+  " kygkhhhhhhhhhhhhhhhhhhhhkgrk",
+  " kygrrrrmmmmmmmmmmmmmmmmrrgrk",
+  " kygrrrrmmmkkkkkkkkkkmmmrrgrk",
+  " kygrrrrmmkwwwwwwwwwykmmrrgrk",
+  " kygrrrrmmkyyyyyyyygkkmmrrgrk",
+  " kygrrrrmmkygkkkkkygkkmmrrgrk",
+  " kygrrrrmmkygkmmmkygkkmmrrgrk",
+  " kygrrrrmmkygkmmmkygkkmmrrgrk",
+  " kygrrrmkkgygkmkkgygkkmmrrgrk",
+  " kygrrrkyyyygkkyyyygkmmmrrgrk",
+  " kygrrrkggggkmkggggkmmmmrrgrk",
+  " kygrrrmkkkkmmmkkkkmmmmmrrgrk",
+  " kygrrrrmmmmmmmmmmmmmmmmrrgrk",
+  "kwwwwyyyyyyyyyyyyyyyyyyyyyyggk",
+  "kygggggggggggggggggggggggggrrk",
+  " kkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+  "  kgggk                kgggk",
+  "  krrrk                krrrk",
+  "   kkk                  kkk"
+];
+function gdirField() {
+  gdirForest ??= gdirGlade();
+  c.imageSmoothingEnabled = false;
+  c.drawImage(gdirForest, -64, -64, 608, 428);
+}
+function gdirWalker(x, y, size, facing, phase) {
+  local(Math.round(x), Math.round(y), () => {
+    oval(0, 0, 15, 4, "#88552780");
+    c.scale(facing, 1);
+    const knight = gdirSprite(gdirKnight);
+    const step = Math.round(phase * 3);
+    c.drawImage(knight, 0, 0, 29, 40, -15, -45 - Math.abs(step), 29, 40);
+    for (const d of [-1, 1]) {
+      const lift = Math.max(0, step * d);
+      c.drawImage(knight, d < 0 ? 6 : 15, 39, 10, 6, d < 0 ? -9 : 0, -6 - Math.abs(step), 10, 6 + Math.abs(step) - lift);
     }
+  }, 0, size);
+}
+function gdirChime(t, played) {
+  if (t < 1.2 || t >= 3.2) return;
+  const beat = [1.2, 1.55, 2.26, 2.61].reduce((a, start) => t >= start ? t - start : a, 0);
+  const pulse = played ? Math.exp(-6 * beat) : 0;
+  local(361, 61, () => {
+    box(-32, -28, 64, 54, "#462346", 9);
+    box(-29, -25, 58, 48, "#ffffde", 7);
+    path([-9, 22, 0, 34, 9, 22], "#462346");
+    path([-7, 19, 0, 29, 7, 19], "#ffffde");
+    local(0, -2, () => c.drawImage(gdirSprite(gdirBell), -18, -17, 36, 34), pulse * Math.cos(beat * 38) * 0.5);
+    if (!played) path([-22, 17, 21, -20], "#f52d46", 7);
+    else for (const d of [-1, 1]) {
+      const x = d * (44 + 10 * pulse);
+      path([x, -1, x + d * 16, -9], "#66343a", 9);
+      path([x, -1, x + d * 16, -9], "#ffef51", 5);
+    }
+  });
+}
+function gdirGate(door) {
+  oval(240, 201, 40, 12, "#422a4a55");
+  for (let i = 0; i < 3; i++) {
+    const y = 30 + 20 * i, x = 218 + (i % 2) * 4;
+    box(x, y, 44, 22, "#392944");
+    box(x + 2, y + 2, 40, 18, "#656586");
+    box(x + 2, y + 2, 29, 14, "#a89bbc");
+    box(x + 2, y + 2, 29, 4, "#ebe0da");
+    box(x + 6, y + 8, 8, 4, "#c9bfd0");
+    box(x + 32, y + 4, 6, 12, "#84739c");
+  }
+  for (const y of [24, 78, 196]) {
+    box(210, y, 62, 16, "#392944");
+    box(212, y + 2, 58, 10, "#726588");
+    box(212, y + 2, 42, 8, "#dbd2dd");
+    box(212, y + 2, 42, 2, "#fff2d0");
+  }
+  c.save();
+  c.beginPath();
+  c.rect(208, 96, 66, 100);
+  c.clip();
+  const bottom = 96 + 2 * Math.round(door * 50);
+  box(218, bottom - 100, 46, 100, "#422039");
+  for (let i = 0; i < 4; i++) {
+    box(220 + i * 10, bottom - 100, 8, 96, "#a54933");
+    box(220 + i * 10, bottom - 100, 2, 96, "#ec8441");
+  }
+  for (const y of [bottom - 78, bottom - 15]) {
+    box(216, y, 50, 12, "#35213b");
+    box(218, y + 2, 46, 6, "#977295");
+    for (const x of [222, 252]) box(x, y + 2, 6, 6, "#ffde72");
+  }
+  c.restore();
+}
+function gdirMelody(t, gain, gate) {
+  oval(90, 187, 48, 10, "#88552780");
+  c.drawImage(gdirSprite(gdirMusicBox), 45, 88, 90, 99);
+  for (let i = 0; i < 3; i++) {
+    const f = (t * 2 / 3 + i / 3) % 1;
+    const x = 72 + Math.round(20 * Math.sin(5 * f)), y = 95 - Math.round(78 * f);
+    local(x, y, () => {
+      c.globalAlpha = Math.min(1, (1 - f) * 4);
+      for (const border of [2, 0]) {
+        const col = border ? "#462346" : "#fff673";
+        box(-6 - border, -4 - border, 10 + border * 2, 8 + border * 2, col);
+        box(-border, -19 - border, 4 + border * 2, 18 + border * 2, col);
+        box(3 - border, -18 - border, 7 + border * 2, 5 + border * 2, col);
+      }
+    }, 0, gate ? 1 : gain);
+  }
+  for (let i = 0; i < 7; i++) {
+    const x = 144 + i * 24 + Math.floor(t * 48) % 24;
+    const volume = gate && x < 240 ? 1 : gain;
+    const radius = Math.round((30 + 6 * Math.cos(t * tau * 2 - i)) * volume);
+    for (const border of [2, 0]) for (let j = -radius; j <= radius; j += 2) {
+      const dx = x + 2 * Math.round(6 * volume * (1 - (j / radius) ** 2));
+      box(dx - border, 136 + j - border, 4 + 2 * border, 4 + 2 * border, border ? "#763449" : "#fff977");
+    }
+  }
+  gdirWalker(366, 197, 2.2, -1, 0);
+}
+function gdirSoundLabel(x, w, label, highlight = false) {
+  box(x - w / 2, 230, w, 46, "#321e3e", 7);
+  box(x - w / 2 + 3, 233, w - 6, 40, highlight ? "#ffdf60" : "#463f65", 5);
+  text(label, x, 254, 19, highlight ? "#422039" : "#fffce3", 850);
+}
+P.duck = [
+  2.32,
+  (t, on) => {
+    const db = -8 * on * duckAmount(t), active = t >= 1.2 && t < 3.2;
+    gdirField();
+    gdirMelody(t, 10 ** (db / 20), false);
+    gdirChime(t, true);
+    gdirSoundLabel(128, 194, `음악  ${Math.round(db)} dB`);
+    gdirSoundLabel(355, 176, active ? "안내음 재생" : "안내음 대기", active);
     return active ? "동시 재생" : "음악";
   }
 ];
+export function gdirOcclusion(t, on) {
+  const door = doorClosure(t), cut = on * door;
+  gdirField();
+  gdirMelody(t, 10 ** (-9 * cut / 20), true);
+  gdirGate(door);
+  gdirSoundLabel(240, 278, `듣는 소리   ${Math.round(-9 * cut)} dB   ·   ${cut > 0.5 ? "먹먹함" : "선명함"}`);
+  return door === 1 ? "문 닫힘" : door === 0 ? "문 열림" : "문 이동";
+}
 P.voices = [
-  2.87,
+  2.32,
   (t, on) => {
-    grid();
-    const request = t >= 1.2 && t < 3.2;
-    const rows = [["바람", 30], ["발소리", 50], request && on ? ["안내음", 100] : ["물방울", 10]];
-    for (const [i, [name, priority]] of rows.entries()) {
-      const y = 51 + i * 62;
-      box(30, y - 25, 420, 51, ink, 8);
-      text(name, 105, y, 22, paper);
-      meter(180, y - 6, 169, priority / 100, priority === 100 ? orange : muted, 12, panel);
-      text(priority, 400, y, 22, light);
+    const request = t >= 1.2 && t < 3.2, replace = request && on;
+    gdirField();
+    for (let i = 0; i < 5; i++) {
+      const x = Math.round(40 + ((t * 73 + i * 29) % 188)), y = 42 + i * 10;
+      path([x - 40, y + 3, x - 5, y - 4, x + 12, y - 3], "#fffdd7bc");
+      path([x, y, x + 5, y - 8, x + 16, y - 10, x + 10, y - 2], "#34884d");
     }
-    if (request) pill(on ? "물방울 중단  →  안내음 재생" : "빈자리 없음  →  안내음 누락", 240, 248, ink, orange);
-    else pill("동시 재생  3 / 3", 240, 248);
-    return request ? "우선순위 100" : "재생 중";
+    for (const [r, color] of [[63, "#807649"], [60, "#d5e684"], [55, "#1d8087"], [52, "#57ebe5"]])
+      oval(104, 160, r, r * 0.43, color);
+    const f = t * 4 % 1;
+    oval(103, 158, 11 + f * 20, 5 + f * 8, "#d1ffff");
+    oval(103, 158, 8 + f * 20, 3 + f * 8, "#45d6df");
+    local(104, 103 + Math.floor(f * f * 52), () => {
+      path([0, -16, 9, 0, 8, 6, 3, 10, -5, 10, -10, 5, -10, 0], "#245682");
+      path([0, -11, 7, 1, 4, 7, -5, 7, -7, 1], "#56ecff");
+      box(-5, 0, 4, 4, "#ffffff");
+    });
+    const walk = ease(t, 0, 4.8);
+    for (let i = 0; i < 12 * walk; i++) oval(195 + i * 11, 190 + i % 2 * 8, 5, 3, "#9c623c");
+    gdirWalker(203 + walk * 176, 197, 2.2, 1, Math.sin(t * tau * 1.25));
+    local(-158 + walk * 176, 0, () => gdirChime(t, replace));
+    gdirSoundLabel(93, 138, "바람");
+    gdirSoundLabel(240, 138, "발소리");
+    gdirSoundLabel(387, 138, replace ? "안내음" : "물방울", replace);
+    return request ? (replace ? "안내음 재생" : "안내음 누락") : "재생 중 3 / 3";
   }
 ];
+let gdirValley;
+function gdirHorizon() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 240;
+  canvas.height = 85;
+  const target = c;
+  bind(canvas.getContext("2d"));
+  try {
+    box(0, 0, 240, 85, shade(0, 57, "#349be6", "#b4fff2"));
+    for (let i = 0; i < 22; i++) {
+      const x = i * 67 % 257 - 22, y = 10 + i * 31 % 34;
+      box(x, y, 22, 3, "#fffde4");
+      box(x + 6, y - 3, 9, 4, "#fffde4");
+      box(x - 4, y + 3, 35, 1, "#c3f4f1");
+    }
+    for (let i = 0; i < 3; i++)
+      for (let x = 0; x < 240; x++) {
+        const y = Math.round(49 + 9 * i + 5 * Math.sin(x / 23 - i) - 16 * Math.abs(Math.cos(x / 30 + 2 * i)) ** 3 + Math.sin(x / 3));
+        box(x, y, 1, 85 - y, ["#77bdda", "#469fae", "#32866c"][i]);
+        box(x, y, 1, 3, ["#98d9ec", "#63c7ba", "#68b949"][i]);
+      }
+    for (let x = 0; x < 240; x++) {
+      const y = Math.round(66 + 3 * Math.sin(x / 28) + Math.cos(x / 3));
+      box(x, y, 1, 85 - y, "#9bd951");
+      box(x, y, 1, 4 + x % 3, "#d4ec69");
+    }
+    for (let i = 0; i < 160; i++) box(i * 41 % 240, 72 + i * 53 % 13, 3, 1, i % 5 ? "#7bc34d" : "#ffffbe");
+  } finally {
+    bind(target);
+  }
+  return canvas;
+}
+function gdirBeacon(t) {
+  local(356, 140, () => {
+    box(-15, -85, 30, 85, "#563b68");
+    box(-13, -84, 20, 84, "#fff0c2");
+    box(7, -84, 6, 84, "#b68c98");
+    for (let y = -65; y < -10; y += 18) {
+      box(-13, y, 7, 4, "#ebbd94");
+      box(3, y + 6, 10, 3, "#d8a28a");
+      box(-6, y, 6, 10, "#47385e");
+      box(-5, y, 3, 7, "#53c9e3");
+    }
+    for (const y of [-85, -13]) {
+      box(-21, y, 42, 14, "#57395f");
+      box(-19, y + 2, 38, 8, "#fcb440");
+      box(-19, y + 2, 30, 4, "#fff5a1");
+    }
+    box(-15, -108, 30, 24, "#58314e");
+    box(-11, -106, 22, 21, "#ffe261");
+    for (let i = 0; i < 12; i++) {
+      box(-2 - 2 * i, -132 + i * 2, 4 + i * 4, 3, "#69284c");
+      box(-i * 2, -131 + i * 2, 2 + i * 3, 2, "#ed4742");
+      box(-i * 2, -131 + i * 2, 2 + i, 2, "#ff8855");
+    }
+    const glow = c.createRadialGradient(0, -96, 5, 0, -96, 42 + Math.sin(t * 6) * 8);
+    glow.addColorStop(0, "#fffcd4");
+    glow.addColorStop(0.5, "#ffdc4399");
+    glow.addColorStop(1, "#ffe74500");
+    box(-50, -146, 100, 100, glow);
+    path([-47, -96, -5, -100, 0, -116, 5, -100, 47, -96, 5, -92, 0, -75, -5, -92], "#ffffe0");
+  });
+}
+P.weenie = [
+  3.76,
+  (t, on) => {
+    gdirField();
+    gdirValley ??= gdirHorizon();
+    c.drawImage(gdirValley, 0, 0, 480, 170);
+    for (let x = 0; x < 480; x += 4) {
+      const h = Math.round(6 + 4 * Math.sin(x / 21) + 3 * Math.cos(x / 5));
+      box(x, 168, 4, h, x % 12 ? "#9bd951" : "#8ed44c");
+    }
+    if (on) gdirBeacon(t);
+    const f = ease(t, 0.35, 4.8);
+    const point = v => on ? [128 + 228 * v, 218 - v * 69] : [128 + 72 * Math.sin(v * 10), 218 - 23 * v];
+    for (let i = 0; i < 19 * f; i++) {
+      const [x, y] = point(i / 19);
+      oval(x, y + i % 2 * 5, 5 - i * 0.12, 2, "#956033ac");
+    }
+    const [x, y] = point(f);
+    gdirWalker(x, y, 2.1 - (on ? 1.27 : 0.32) * f, on || Math.cos(f * 10) >= 0 ? 1 : -1, Math.sin(13 * t));
+    return on ? "탑으로 이동" : "방향 탐색";
+  }
+];
+function gdirFrame() {
+  c.save();
+  c.beginPath();
+  c.rect(0, 0, 480, 200);
+  c.rect(300, 200, 180, 100);
+  c.clip();
+  gdirComic(1, 0.4);
+  c.restore();
+}
+const gdirTeam = new Map();
+function gdirPortrait(role, dark) {
+  const key = role + (dark ? 3 : 0);
+  if (!gdirTeam.has(key)) {
+    const tile = document.createElement("canvas"), target = c;
+    tile.width = 408;
+    tile.height = 550;
+    bind(tile.getContext("2d"));
+    try {
+      c.scale(2, 2);
+      c.translate(102, 266);
+      if (role === 1) c.scale(1.04, 0.94);
+      if (role === 2) c.scale(0.82, 1.05);
+      gdirFighter(role === 1 ? 0.22 : 0, 1, 0);
+      if (role === 1) {
+        gdirShape("M-75 -121L-68 -169L-46 -183L-15 -165L-22 -128Z", "#595182", 5);
+        gdirShape("M-70 -135L-65 -164L-46 -175L-27 -165L-59 -156Z", gdirRim);
+        gdirShape("M14 -130L43 -151L77 -132L75 -59L47 -27L17 -46Z", "#46486b", 5);
+        gdirShape("M20 -124L44 -142L70 -128L68 -64L48 -39L23 -50Z", gdirVolt.accent, 3);
+        gdirShape("M33 -113L46 -124L61 -114L56 -72L47 -58L36 -69Z", gdirInk);
+      }
+      if (role === 2) {
+        gdirShape("M-83 -189L-37 -203L-56 -245L-19 -229L19 -205L61 -195L28 -185L-28 -182Z", "#7543a9", 4);
+        gdirShape("M-44 -234L-21 -223L6 -207L-22 -211Z", "#ff86cf");
+        path([-35, -200, 19, -203], gdirGold, 6);
+        gdirShape("M-20 -115L-88 -61L-50 -65L-58 -44L-10 -78Z", "#f43175", 4);
+      }
+      if (dark) {
+        c.globalCompositeOperation = "source-in";
+        c.resetTransform();
+        box(0, 0, tile.width, tile.height, "#0a091b");
+      }
+    } finally {
+      bind(target);
+    }
+    gdirTeam.set(key, tile);
+  }
+  return gdirTeam.get(key);
+}
+export function gdirSilhouette(t, on) {
+  const fade = ease(t, 1.05, 1.66) - ease(t, 3.75, 4.43);
+  gdirStage();
+  for (let i = 0; i < 3; i++) {
+    const x = 83 + 156 * i, role = on ? [1, 2, 0][i] : 0;
+    local(x, 244, () => {
+      path([-60, -228, 89, -228, 60, 15, -89, 15], gdirInk);
+      path([-56, -222, 84, -222, 56, 10, -84, 10], ["#69e8ff", "#fc77ac", "#edff39"][i]);
+      path([-55, -222, 77, -222, -72, -84], "#ffffff49");
+      for (let j = 0; j < 14; j++)
+        for (let k = 0; k < 5; k++) oval(44 - j * 8, 4 - k * 8, 3 - k * 0.5, 3 - k * 0.5, "#19183c68");
+      oval(-5, -1, 53, 6, "#1314329c");
+      if (fade < 1) c.drawImage(gdirPortrait(role, false), -83, -213, 163, 220);
+      c.globalAlpha = fade;
+      if (fade > 0) c.drawImage(gdirPortrait(role, true), -83, -213, 163, 220);
+    });
+  }
+  gdirFrame();
+  return fade > 0.5 ? "윤곽만 보기" : "색상 보기";
+}
+export function gdirWeight(t, on) {
+  const shift = ease(t, 0.62, 1.55) - ease(t, 3.05, 3.92);
+  const step = ease(t, 1.62, 3), lift = Math.sin(step * Math.PI);
+  const x = 236 - 46 * shift * on + 26 * ease(t, 3.05, 3.92);
+  const y = 134 + shift * on * 17, floor = 244;
+  const right = 267 + step * 52, left = 190;
+  gdirStage();
+  oval(240, floor, 118, 12, "#080820be");
+  for (const foot of [left, right]) {
+    const planted = foot === left ? 1 : 1 - lift;
+    oval(foot, floor + 2, 30, 8, "#08f5fc");
+    oval(foot, floor + 2, 27, 6, planted > 0.9 ? "#dffff9" : gdirInk);
+  }
+  local(x, y, () => {
+    const h = floor - y;
+    gdirLeg(gdirVolt, (left - x) * 0.58 - 8 + 25 * shift * on, 38, left - x, h, false);
+    gdirLeg(gdirVolt, (right - x) * 0.59 + 15, 38 - lift * 35, right - x, h - lift * 43, true);
+    const lean = 0.06 - 0.15 * shift * on;
+    local(0, 0, () => {
+      gdirArm(gdirVolt, 10, -49, 40, -21, 69, -42 + 12 * lift);
+      gdirJacket(gdirVolt);
+      local(6, -80, () => gdirFace(gdirVolt), -lean, 0.83);
+      gdirArm(gdirVolt, -19, -53, -45, -21, -68, -8 - 19 * lift);
+    }, lean);
+  });
+  const color = "#f7ff37";
+  path([x, y, x, floor + 13], gdirInk, 6);
+  c.setLineDash([7, 4]);
+  path([x, y, x, floor + 13], color, 3);
+  c.setLineDash([]);
+  oval(x, y, 12, 12, gdirInk);
+  oval(x, y, 8, 8, color);
+  oval(x, y, 3, 3, gdirInk);
+  path([x - 11, floor + 6, x + 11, floor + 6, x, floor + 18], color);
+  path([x - 56, 270, x + 58, 266, x + 48, 295, x - 64, 295], gdirInk);
+  text("무게중심", x, 282, 16, color, 850);
+  gdirFrame();
+  return step === 0 ? "준비" : step < 1 ? "한 발 들기" : "착지";
+}
