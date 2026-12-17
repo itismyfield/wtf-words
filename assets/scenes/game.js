@@ -23,7 +23,6 @@ import {
   arrow,
   star,
   grid,
-  check,
   cross,
   gem,
   burst
@@ -190,28 +189,55 @@ P.burden = [
     return n >= 2 ? "한도 초과" : "짐 줍기";
   }
 ];
+function guxRunner(x, y, stride, tilt = 0) {
+  local(x, y, () => {
+    for (const side of [-1, 1]) {
+      const u = side * (39 + 25 * stride), v = 229 - Math.max(0, side * stride) * 43;
+      path([side * 38, 108, u, v], guxDark, 51);
+      path([side * 38, 139, u, v - 22], "#46637a", 32);
+      path([u - 12, v - 27, u + 12, v - 27], "#ff9457", 9);
+      path([u - 10, v, u + 22, v], guxDark, 39);
+    }
+    guxPilot(null);
+  }, tilt, 0.36);
+}
+
+function guxField() {
+  guxCanyon();
+  c.lineCap = c.lineJoin = "round";
+  box(0, 0, 480, 72, shade(0, 72, "#061929ad", "#06192900"));
+  local(75, 33, () => guxHealth(100));
+}
+
 P.invisible = [
   1.5,
   (t, on) => {
-    landscape();
-    ledge(0, 231, 158);
-    ledge(158, 185, 117);
-    ledge(349, 185, 140);
-    const x = 43 + 94 * Math.max(0, t - (on ? 0 : 1.85));
-    const q = clamp((x - 113) / 97),
-      v = clamp((x - 242) / 142);
-    bot(x, 231 - 46 * q - 76 * 4 * q * (1 - q) - 82 * 4 * v * (1 - v), Math.sin(t * 14));
-    if (!on && t < 1.85) {
-      box(62, 39, 356, 132, ink, 14);
-      text("장애물 넘기", 240, 77, 25, paper);
-      pill("SPACE", 160, 125, ink, orange);
-      text("점프하세요", 301, 125, 22, paper);
+    guxField();
+    const pause = !on && t < 1.85;
+    const x = 57 + 365 * clamp((t - (on ? 0.35 : 1.85)) / (on ? 4.1 : 2.95));
+    const jump = on ? clamp((x - 107) / 104) : 0, gap = clamp((x - 236) / 158);
+    const rise = 39 * jump + 64 * Math.sin(Math.PI * jump) + 75 * Math.sin(Math.PI * gap);
+    const platform = (a, b, y) => {
+      box(a, y, b - a, 300 - y, shade(y, 300, "#46657a", guxDark));
+      for (let i = a + 14; i < b - 9; i += 48) box(i, y + 12, 6, 84, "#142b3b");
+      box(a, y, b - a, 8, guxDark);
+      box(a, y, b - a, 3, "#ffbf73");
+      for (const u of [a + 5, b - 17]) box(u, y + 11, 12, 4, guxMint);
+    };
+    box(0, 208, 480, 92, shade(208, 300, "#253e4b", "#081320"));
+    platform(0, 155, on ? 253 : 214);
+    platform(155, 272, 214);
+    platform(355, 480, 214);
+    guxRunner(x, (on ? 164 : 125) - rise, pause ? 0 : Math.sin(t * 13), pause ? 0 : 0.14);
+    if (pause) {
+      box(0, 0, 480, 300, "#07142166");
+      box(113, 87, 254, 106, "#0c1c2bf5", 10);
+      box(128, 87, 224, 3, guxMint);
+      oval(167, 141, 22, 22, guxMint);
+      text("A", 167, 142, 25, guxDark);
+      text("눌러서 점프", 268, 142, 23, guxWhite);
     }
-    if (on) {
-      gem(162, 61);
-      gem(314, 56);
-    }
-    return x < 113 ? (on ? "낮은 턱" : "설명 창") : x < 242 ? "첫 점프" : "응용";
+    return pause ? "설명 창" : gap > 0 ? "구덩이 건너기" : on ? "낮은 턱" : "출발";
   }
 ];
 P.softlock = [
@@ -242,48 +268,58 @@ P.softlock = [
 P.deadzone = [
   3.65,
   (t, on, p) => {
-    const release = ease(t, 0.54, 1.3);
-    const input = mix(0.78, p.rest, release),
-      v = clamp((input - (p.zone || 0)) / (1 - (p.zone || 0)));
-    landscape();
-    ledge(0, 239, 480);
-    const x = 178 + Math.min(1.3, t) * 65 + (on ? 0 : Math.max(t - 1.3, 0) * 39);
-    box(262, 187, 2, 52, light);
-    bot(x, 239, v ? Math.sin(t * 9) : 0);
-    oval(98, 113, 77, 77, ink);
-    ring(98, 113, 61, grey, 2);
-    if (on) ring(98, 113, 18, orange, 4);
-    oval(98 + input * 80, 113, 12, 12, paper);
-    pill("입력 " + Math.round(input * 100) + "%", 291, 56);
-    pill("출력 " + Math.round(v * 100) + "%", 291, 103, ink, orange);
-    return release < 1 ? "조작 중" : on ? "정지" : "표류";
+    const release = ease(t, 0.54, 1.3), input = mix(0.78, p.rest, release), zone = p.zone || 0;
+    const output = clamp((input - zone) / (1 - zone));
+    const x = 188 + Math.min(1.3, t) * 53 + Math.max(0, t - 1.3) * output * 310;
+    guxField();
+    oval(257, 250, 49, 10, "#081c2acc");
+    oval(257, 250, 47, 8, guxMint);
+    oval(257, 250, 42, 6, "#223948");
+    oval(x, 247, 33, 7, "#07121d99");
+    guxRunner(x, 159, output ? Math.sin(t * 10) : 0, output * 0.2);
+    oval(96, 137, 71, 71, "#0c1c2be8");
+    ring(96, 137, 62, "#94b5c6", 1.5);
+    for (let j = 0; j < 4; j++) local(96, 137, () => path([50, 0, 61, 0], guxWhite, 2), j * tau / 4);
+    if (on) ring(96, 137, zone * 62, guxMint, 3);
+    oval(96 + input * 62, 137, 7, 7, guxWhite);
+    box(21, 217, 150, 65, guxDark, 8);
+    for (const [i, value] of [input, output].entries()) {
+      text(i ? "출력" : "입력", 59, 236 + i * 27, 17, guxWhite);
+      text(Math.round(value * 100) + "%", 128, 236 + i * 27, 19, i ? guxMint : guxWhite);
+    }
+    return release < 1 ? "조작 중" : output ? "표류" : "정지";
   }
 ];
 P.buffer = [
-  3.2,
+  2.64,
   (t, on, p) => {
-    const f = Math.min(p.frames, Math.floor(t * 5)),
-      pressed = f >= p.press,
-      ready = f >= p.lock;
-    const queued = on && pressed && !ready;
-    const second = ready && on;
-    landscape();
-    ledge(0, 189, 480);
-    const a = ease(f, 0, 6),
-      b = second ? ease(f, 12, 16) : 0;
-    bot(97 + 107 * a + 110 * b, 189, Math.sin(f), ready ? b * 0.4 : (1 - a) * 0.4, 1.28);
-    if (pressed) pill(queued ? "입력 보관" : second ? "연속 동작" : "입력 소멸", 244, 50, ink, orange);
-    for (let i = 0; i < p.frames; i++) {
-      box(30 + i * 21, 223, 18, 20, i < p.lock ? grey : panel, 2);
-      if (i === p.press || (i === p.lock && on)) box(30 + i * 21, 223, 18, 20, orange, 2);
+    const f = Math.min(p.frames - 1, Math.floor(t * 5));
+    const pressed = f >= p.press, ready = f >= p.lock;
+    const saved = on && p.press >= p.lock - p.buffer;
+    const second = saved && ready, pulse = second ? t - p.lock / 5 : t - 0.55;
+    guxScene(t);
+    const hit = pulse >= 0 && pulse < 0.6;
+    const recoil = hit ? 1 - ease(pulse, 0, 0.56) : 0;
+    guxScout(302 + recoil * 28, 118 - recoil * 12, t);
+    if (hit) {
+      path([170, 194, 301, 118], "#5affdf78", 14 * recoil);
+      path([170, 194, 301, 118], guxWhite, 4 * recoil);
+      ring(302, 118, 24 + pulse * 70, guxMint, 6 * recoil);
     }
-    box(29 + Math.min(19, f) * 21, 217, 3, 33, paper);
-    text("8 F 입력", 157, 272, 20, light);
-    text("12 F 실행 가능", 346, 272, 20, paper);
+    if (pressed) pill(!saved ? "입력 소멸" : ready ? "2 COMBO" : "입력 보관", 396, 62, saved ? guxMint : "#ff9c79", guxDark, 17);
+    box(0, 222, 480, 78, guxDark);
+    const pos = i => 40 + 21 * i;
+    for (let i = 0; i < p.frames; i++) {
+      const lit = saved && pressed && i >= p.press && i <= Math.min(f, p.lock);
+      const color = lit ? guxMint : i === p.press && pressed ? guxRed : i < p.lock ? "#476278" : "#97b4c4";
+      box(pos(i) - 9, 236, 17, 15, color, 2);
+    }
+    box(pos(f) - 2, 230, 4, 27, guxWhite, 1);
+    text(p.press + " F 입력", pos(p.press) - 27, 271, 16, guxWhite);
+    text(p.lock + " F 실행 가능", pos(p.lock) + 46, 271, 16, guxMint);
     return !ready ? "동작 중" : second ? "즉시 실행" : "대기";
   }
 ];
-
 function health(value, x = 35, y = 34) {
   box(x - 10, y - 15, 183, 44, ink, 8);
   meter(x, y, 102, value / 100, orange, 14, grey);
@@ -636,23 +672,96 @@ P.hud = [
     return "체력 " + hp;
   }
 ];
+P.inputprompt = [
+  3.1,
+  (t, on) => {
+    const pad = t >= 1.8 && t < 4.25, swapped = on && pad;
+    guxScene(t);
+    local(300, 184, () => {
+      oval(0, 32, 76, 12, "#081b29aa");
+      box(-61, -35, 122, 71, guxDark, 9);
+      box(-57, -31, 114, 21, shade(-31, -10, "#ffe198", "#d67d42"), 5);
+      box(-57, -5, 114, 36, "#426179", 4);
+      for (const x of [-48, 37]) {
+        box(x, -34, 11, 67, guxDark, 2);
+        box(x + 2, -30, 7, 57, "#91adba", 2);
+      }
+      box(-27, 1, 54, 22, guxDark, 3);
+      box(-14, -15, 28, 27, guxDark, 4);
+      box(-8, -6, 16, 7, guxMint, 1);
+    });
+    box(211, 70, 178, 53, guxDark, 8);
+    path([290, 121, 310, 121, 300, 132], guxDark);
+    if (swapped) oval(242, 96, 19, 19, guxMint);
+    else box(225, 79, 34, 34, guxWhite, 5);
+    text(swapped ? "X" : "E", 242, 98, 23, guxDark, 850);
+    text("상자 열기", 322, 97, 21, guxWhite);
+    box(191, 247, 155, 40, "#0c1c2bed", 7);
+    if (pad) {
+      path([205, 276, 209, 259, 232, 259, 236, 276, 231, 276, 226, 270, 215, 270, 210, 276], guxMint);
+      path([211, 265, 218, 265, 214, 265, 214, 262, 214, 268], guxDark, 2);
+      for (const x of [225, 230]) oval(x, x === 225 ? 266 : 263, 1.7, 1.7, guxDark);
+    } else {
+      box(205, 257, 31, 20, guxMint, 3);
+      for (let i = 0; i < 10; i++) box(209 + 5 * (i % 5), 261 + 5 * Math.floor(i / 5), 3, 3, guxDark);
+      box(213, 271, 15, 2, guxDark);
+    }
+    text(pad ? "게임패드" : "키보드", 289, 268, 18, guxWhite);
+    return pad ? (on ? "패드 안내" : "키보드 안내 남음") : "키보드 사용";
+  }
+];
+P.hold = [
+  3.18,
+  (t, on, p) => {
+    const short = t >= 0.64 && t < 1.02, long = t >= 2.52 && t < 3.52;
+    const sold = t >= (on ? 3.52 : 0.64), progress = short ? t - 0.64 : long ? t - 2.52 : 0;
+    guxScene(t);
+    box(195, 57, 234, 180, "#0c1c2bf5", 12);
+    box(211, 57, 202, 3, guxMint);
+    if (sold) {
+      ring(312, 106, 25, guxMint, 2);
+      path([300, 106, 309, 115, 325, 97], guxMint, 5);
+      text("판매 완료", 312, 157, 23, guxWhite);
+      text("+ 800 G", 312, 198, 24, "#ffd387");
+    } else {
+      local(253, 112, () => {
+        path([-8, 14, -8, -27, 0, -42, 8, -27, 8, 14], guxWhite);
+        path([0, -42, 8, -27, 8, 14, 0, 14], "#7ab2c9");
+        box(-4, 14, 8, 24, "#ff8848", 2);
+        path([-21, 8, 0, 15, 21, 8, 16, 20, -16, 20], "#ffcd74");
+        oval(0, 15, 5, 5, guxMint);
+      }, 0.64);
+      text(p.item, 352, 100, 21, guxWhite);
+      text("800 G", 352, 130, 18, "#ffd387");
+      box(211, 162, 202, 62, "#20384b", 7);
+      oval(248, 193, 17, 17, progress ? guxMint : guxWhite);
+      text("X", 248, 194, 20, guxDark, 850);
+      if (on) {
+        ring(248, 193, 23, "#516b7c", 4);
+        if (progress) ring(248, 193, 23, guxMint, 5, progress);
+      }
+      text(on ? "1초 눌러 " + p.act : p.act, 342, 194, 18, guxWhite);
+    }
+    return sold ? "판매 완료" : short ? "짧은 입력" : long ? "누르는 중" : t > 1 ? "취소" : "대기";
+  }
+];
 P.safearea = [
   3.58,
   (t, on) => {
-    landscape();
-    ledge(0, 233, 480);
-    bot(250, 233, Math.sin(t * 8));
-    const k = ease(t, 1, 2.7) - ease(t, 4, 4.75);
-    const margin = on ? 60 : 13;
-    health(75, margin, margin + 4);
-    pill("860", 427 - (on ? 54 : 0), margin + 10);
+    guxCanyon();
+    local(117, 194 + 4 * Math.sin(6 * t), () => guxPilot(null), 0.03 * Math.sin(3 * t));
+    guxScout(288, 134 + 7 * Math.sin(3 * t), t);
+    guxSight(288, 134);
+    const k = ease(t, 1, 2.7) - ease(t, 4, 4.75), x = on ? 51 : 4, y = on ? 51 : 21;
+    local(x + 54, y, () => guxHealth(70));
+    box(395 - x, y - 15, 85, 30, guxDark, 5);
+    text("8,620", 438 - x, y + 1, 22, guxWhite);
     for (const s of [0, 1]) {
-      box(s ? 480 - 45 * k : 0, 0, 45 * k, 300, ink);
-      box(0, s ? 300 - 38 * k : 0, 480, 38 * k, ink);
+      box(s ? 480 - 37 * k : 0, 0, 37 * k, 300, "#050b12");
+      box(0, s ? 300 - 19 * k : 0, 480, 19 * k, "#050b12");
     }
     c.setLineDash([7, 5]);
-    path([47, 40, 433, 40, 433, 260, 47, 260, 47, 40], orange, 2);
-    c.setLineDash([]);
+    path([44, 28, 436, 28, 436, 272, 44, 272, 44, 28], guxMint, 1.5);
     return k > 0.96 ? "화면 잘림" : "안전 영역";
   }
 ];
@@ -752,34 +861,38 @@ P.favor = [
   }
 ];
 function feedback(t, on, full) {
-  landscape();
-  const n = Math.floor(clamp((t - 0.38) / 3.8) * 3);
-  const dt = t - (0.38 + (n * 3.8) / 3),
-    hit = n > 0 && dt < 0.72;
-  const x = 240 + (hit && on && full ? 24 * (1 - ease(dt, 0, 0.4)) : 0);
-  drone(x, 146, hit && on && full ? -0.35 * (1 - dt / 0.72) : 0);
-  if (full) health(100 - 23 * n);
-  reticle(240, 146);
-  if (hit && on) {
-    for (let i = 0; i < 4; i++) local(240, 146, () => path([30, 0, 50, 0], light, 6), tau / 8 + (i * tau) / 4);
-    if (full) pill("−23", 308, 107 - dt * 55, ink, orange);
+  const shots = [1.647, 2.914, 4.18];
+  const n = shots.filter(at => t >= at).length, dt = n ? t - shots[n - 1] : Infinity;
+  const recoil = full && on ? 1 - ease(dt, 0, 0.4) : 0;
+  const fall = !full && n === 3 ? ease(dt, 0.1, 0.67) : 0;
+  const x = 283, y = 145;
+  guxScene(t);
+  local(x + 23 * recoil, y - 8 * recoil + 205 * fall, () => guxScout(0, 0, t), -0.48 * recoil + 2 * fall, full ? 1 : 0.67);
+  if (full) meter(x - 48, 79, 96, 1 - 0.23 * n, guxRed, 8, guxDark);
+  for (const at of shots) {
+    const f = (t - at) / 0.19 + 1;
+    if (f >= 0 && f <= 1) path([x - 131 * (1.25 - f), y + 64 * (1.25 - f), x - 131 * (1 - f), y + 64 * (1 - f)], "#fff4bf", 4);
   }
-  for (let i = 0; i < 3; i++) {
-    const x = 150 + 90 * i;
-    ring(x, 261, 18, grey);
-    if (i < n && on) check(x, 261);
-    else text(i < n ? "?" : i + 1, x, 261, 19, paper);
+  guxSight(x, y);
+  const hit = on && dt < (full ? 0.42 : 0.1);
+  if (hit) {
+    for (let i = 0; i < 4; i++) local(x, y, () => {
+      const end = n === 3 && !full ? 61 : 45;
+      path([10, 0, end, 0], guxDark, 10);
+      path([10, 0, end, 0], guxMint, 6);
+    }, tau / 8 + i * tau / 4);
+    if (full) pill("−23", 377, 120 - dt * 66, guxWhite, guxDark, 25);
   }
-  return hit && on ? "명중" : n + " / 3";
+  return hit ? "명중" : n + " / 3";
 }
-P.confirm = [3.17, (t, on) => feedback(t, on, true)];
-P.hitmarker = [3.17, (t, on) => feedback(t, on, false)];
+P.confirm = [2.97, (t, on) => feedback(t, on, true)];
+P.hitmarker = [2.97, (t, on) => feedback(t, on, false)];
 function redundantMark(x, y, triangle, color) {
   if (triangle) {
-    path([x, y - 16, x + 16, y + 12, x - 16, y + 12], ink);
-    path([x, y - 10, x + 11, y + 9, x - 11, y + 9], color);
+    path([x, y - 16, x + 16, y + 12, x - 16, y + 12], guxDark);
+    path([x, y - 11, x + 11, y + 9, x - 11, y + 9], color);
   } else {
-    oval(x, y, 13, 13, ink);
+    oval(x, y, 13, 13, guxDark);
     oval(x, y, 10, 10, color);
   }
 }
@@ -787,47 +900,36 @@ P.redundant = [
   3.4,
   (t, on) => {
     const fade = ease(t, 1.53, 2.58), move = ease(t, 0.25, 4.64);
-    const color = (enemy) => {
-      const rgb = enemy ? [255, 125, 57] : [97, 221, 115];
+    const color = enemy => {
+      const rgb = enemy ? [255, 125, 57] : [97, 241, 170];
       return "rgb(" + rgb.map((v, i) => mix(v, [231, 201, 99][i], fade)).join(",") + ")";
     };
-    box(0, 0, 480, 300, "#192120");
-    c.save();
-    c.beginPath();
-    c.roundRect(10, 10, 460, 226, 11);
-    c.clip();
-    box(0, 0, 480, 240, "#39443f");
-    for (let i = 0; i < 7; i++) {
-      ring(4, 239, 48 + i * 11, "#596256", 1);
-      ring(443, 2, 65 + i * 10, "#596256", 1);
-    }
-    for (let x = 0; x < 480; x += 40) box(x, 0, 1, 240, "#f2ecd811");
-    for (let y = 0; y < 240; y += 40) box(0, y, 480, 1, "#f2ecd811");
-    const river = [180, -10, 257, 68, 257, 94, 205, 146, 205, 196, 260, 251];
-    c.lineJoin = "round";
-    path(river, "#81918a", 41);
-    path(river, "#203539", 36);
-    path(river, "#2d484a", 28);
-    for (const road of [[0, 97, 84, 97, 132, 145, 276, 145, 359, 62, 483, 62], [113, 0, 166, 53, 345, 53, 345, 248], [93, 243, 93, 184, 132, 145, 132, 0]]) {
-      path(road, "#26312f", 19);
-      path(road, "#687065", 14);
-      path(road, "#a2a18a", 1);
-    }
-    for (const [x, y, w, h] of [[33, 32, 50, 22], [66, 54, 17, 23], [38, 121, 32, 27], [157, 76, 30, 47], [187, 76, 20, 14], [112, 184, 51, 18], [278, 9, 43, 22], [261, 169, 21, 47], [282, 196, 35, 20], [385, 92, 57, 21], [385, 113, 19, 24], [365, 181, 29, 34], [405, 181, 42, 34]]) {
-      box(x + 3, y + 5, w, h, "#1b2522");
-      box(x, y, w, h, "#939887");
-      box(x + 3, y + 3, w - 6, h - 6, "#535f54");
-    }
-    for (const [x, y, dx, dy, enemy] of [[59, 97, 41, 15, 1], [166, 53, 43, 0, 0], [345, 97, 0, -45, 1], [93, 204, 39, -59, 0], [241, 145, 42, -7, 1], [429, 158, -49, 0, 0]]) {
-      redundantMark(x + dx * move, y + dy * move, on && enemy, color(enemy));
-    }
-    c.restore();
+    guxScene(t);
+    local(319, 144, () => {
+      oval(0, 0, 95, 95, "#0c1c2bf2");
+      ring(0, 0, 95, guxMint, 2);
+      c.save();
+      c.clip();
+      for (let i = -3; i <= 3; i++) {
+        path([i * 28, -96, i * 28, 96], "#73a1bc42", 1);
+        path([-96, i * 28, 96, i * 28], "#73a1bc42", 1);
+      }
+      for (const route of [[-94, -46, -51, -46, -13, -8, 79, -8, 96, -25], [-49, 96, -49, 36, 44, -57, 44, -96], [25, 96, 25, 26, 75, 26, 96, 47]]) {
+        path(route, "#547382", 15);
+        path(route, "#2b4454", 11);
+      }
+      for (const [x, y, dx, dy, enemy] of [[-65, -45, 26, 11, 1], [44, -67, 0, 22, 1], [-49, 62, 0, -23, 0], [26, 61, 0, -21, 1], [72, -8, -23, 0, 0], [-4, -58, 0, 19, 0]]) {
+        redundantMark(x + dx * move, y + dy * move, on && enemy, color(enemy));
+      }
+      path([-10, 14, 0, -11, 10, 14, 0, 9], guxWhite);
+      c.restore();
+    });
+    box(192, 247, 167, 40, guxDark, 7);
     for (const enemy of [0, 1]) {
-      const x = enemy ? 143 : 43;
+      const x = 215 + 87 * enemy;
       redundantMark(x, 267, on && enemy, color(enemy));
-      text(enemy ? "적" : "아군", x + (enemy ? 33 : 42), 268, 19, paper);
+      text(enemy ? "적" : "아군", x + (enemy ? 32 : 38), 268, 17, guxWhite);
     }
-    text(fade === 0 ? "원래 색" : fade < 1 ? "색 차이 줄이기" : "같은 색으로 보기", 370, 268, 18, muted);
     return fade === 0 ? "색 구분" : fade < 1 ? "색 변화" : on ? "모양으로 구분" : "구분 불가";
   }
 ];
@@ -914,22 +1016,28 @@ P.objectpool = [
 P.deltatime = [
   1.6,
   (t, on, p) => {
-    grid();
-    text("달리기 4초", 240, 36, 21, paper);
-    const lanes = [
-      ["30 FPS", 1],
-      ["120 FPS", 4]
-    ];
-    for (const [i, [label, speed]] of lanes.entries()) {
-      const y = 92 + i * 78;
-      text(label, 86, y - 26, 19, light);
-      box(60, y, 360, 4, muted, 2);
-      const v = p.scaled ? clamp(t / 4) : clamp((t / 4) * speed);
-      box(60 + 330 * v, y - 22, 30, 36, v >= 1 ? orange : paper, 6);
-      if (v >= 1) text("도착", 405, y - 40, 19, orange);
+    box(0, 0, 480, 300, shade(37, 254, "#101a27", "#273d50"));
+    for (let i = -18; i <= 18; i++) path([240 + i * 19, 37, 240 + i * 69, 254], "#44617b", 0.8);
+    for (let i = 0; i <= 12; i++) {
+      const y = 37 + 217 * i / (36 - 2 * i);
+      path([0, y, 480, y], "#44617b", 0.8);
     }
-    box(60, 232, 360, 44, ink, 9);
-    text(p.scaled ? "이동 = 속도 × 프레임 간격" : "이동 = 프레임마다 +2", 240, 254, 20, paper);
+    const elapsed = Math.min(t, 4);
+    for (const [i, fps] of [30, 120].entries()) {
+      const y = 112 + i * 84, frames = Math.floor(elapsed * fps);
+      const distance = Math.min(240, frames * (p.scaled ? 60 / fps : 2));
+      const x = 132 + 1.28 * distance, color = i && !p.scaled ? gpOrange : gpMint;
+      box(12, y - 42, 88, 48, gpInk, 3);
+      gpLabel(fps + " FPS", 56, y - 28, "#edf6ff", 16);
+      gpLabel((1000 / fps).toFixed(1) + " ms", 56, y - 8, gpSteel, 14);
+      path([132, y, 439, y], gpSteel, 1.5);
+      for (let j = 0; j <= 12; j++) box(132 + j * 25.6, y, 1.5, j % 3 ? 5 : 10, gpSteel);
+      path([132, y, x, y], color, 3);
+      oval(x, y, 20, 5, "#050c1880");
+      gpOrb(x, y - 20, 16, color);
+      gpLabel(distance.toFixed(0) + " px", x, y - 49, color, 16);
+    }
+    gpOverlay("MOTION", "TIME  " + elapsed.toFixed(2) + " s", "MOVE / FRAME", p.scaled ? "60 px/s × Δt" : "+2 px", !p.scaled);
     return p.scaled ? (t >= 4 ? "동시에 도착" : "같은 속도") : t >= 1 ? "120 FPS가 4배 빠름" : "달리는 중";
   }
 ];
