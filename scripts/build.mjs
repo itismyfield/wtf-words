@@ -10,7 +10,8 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && proce
 const SRC = arg("--src", join(ROOT, "terms")), OUT = arg("--out", join(ROOT, "data")), VIZ = arg("--viz", join(ROOT, "assets/viz.js"));
 
 const FIELDS = [
-  ["game-direction", "게임연출", "Game direction"], ["game-design", "게임디자인", "Game design"],
+  ["game-direction", "게임연출", "Game direction"], ["film-direction", "영상연출", "Film & animation"],
+  ["game-design", "게임디자인", "Game design"],
   ["frontend-ux", "프론트엔드 UI/UX", "Frontend UI/UX"], ["game-ux", "게임 UI/UX", "Game UI/UX"],
   ["backend", "백엔드", "Backend"], ["game-programming", "게임 프로그래밍", "Game programming"],
   ["art", "아트·원화", "Art & illustration"], ["misc", "자유주제", "Misc"]
@@ -44,6 +45,11 @@ for (const file of readdirSync(SRC).filter((f) => f.endsWith(".json")).sort()) {
   if (!FI.has(t.field)) bad("field \"" + t.field + "\"는 " + [...FI.keys()].join(", ") + " 중 하나여야 한다");
   if (typeof t.added !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(t.added) || isNaN(Date.parse(t.added)) || new Date(t.added).toISOString().slice(0, 10) !== t.added) bad("added는 실제 날짜 YYYY-MM-DD여야 한다");
   if (t.related != null && !(Array.isArray(t.related) && t.related.every((r) => typeof r === "string"))) bad("related는 id 문자열 배열이어야 한다");
+  if (t.clips !== undefined && !(Array.isArray(t.clips) && t.clips.length <= 2 && t.clips.every((clip) =>
+    clip && [clip.title, clip.channel].every((s) => typeof s === "string" && s.trim()) &&
+    typeof clip.youtube === "string" && /^[a-zA-Z0-9_-]{11}$/.test(clip.youtube) &&
+    (clip.start === undefined || (Number.isSafeInteger(clip.start) && clip.start >= 0))
+  ))) bad("clips는 title, channel, YouTube ID(youtube), 선택 시작 초(start)를 담은 최대 두 개의 영상 배열이어야 한다");
   if (!t.anim || typeof t.anim !== "object") bad("anim이 없다");
   else if (!presets.has(t.anim.preset)) bad("anim.preset \"" + t.anim.preset + "\"에 해당하는 시각 예제가 없다");
   terms.push(t);
@@ -137,6 +143,7 @@ terms.forEach((t, o) => {
   const rec = { id: t.id, term: t.term, ko: t.ko || "", field: t.field, summary: t.summary, without: t.without, with: t.with, prompt: t.prompt, source: t.source, added: t.added, anim: t.anim, ord: o };
   const L = {};
   for (const k of ["summary", "without", "with"]) { const l = links(t[k], t.id); if (l.length) L[k] = l; }
+  if (t.clips?.length) rec.clips = t.clips;
   rec.links = L;
   rec.rel = (t.related || []).map((r) => [r, terms[byId.get(r)].term]);
   rec.nav = [[p.id, p.term], [n.id, n.term]];

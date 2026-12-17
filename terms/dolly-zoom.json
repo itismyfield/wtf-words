@@ -1,0 +1,26 @@
+{
+ "id": "dolly-zoom",
+ "term": "Dolly zoom",
+ "ko": "돌리 줌",
+ "field": "film-direction",
+ "summary": "카메라를 옮기면서 반대 방향으로 줌을 조절해요. 인물 크기는 그대로인데 배경만 늘어나거나 좁혀져 보이죠.",
+ "without": "카메라가 뒤로 빠지면 사람도 복도 끝의 문도 작아져요.",
+ "with": "뒤로 빠지면서 줌을 당겨요. 얼굴 크기는 그대론데 멀리 있던 문이 바짝 다가와요.",
+ "prompt": "주인공이 소식을 듣는 순간 카메라를 뒤로 빼면서 줌인하는 Dolly zoom으로 복도 끝이 다가오게 해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "dutch-angle",
+  "rack-focus"
+ ],
+ "anim": {
+  "preset": "dolly-zoom",
+  "params": {},
+  "without": {
+   "caption": "뒤로 가면 얼굴도 작아진다"
+  },
+  "with": {
+   "caption": "얼굴 크기를 유지하며 배경을 당긴다"
+  }
+ }
+}

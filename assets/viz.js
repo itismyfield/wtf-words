@@ -15,6 +15,7 @@ import {
   tau
 } from "./illustrations.js";
 import { P as game, sightline } from "./scenes/game.js";
+import { P as film, filmSound } from "./scenes/film.js";
 import { P as world } from "./scenes/world.js";
 import { P as motion, duckAmount, gdirWeight, gdirOcclusion, gdirSilhouette } from "./scenes/motion.js";
 import { P as ui, feShop } from "./scenes/interface.js";
@@ -22,7 +23,7 @@ import { P as systems } from "./scenes/systems.js";
 import { P as ideas } from "./scenes/ideas.js";
 import { P as art } from "./scenes/art.js";
 
-const P = { ...game, ...world, ...motion, ...ui, ...systems, ...ideas, ...art };
+const P = { ...game, ...film, ...world, ...motion, ...ui, ...systems, ...ideas, ...art };
 P.sightline = [2.4, sightline];
 P.weight = [2.32, gdirWeight];
 P.silhouette = [3.2, gdirSilhouette];
@@ -53,8 +54,9 @@ function depthDiagram(t, on) {
 }
 
 let audio;
-const audible = new Set(["duck", "occlusion", "voices", "confirm", "impact"]);
+const audible = new Set(["duck", "occlusion", "voices", "confirm", "impact", "j-cut", "smash-cut"]);
 function soundtrack(name, on) {
+  if (name === "j-cut" || name === "smash-cut") return filmSound(audio, name, on);
   const buffer = makeMusic(audio),
     data = buffer.getChannelData(0);
   let low = 0;

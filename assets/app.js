@@ -261,6 +261,23 @@ import * as viz from "./viz.js";
     (links || []).forEach(([s, l, id]) => { h += esc(text.slice(i, s)) + '<a class="xref" href="#' + esc(id) + '">' + esc(text.substr(s, l)) + "</a>"; i = s + l; });
     return h + esc(text.slice(i));
   }
+  function clipFigure({ title, youtube, channel, start = 0 }) {
+    return '<figure class="clip"><button type="button" data-video="' + esc(youtube) + '" data-start="' + start + '" aria-label="' + esc(title) + ' 재생">' +
+      '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/' + esc(youtube) + '/hqdefault.jpg"></button>' +
+      '<figcaption><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' + esc(youtube) + '&amp;t=' + start + 's">' + esc(title) + '</a> · ' + esc(channel) + '</figcaption></figure>';
+  }
+  termEl.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-video]");
+    if (!button) return;
+    const frame = document.createElement("iframe");
+    frame.title = button.getAttribute("aria-label");
+    frame.loading = "lazy";
+    frame.allow = "autoplay; encrypted-media; picture-in-picture";
+    frame.allowFullscreen = true;
+    frame.src = "https://www.youtube-nocookie.com/embed/" + button.dataset.video + "?start=" + button.dataset.start + "&autoplay=1";
+    button.replaceWith(frame);
+    frame.focus();
+  });
   function renderTerm(t) {
     viz.unmountAll(termEl);
     const f = fieldMeta(t.field), [prev, next] = t.nav, L2 = t.links || {};
@@ -277,6 +294,7 @@ import * as viz from "./viz.js";
       '<div class="compare"><div class="without"><h2>없을 때</h2><p>' + linked(t.without, L2.without) + '</p></div><div class="with"><h2>있을 때</h2><p>' + linked(t.with, L2.with) + "</p></div></div>" +
       '<section class="prompt"><div class="prompt-top"><h2 class="block-h">예시 프롬프트</h2><button type="button" class="copy" data-copy="' + esc(t.id) + '">복사</button></div>' +
       '<p class="prompt-text">' + esc(t.prompt) + "</p></section>" +
+      (t.clips?.length ? '<section class="clips"><h2 class="block-h">작품 속 예시</h2>' + t.clips.map(clipFigure).join("") + "</section>" : "") +
       (t.rel.length ? '<section class="related"><h2 class="block-h">관련 용어</h2><div class="chips">' + t.rel.map(([id, term]) => '<a class="chip" href="#' + esc(id) + '">' + esc(term) + "</a>").join("") + "</div></section>" : "") +
       '<p class="meta">출처 ' + esc(t.source) + " · " + esc(t.added) + " 추가</p>" +
       '<nav class="pager" aria-label="이전·다음 용어"><a href="#' + esc(prev[0]) + '"><small>← 이전</small><span>' + esc(prev[1]) + '</span></a><a class="next" href="#' + esc(next[0]) + '"><small>다음 →</small><span>' + esc(next[1]) + "</span></a></nav>" +

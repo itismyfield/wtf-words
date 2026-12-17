@@ -1,0 +1,26 @@
+{
+ "id": "dutch-angle",
+ "term": "Dutch angle",
+ "ko": "더치 앵글",
+ "field": "film-direction",
+ "summary": "카메라를 옆으로 기울여서 수평선을 비스듬하게 잡는 구도예요. 가만히 선 사람도 위태로워 보이죠.",
+ "without": "복도 양쪽 기둥이 똑바로 서 있어요. 주인공도 편안해 보여요.",
+ "with": "기둥과 바닥이 한쪽으로 기울어요. 주인공이 발을 헛디딜 것 같죠.",
+ "prompt": "주인공이 불안을 느끼는 복도 장면은 Dutch angle로 바닥이 오른쪽으로 기울게 해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "dolly-zoom",
+  "establishing-shot"
+ ],
+ "anim": {
+  "preset": "dutch-angle",
+  "params": {},
+  "without": {
+   "caption": "기둥이 수직으로 선다"
+  },
+  "with": {
+   "caption": "인물과 복도를 함께 기울인다"
+  }
+ }
+}
