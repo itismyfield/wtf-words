@@ -301,3 +301,25 @@ P.twoway = [
     return quick ? "문구 수정 완료" : t > 0.5 ? "검토 중" : "대기";
   }
 ];
+// 막대 10개를 한 칸씩 고치며 크래시가 얼마나 줄었는지 보여 준다.
+P.pareto = [
+  1.3,
+  (t, on, p) => {
+    grid();
+    text("크래시 원인 10종", 240, 36, 21, paper);
+    const raw = [3, 1, 6, 2, 4, 1, 30, 2, 1, 50];
+    const order = p.sorted ? [...raw].sort((a, b) => b - a) : raw;
+    const done = Math.max(0, Math.min(10, Math.floor((t - 0.3) / 0.5)));
+    let solved = 0;
+    for (const [i, v] of order.entries()) {
+      const h = Math.max(4, v * 1.7);
+      if (i < done) solved += v;
+      box(66 + i * 36, 190 - h, 26, h, i < done ? orange : muted, 4);
+    }
+    box(60, 192, 360, 1, light);
+    text("해소 " + solved + "%", 120, 228, 24, paper);
+    meter(210, 222, 210, solved / 100, orange, 12, "#141917");
+    text("고친 것 " + done + "/10", 240, 266, 19, light);
+    return done ? "크래시 " + solved + "% 해소" : "대기";
+  }
+];

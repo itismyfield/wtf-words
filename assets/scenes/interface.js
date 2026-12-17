@@ -375,3 +375,22 @@ P.skeleton = [
     return loaded ? "불러옴" : asking ? (on ? "자리 표시" : "빈 화면") : "요청 전";
   }
 ];
+// 스크롤 이벤트 28개가 들어올 때 핸들러가 몇 번 도는지 센다.
+P.throttle = [
+  2.4,
+  (t, on, p) => {
+    windowFrame("스크롤 추적");
+    const n = Math.max(0, Math.min(28, Math.floor((t - 0.4) / 0.1) + 1));
+    let runs = 0;
+    for (let i = 0; i < n; i++) {
+      const run = i % p.every === 0;
+      if (run) runs++;
+      const x = 78 + i * 12;
+      box(x, run ? 96 : 118, 6, run ? 62 : 40, run ? orange : "#bfc1b2", 2);
+    }
+    text("이벤트 " + n + "개", 160, 196, 22, ink);
+    box(81, 218, 318, 43, ink, 9);
+    text("핸들러 실행  " + runs + "회", 240, 240, 22, paper);
+    return n ? runs + "회 실행" : "대기";
+  }
+];
