@@ -119,6 +119,28 @@ async function soundtrack(name, on) {
 
 const players = new Map();
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let globalPaused = reduced.matches;
+let manualOverride = false;
+const pauseListeners = new Set();
+function notifyPause() {
+  for (const fn of pauseListeners) fn(globalPaused);
+}
+export function isPaused() {
+  return globalPaused;
+}
+export function setPaused(paused) {
+  globalPaused = Boolean(paused);
+  manualOverride = true;
+  for (const player of players.values()) {
+    player.running = !globalPaused;
+    schedule(player);
+  }
+  notifyPause();
+}
+export function onPausedChange(fn) {
+  pauseListeners.add(fn);
+  return () => pauseListeners.delete(fn);
+}
 function schedule(player) {
   cancelAnimationFrame(player.frame);
   player.frame = 0;
@@ -146,7 +168,12 @@ const observer = new IntersectionObserver((entries) => {
   }
 });
 document.addEventListener("visibilitychange", () => players.forEach(schedule));
-reduced.addEventListener("change", () => players.forEach((p) => p.reset()));
+reduced.addEventListener("change", () => {
+  if (manualOverride) return;
+  globalPaused = reduced.matches;
+  players.forEach((p) => p.reset());
+  notifyPause();
+});
 
 function controls(root, player, audibleScene) {
   const bar = document.createElement("div");
@@ -256,8 +283,8 @@ export function mount(host, anim, options = {}) {
     channel: -1,
     visible: false,
     reset() {
-      player.running = !reduced.matches;
-      player.time = reduced.matches ? player.key : 0;
+      player.running = !globalPaused;
+      player.time = globalPaused ? player.key : 0;
       schedule(player);
     },
     syncAudio(active) {
@@ -308,7 +335,7 @@ export function mount(host, anim, options = {}) {
               const preset = mod?.P?.[name];
               if (!preset) return;
               [player.key, drawFn] = preset;
-              if (reduced.matches && !player.running && player.time === 0) player.time = player.key;
+              if (globalPaused && !player.running && player.time === 0) player.time = player.key;
               if (player.visible) player.draw();
             })
             .catch((err) => {
@@ -331,7 +358,7 @@ export function mount(host, anim, options = {}) {
         ctx.fillRect(0, 0, 480, 300);
         const status = scene ? scene.draw(ctx, t) : drawFn ? drawFn(t, i, params) : undefined;
         ctx.restore();
-        const label = t < 0.36 ? "대기" : t > 4.78 ? "완료" : status || (player.running ? "재생 중" : "일시정지");
+        const label = !player.running ? "일시정지" : t < 0.36 ? "대기" : t > 4.78 ? "완료" : status || "재생 중";
         if (badge.textContent !== label) badge.textContent = label;
       }
       update();

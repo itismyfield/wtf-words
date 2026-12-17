@@ -25,6 +25,30 @@ import * as viz from "./viz.js";
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
   }
 
+  const animToggleEl = $("#animToggle");
+  function syncAnimToggle(paused = viz.isPaused()) {
+    if (!animToggleEl) return;
+    const label = paused ? "애니메이션 재생" : "애니메이션 일시정지";
+    animToggleEl.setAttribute("aria-pressed", String(paused));
+    animToggleEl.setAttribute("aria-label", label);
+    animToggleEl.title = label;
+    const icon = $(".anim-toggle-icon", animToggleEl);
+    const text = $(".anim-toggle-label", animToggleEl);
+    if (icon) icon.textContent = paused ? "▶" : "Ⅱ";
+    if (text) text.textContent = label;
+  }
+  if (typeof store.animPaused === "boolean") viz.setPaused(store.animPaused);
+  viz.onPausedChange(syncAnimToggle);
+  syncAnimToggle();
+  if (animToggleEl) {
+    animToggleEl.addEventListener("click", () => {
+      const next = !viz.isPaused();
+      store.animPaused = next;
+      save();
+      viz.setPaused(next);
+    });
+  }
+
   let M = null;
   const state = { field: "all", sort: "field", q: "", listY: 0, view: "" };
   const cache = new Map(), ROWS = new Map(), BYID = new Map(), DET = new Map();
@@ -369,9 +393,9 @@ import * as viz from "./viz.js";
         ? '<p class="k">' + esc(t.term) + (t.ko ? " · " + esc(t.ko) : "") + '</p><p class="def">' + esc(t.summary) + "</p>"
         : '<p class="k">' + esc(f.ko) + '</p><p class="big back-term">' + esc(t.term) + (t.ko ? "<small>" + esc(t.ko) + "</small>" : "") + "</p>";
       stage =
-        '<div class="flash"><div class="flash-card' + (fc.flipped ? " is-flipped" : "") + '" data-act="flip" role="button" tabindex="0" aria-label="카드 뒤집기">' +
-        '<div class="face face-front"><div class="face-pad">' + front + "</div></div>" +
-        '<div class="face face-back"><div class="face-pad">' + backHead + '<p class="more"><a href="#' + esc(t.id) + '">자세히 보기 →</a></p></div><div class="card-viz"></div></div>' +
+        '<div class="flash"><div class="flash-card' + (fc.flipped ? " is-flipped" : "") + '">' +
+        '<div class="face face-front" data-act="flip" role="button" tabindex="0" aria-label="카드 뒤집기"' + (fc.flipped ? " inert" : "") + '><div class="face-pad">' + front + "</div></div>" +
+        '<div class="face face-back"' + (fc.flipped ? "" : " inert") + '><div class="face-pad"><div class="back-flip" data-act="flip" role="button" tabindex="0" aria-label="카드 뒤집기">' + backHead + '</div><p class="more"><a href="#' + esc(t.id) + '">자세히 보기 →</a></p></div><div class="card-viz"></div></div>' +
         "</div></div>" +
         '<div class="actions"><button type="button" class="btn" data-act="again">← 다시</button><button type="button" class="btn" data-act="flip">뒤집기</button><button type="button" class="btn known" data-act="known">알아요 →</button></div>';
     }
@@ -387,11 +411,20 @@ import * as viz from "./viz.js";
       stage + "</div>";
     fieldChips($("#cardChips"), c.field, "data-cf");
     const host = $(".card-viz", cardsEl);
-    if (host && t) viz.mount(host, t.anim);
+    if (host && t) viz.mount(host, t.anim, { controls: true });
   }
   async function cardsAct(act) {
     const c = store.cards, id = fcAt(fc.i);
-    if (act === "flip" && id) { fc.flipped = !fc.flipped; const el = $(".flash-card", cardsEl); if (el) el.classList.toggle("is-flipped", fc.flipped); return; }
+    if (act === "flip" && id) {
+      fc.flipped = !fc.flipped;
+      const el = $(".flash-card", cardsEl);
+      if (el) {
+        el.classList.toggle("is-flipped", fc.flipped);
+        $(".face-front", el)?.toggleAttribute("inert", fc.flipped);
+        $(".face-back", el)?.toggleAttribute("inert", !fc.flipped);
+      }
+      return;
+    }
     if ((act === "known" || act === "again") && id && !fc.busy) {
       known.delete(id); again.delete(id);
       if (act === "known") { known.add(id); c.kf[id] = BYID.get(id).field; }
@@ -560,6 +593,7 @@ import * as viz from "./viz.js";
     if (!ok) throw new Error("copy failed");
   }
   document.addEventListener("click", (e) => {
+    if (e.target.closest(".viz-controls")) return;
     const el = e.target.closest("[data-copy],[data-lf],[data-sort],[data-cf],[data-dir],[data-qf],[data-kind],[data-pick],[data-act]");
     const link = e.target.closest("a");
     if (!el || (link && el.contains(link))) return;
@@ -585,17 +619,19 @@ import * as viz from "./viz.js";
   qEl.addEventListener("input", () => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = qEl.value; buildModel(); }, 120); });
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const tag = document.activeElement && document.activeElement.tagName;
-    if (document.activeElement?.closest(".viz-controls") || tag === "INPUT" || tag === "TEXTAREA") return;
+    const active = document.activeElement;
+    const tag = active && active.tagName;
+    if (active?.closest(".viz-controls") || tag === "INPUT" || tag === "TEXTAREA") return;
     if (state.view === "list" && e.key === "/") { e.preventDefault(); qEl.focus(); return; }
+    const interactive = tag === "BUTTON" || tag === "A";
     if (state.view === "cards") {
-      if (e.key === " " || e.key === "Enter") { e.preventDefault(); cardsAct(fc.order && fc.i >= fc.total ? "restart" : "flip"); }
+      if ((e.key === " " || e.key === "Enter") && !interactive) { e.preventDefault(); cardsAct(fc.order && fc.i >= fc.total ? "restart" : "flip"); }
       else if (e.key === "ArrowRight") cardsAct("known");
       else if (e.key === "ArrowLeft") cardsAct("again");
     }
     if (state.view === "quiz") {
       if (/^[1-4]$/.test(e.key)) quizPick(Number(e.key) - 1);
-      else if (e.key === "Enter") {
+      else if (e.key === "Enter" && !interactive) {
         e.preventDefault();
         if (!qz.running || qz.i >= qz.qs.length) quizStart();
         else if (qz.picked >= 0) { qz.i += 1; qz.picked = -1; renderQuiz(); }
