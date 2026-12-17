@@ -1,28 +1,28 @@
 {
-  "id": "authn-vs-authz",
-  "term": "Authn vs Authz",
-  "ko": "인증과 인가",
-  "field": "backend",
-  "summary": "인증(Authn)은 사용자가 누구인지 확인하는 과정이고 인가(Authz)는 그 사용자가 무엇을 할 수 있는지 정하는 과정이다.",
-  "without": "로그인만 하면 URL의 id를 바꿔 다른 사람의 청구서를 열 수 있다. 로그인 여부와 권한 확인을 같은 검사로 처리한 결과다.",
-  "with": "미들웨어는 신원만 확인하고 각 자원의 핸들러가 소유 여부를 따로 검사한다. 타인의 문서 요청에는 403을 반환한다.",
-  "prompt": "이 라우트를 Authn vs Authz로 나눠서 세션으로 신원을 확인하고 문서 소유자만 수정하게 하는 인가 함수를 따로 둬 줘.",
-  "source": "swyx",
-  "added": "2026-12-04",
-  "related": [
-    "context-layer",
-    "audit-log",
-    "idempotency-key"
-  ],
-  "anim": {
-    "preset": "gate",
-    "without": {
-      "authz": false,
-      "caption": "로그인만 하면 타인의 자원에 접근된다"
-    },
-    "with": {
-      "authz": true,
-      "caption": "자원마다 소유 여부를 다시 검사한다"
-    }
+ "id": "authn-vs-authz",
+ "term": "Authn vs Authz",
+ "ko": "인증과 인가",
+ "field": "backend",
+ "summary": "인증(Authn)은 누구인지 확인하는 거고, 인가(Authz)는 그 사람이 뭘 할 수 있는지 정하는 거예요.",
+ "without": "로그인만 하면 URL의 id를 바꿔서 남의 청구서를 열 수 있어요. 로그인 확인과 권한 확인을 한 검사로 퉁쳐서 그래요.",
+ "with": "미들웨어는 신원만 보고, 권한은 자원마다 핸들러가 따로 확인해요. 남의 문서를 요청하면 403을 돌려주고요.",
+ "prompt": "이 라우트를 Authn vs Authz로 나눠서 세션으로 신원을 확인하고 문서 소유자만 수정하게 하는 인가 함수를 따로 둬 줘.",
+ "source": "swyx",
+ "added": "2026-12-04",
+ "related": [
+  "context-layer",
+  "audit-log",
+  "idempotency-key"
+ ],
+ "anim": {
+  "preset": "gate",
+  "without": {
+   "authz": false,
+   "caption": "로그인만 하면 타인의 자원에 접근된다"
+  },
+  "with": {
+   "authz": true,
+   "caption": "자원마다 소유 여부를 다시 검사한다"
   }
+ }
 }

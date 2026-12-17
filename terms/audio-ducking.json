@@ -1,27 +1,27 @@
 {
-  "id": "audio-ducking",
-  "term": "Audio ducking",
-  "ko": "오디오 더킹",
-  "field": "game-direction",
-  "summary": "중요한 소리가 나는 동안 다른 소리의 볼륨을 잠시 낮췄다가 끝나면 되돌리는 믹싱 기법. 대사가 나오면 배경 음악을 줄이는 식으로 쓰고, 사이드체인으로 자동화한다.",
-  "without": "배경 음악과 전투음이 같은 크기로 계속 울려 컷신 대사가 묻힌다. 플레이어는 자막을 켜야 줄거리를 따라간다.",
-  "with": "대사가 시작되면 음악 버스를 0.2초 만에 8dB 내리고 대사가 끝나면 0.6초에 걸쳐 되돌린다. 음악은 끊기지 않고 대사는 또렷하게 들린다.",
-  "prompt": "대사 버스를 사이드체인으로 써서 Audio ducking을 넣고 대사가 나오는 동안 음악을 -8dB, 어택 0.2초, 릴리스 0.6초로 줄여 줘.",
-  "source": "lauren",
-  "added": "2026-12-13",
-  "related": [
-    "audio-prioritization",
-    "sound-occlusion"
-  ],
-  "anim": {
-    "preset": "duck",
-    "params": {},
-    "without": {
-      "caption": "배경 음악에 안내음이 묻힌다"
-    },
-    "with": {
-      "caption": "안내음이 울리는 동안 음악이 작아진다",
-      "duck": true
-    }
+ "id": "audio-ducking",
+ "term": "Audio ducking",
+ "ko": "오디오 더킹",
+ "field": "game-direction",
+ "summary": "중요한 소리가 나는 동안 다른 소리를 잠깐 줄였다가 끝나면 되돌리는 믹싱 기법이에요. 대사가 나오면 배경 음악을 낮추는 식이고 사이드체인으로 자동화해요.",
+ "without": "배경 음악과 전투음이 같은 크기로 울려서 컷신 대사가 묻혀요. 줄거리를 따라가려면 자막을 켜야 하죠.",
+ "with": "대사가 시작되면 음악 버스를 0.2초 만에 8dB 내리고 끝나면 0.6초에 걸쳐 되돌려요. 음악은 안 끊기고 대사는 또렷하게 들려요.",
+ "prompt": "대사 버스를 사이드체인으로 써서 Audio ducking을 넣고 대사가 나오는 동안 음악을 -8dB, 어택 0.2초, 릴리스 0.6초로 줄여 줘.",
+ "source": "lauren",
+ "added": "2026-12-13",
+ "related": [
+  "audio-prioritization",
+  "sound-occlusion"
+ ],
+ "anim": {
+  "preset": "duck",
+  "params": {},
+  "without": {
+   "caption": "배경 음악에 안내음이 묻힌다"
+  },
+  "with": {
+   "caption": "안내음이 울리는 동안 음악이 작아진다",
+   "duck": true
   }
+ }
 }

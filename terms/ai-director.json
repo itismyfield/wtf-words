@@ -1,27 +1,27 @@
 {
-  "id": "ai-director",
-  "term": "AI director",
-  "ko": "AI 디렉터",
-  "field": "game-design",
-  "summary": "플레이어의 긴장도를 추적해 적 출현과 보급을 실시간으로 조절하는 시스템. 레프트 4 데드는 긴장을 끌어올리는 고조, 짧은 정점, 쉬어 가는 휴식을 번갈아 돌렸다.",
-  "without": "적이 정해진 위치에서 일정 간격으로 계속 나온다. 체력이 바닥난 팀에도 같은 물량이 몰려와 쉴 틈 없이 지친다.",
-  "with": "받은 피해와 근접 교전으로 팀 긴장도를 계산해 한계에 닿으면 적 출현을 멈추고 휴식 구간을 둔다. 긴장이 내려가면 다시 물량을 늘린다.",
-  "prompt": "웨이브 생성을 AI director 방식으로 바꿔 팀 긴장도가 한계에 닿으면 적 출현을 멈추고 30초 쉬게 한 뒤 다시 올려 줘.",
-  "source": "lauren",
-  "added": "2026-12-13",
-  "related": [
-    "rubber-banding",
-    "pity-timer"
-  ],
-  "anim": {
-    "preset": "director",
-    "params": {},
-    "without": {
-      "caption": "쉴 틈 없이 적이 몰려온다"
-    },
-    "with": {
-      "director": true,
-      "caption": "몰아친 뒤 쉬는 구간이 온다"
-    }
+ "id": "ai-director",
+ "term": "AI director",
+ "ko": "AI 디렉터",
+ "field": "game-design",
+ "summary": "플레이어가 얼마나 긴장했는지 추적해서 적 출현과 보급을 실시간으로 조절하는 시스템이에요. 레프트 4 데드는 긴장을 끌어올리는 고조, 짧은 정점, 쉬어 가는 휴식을 번갈아 돌렸어요.",
+ "without": "적이 정해진 자리에서 일정 간격으로 계속 나와요. 체력이 바닥난 팀에도 같은 물량이 몰려와서 쉴 틈이 없죠.",
+ "with": "받은 피해와 근접 교전으로 팀 긴장도를 계산해요. 한계에 닿으면 적 출현을 멈추고 쉬게 했다가 긴장이 내려가면 다시 물량을 늘리고요.",
+ "prompt": "웨이브 생성을 AI director 방식으로 바꿔 팀 긴장도가 한계에 닿으면 적 출현을 멈추고 30초 쉬게 한 뒤 다시 올려 줘.",
+ "source": "lauren",
+ "added": "2026-12-13",
+ "related": [
+  "rubber-banding",
+  "pity-timer"
+ ],
+ "anim": {
+  "preset": "director",
+  "params": {},
+  "without": {
+   "caption": "쉴 틈 없이 적이 몰려온다"
+  },
+  "with": {
+   "director": true,
+   "caption": "몰아친 뒤 쉬는 구간이 온다"
   }
+ }
 }

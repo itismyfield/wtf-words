@@ -1,27 +1,27 @@
 {
-  "id": "visual-weenie",
-  "term": "Visual weenie",
-  "ko": "비주얼 위니",
-  "field": "game-direction",
-  "summary": "멀리서도 보이는 높은 랜드마크를 두어 플레이어가 저절로 그쪽으로 걷게 만드는 연출. 월트 디즈니가 디즈니랜드 메인 스트리트 끝의 성처럼 손님을 끌어당기는 구조물을 부르던 말에서 왔다.",
-  "without": "넓은 평원에 시작 지점만 있고 눈에 띄는 목표물이 없다. 플레이어는 지도를 열거나 아무 방향으로 걷다 되돌아온다.",
-  "with": "지평선 위로 높은 탑을 하나 세우고 꼭대기에 빛을 단다. 플레이어는 안내 표시 없이 탑을 향해 걷고 가는 길에 다른 지점을 지난다.",
-  "prompt": "시작 평원에 Visual weenie가 될 높은 탑을 세워 어디서든 지평선 위로 보이게 하고 첫 목적지로 이어지게 해 줘.",
-  "source": "lauren",
-  "added": "2026-12-13",
-  "related": [
-    "sightlines",
-    "forty-second-rule"
-  ],
-  "anim": {
-    "preset": "weenie",
-    "params": {},
-    "without": {
-      "caption": "갈 곳을 몰라 헤맨다"
-    },
-    "with": {
-      "weenie": true,
-      "caption": "먼 탑을 보고 곧장 걷는다"
-    }
+ "id": "visual-weenie",
+ "term": "Visual weenie",
+ "ko": "비주얼 위니",
+ "field": "game-direction",
+ "summary": "멀리서도 보이는 높은 랜드마크를 둬서 플레이어가 저절로 그쪽으로 걷게 만드는 연출이에요. 월트 디즈니가 디즈니랜드 메인 스트리트 끝의 성처럼 손님을 끌어당기는 구조물을 부르던 말이에요.",
+ "without": "넓은 평원에 시작 지점만 있고 눈에 띄는 목표가 없어요. 지도를 열거나 아무 쪽으로 걷다 되돌아오죠.",
+ "with": "지평선 위로 높은 탑을 하나 세우고 꼭대기에 빛을 달아요. 안내 표시가 없어도 탑 쪽으로 걷고 가는 길에 다른 지점도 지나가요.",
+ "prompt": "시작 평원에 Visual weenie가 될 높은 탑을 세워 어디서든 지평선 위로 보이게 하고 첫 목적지로 이어지게 해 줘.",
+ "source": "lauren",
+ "added": "2026-12-13",
+ "related": [
+  "sightlines",
+  "forty-second-rule"
+ ],
+ "anim": {
+  "preset": "weenie",
+  "params": {},
+  "without": {
+   "caption": "갈 곳을 몰라 헤맨다"
+  },
+  "with": {
+   "weenie": true,
+   "caption": "먼 탑을 보고 곧장 걷는다"
   }
+ }
 }

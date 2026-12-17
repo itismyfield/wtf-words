@@ -1,29 +1,29 @@
 {
-  "id": "observability",
-  "term": "Observability",
-  "ko": "관측 가능성",
-  "field": "backend",
-  "summary": "로그, 메트릭, 트레이스로 시스템 내부 상태를 외부에서 파악할 수 있는 정도.",
-  "without": "장애가 나면 재현될 때까지 기다릴 수밖에 없다. ‘느리다’는 제보 외에 근거 자료가 없다.",
-  "with": "느린 요청의 트레이스를 열면 구간별 소요 시간이 표시된다. 원인을 추정하지 않고 데이터로 찾는다.",
-  "prompt": "이 결제 API에 Observability를 최소한으로 붙여서 트레이스 id와 지연 히스토그램, 실패 로그를 남길 위치를 짚어 줘.",
-  "source": "swyx",
-  "added": "2026-12-04",
-  "related": [
-    "anomaly-detection",
-    "audit-log",
-    "chaos-engineering",
-    "perceived-latency"
-  ],
-  "anim": {
-    "preset": "trace",
-    "without": {
-      "spans": false,
-      "caption": "느리다는 사실만 알 수 있다"
-    },
-    "with": {
-      "spans": true,
-      "caption": "트레이스가 지연 구간을 가리킨다"
-    }
+ "id": "observability",
+ "term": "Observability",
+ "ko": "관측 가능성",
+ "field": "backend",
+ "summary": "로그, 메트릭, 트레이스로 시스템 속 상태를 밖에서 얼마나 알아낼 수 있는지를 말해요.",
+ "without": "장애가 나면 다시 터질 때까지 기다리는 수밖에 없어요. '느려요'라는 제보 말고는 근거가 없죠.",
+ "with": "느린 요청의 트레이스를 열면 구간별로 몇 ms 걸렸는지 나와요. 원인을 짐작하지 않고 데이터로 찾을 수 있어요.",
+ "prompt": "이 결제 API에 Observability를 최소한으로 붙여서 트레이스 id와 지연 히스토그램, 실패 로그를 남길 위치를 짚어 줘.",
+ "source": "swyx",
+ "added": "2026-12-04",
+ "related": [
+  "anomaly-detection",
+  "audit-log",
+  "chaos-engineering",
+  "perceived-latency"
+ ],
+ "anim": {
+  "preset": "trace",
+  "without": {
+   "spans": false,
+   "caption": "느리다는 사실만 알 수 있다"
+  },
+  "with": {
+   "spans": true,
+   "caption": "트레이스가 지연 구간을 가리킨다"
   }
+ }
 }

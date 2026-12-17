@@ -1,26 +1,26 @@
 {
-  "id": "sightlines",
-  "term": "Sightlines",
-  "ko": "시야선",
-  "field": "game-design",
-  "summary": "플레이어가 선 자리에서 무엇이 보이고 무엇이 가려지는지를 정하는 레벨 설계. 벽, 틈, 높낮이로 다음 목표나 위협이 눈에 들어오는 방향과 시점을 조절한다.",
-  "without": "방 입구에서 보면 칸막이가 출구를 가린다. 플레이어는 방을 한 바퀴 돌고 나서야 출구를 찾는다.",
-  "with": "입구에 선 플레이어 눈높이에서 칸막이 틈 너머로 출구 문이 보이게 벽 위치를 맞춘다. 방에 들어서는 순간 갈 방향이 정해진다.",
-  "prompt": "이 방의 Sightlines를 다시 짜서 입구에 들어서자마자 칸막이 틈 너머로 출구가 보이게 해 줘.",
-  "source": "lauren",
-  "added": "2026-12-13",
-  "related": [
-    "visual-weenie"
-  ],
-  "anim": {
-    "preset": "sightline",
-    "params": {},
-    "without": {
-      "caption": "벽에 막혀 출구가 안 보인다"
-    },
-    "with": {
-      "open": true,
-      "caption": "틈 너머로 출구가 보인다"
-    }
+ "id": "sightlines",
+ "term": "Sightlines",
+ "ko": "시야선",
+ "field": "game-design",
+ "summary": "선 자리에서 뭐가 보이고 뭐가 가려지는지 정하는 레벨 설계예요. 벽, 틈, 높낮이로 다음 목표나 위협이 언제 어느 쪽에서 눈에 들어올지 조절해요.",
+ "without": "방 입구에서 보면 칸막이가 출구를 가려요. 방을 한 바퀴 돌고 나서야 출구를 찾죠.",
+ "with": "입구에 선 플레이어 눈높이에서 칸막이 틈 너머로 출구 문이 보이게 벽 위치를 맞춰요. 방에 들어서자마자 어디로 갈지 정해지고요.",
+ "prompt": "이 방의 Sightlines를 다시 짜서 입구에 들어서자마자 칸막이 틈 너머로 출구가 보이게 해 줘.",
+ "source": "lauren",
+ "added": "2026-12-13",
+ "related": [
+  "visual-weenie"
+ ],
+ "anim": {
+  "preset": "sightline",
+  "params": {},
+  "without": {
+   "caption": "벽에 막혀 출구가 안 보인다"
+  },
+  "with": {
+   "open": true,
+   "caption": "틈 너머로 출구가 보인다"
   }
+ }
 }

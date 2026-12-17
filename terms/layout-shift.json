@@ -1,27 +1,27 @@
 {
-  "id": "layout-shift",
-  "term": "Layout shift (CLS)",
-  "ko": "레이아웃 시프트",
-  "field": "frontend-ux",
-  "summary": "페이지 로딩 중 요소가 밀려 화면 배치가 바뀌는 현상. 측정 지표는 CLS(Cumulative Layout Shift)다.",
-  "without": "늦게 로드된 광고가 본문을 밀어내 누르려던 버튼 자리에 다른 링크가 온다. 읽던 위치도 바뀐다.",
-  "with": "이미지 비율과 광고 슬롯 높이를 미리 확보한다. 콘텐츠가 늦게 로드돼도 버튼과 문단 위치가 유지된다.",
-  "prompt": "이 기사 페이지의 Layout shift (CLS)를 줄이게 이미지 비율을 미리 잡고 광고 슬롯 높이를 예약해 줘.",
-  "source": "가붕이",
-  "added": "2026-12-04",
-  "related": [
-    "perceived-latency",
-    "affordance"
-  ],
-  "anim": {
-    "preset": "layout-shift",
-    "without": {
-      "reserve": false,
-      "caption": "이미지가 뜨면서 담기 버튼이 밀린다"
-    },
-    "with": {
-      "reserve": true,
-      "caption": "이미지 자리를 비워 둬 버튼이 그대로 있다"
-    }
+ "id": "layout-shift",
+ "term": "Layout shift (CLS)",
+ "ko": "레이아웃 시프트",
+ "field": "frontend-ux",
+ "summary": "페이지가 로딩되는 중에 요소가 밀리면서 화면 배치가 바뀌는 현상이에요. 재는 지표는 CLS(Cumulative Layout Shift)고요.",
+ "without": "늦게 뜬 광고가 본문을 밀어내서 누르려던 버튼 자리에 다른 링크가 와요. 읽던 위치도 휙 바뀌고요.",
+ "with": "이미지 비율과 광고 슬롯 높이를 미리 잡아 둬요. 콘텐츠가 늦게 와도 버튼과 문단이 제자리에 있어요.",
+ "prompt": "이 기사 페이지의 Layout shift (CLS)를 줄이게 이미지 비율을 미리 잡고 광고 슬롯 높이를 예약해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-04",
+ "related": [
+  "perceived-latency",
+  "affordance"
+ ],
+ "anim": {
+  "preset": "layout-shift",
+  "without": {
+   "reserve": false,
+   "caption": "이미지가 뜨면서 담기 버튼이 밀린다"
+  },
+  "with": {
+   "reserve": true,
+   "caption": "이미지 자리를 비워 둬 버튼이 그대로 있다"
   }
+ }
 }

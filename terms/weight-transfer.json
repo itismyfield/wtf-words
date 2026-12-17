@@ -1,28 +1,28 @@
 {
-  "id": "weight-transfer",
-  "term": "Weight transfer",
-  "ko": "무게 이동",
-  "field": "game-direction",
-  "summary": "걷기·방향 전환·공격 같은 동작에서 몸의 무게중심이 한 발에서 다른 발로 옮겨 가는 과정을 그리는 애니메이션 원칙. 발을 떼기 전에 골반이 디딜 발 위로 먼저 넘어간다.",
-  "without": "발을 옆으로 옮기는 동안 골반이 두 발 사이에 그대로 떠 있다. 디딘 발 밖에 무게가 있는데도 쓰러지지 않아 캐릭터가 가볍고 미끄러져 보인다.",
-  "with": "발을 떼기 전에 골반이 디딘 발 위로 넘어가며 살짝 내려앉는다. 새 발이 닿은 뒤 무게가 다시 가운데로 옮겨 가서 몸무게가 느껴진다.",
-  "prompt": "옆걸음 모션에 Weight transfer를 넣어 발을 떼기 전에 골반이 디딘 발 위로 옮겨 가고, 착지 뒤에 무게가 두 발 사이로 돌아오게 해 줘.",
-  "source": "lauren",
-  "added": "2026-12-13",
-  "related": [
-    "anticipation",
-    "follow-through",
-    "active-ragdoll"
-  ],
-  "anim": {
-    "preset": "weight",
-    "params": {},
-    "without": {
-      "caption": "무게는 그대로 두고 발만 옮긴다"
-    },
-    "with": {
-      "caption": "무게를 먼저 옮기고 발을 뗀다",
-      "weight": true
-    }
+ "id": "weight-transfer",
+ "term": "Weight transfer",
+ "ko": "무게 이동",
+ "field": "game-direction",
+ "summary": "걷기·방향 전환·공격 같은 동작에서 무게중심이 한 발에서 다른 발로 옮겨 가는 과정을 그리는 애니메이션 원칙이에요. 발을 떼기 전에 골반이 디딜 발 위로 먼저 넘어가요.",
+ "without": "발을 옆으로 옮기는 동안 골반이 두 발 사이에 그대로 떠 있어요. 무게가 디딘 발 밖에 있는데도 안 쓰러지니 캐릭터가 가볍고 미끄러져 보이죠.",
+ "with": "발을 떼기 전에 골반이 디딘 발 위로 넘어가며 살짝 내려앉아요. 새 발이 닿으면 무게가 다시 가운데로 옮겨 가서 몸무게가 느껴져요.",
+ "prompt": "옆걸음 모션에 Weight transfer를 넣어 발을 떼기 전에 골반이 디딘 발 위로 옮겨 가고, 착지 뒤에 무게가 두 발 사이로 돌아오게 해 줘.",
+ "source": "lauren",
+ "added": "2026-12-13",
+ "related": [
+  "anticipation",
+  "follow-through",
+  "active-ragdoll"
+ ],
+ "anim": {
+  "preset": "weight",
+  "params": {},
+  "without": {
+   "caption": "무게는 그대로 두고 발만 옮긴다"
+  },
+  "with": {
+   "caption": "무게를 먼저 옮기고 발을 뗀다",
+   "weight": true
   }
+ }
 }
