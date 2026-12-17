@@ -25,8 +25,22 @@ import {
 } from "../illustrations.js";
 
 export const P = {};
-import { landscape, ledge, bot, chest, drone } from "./game.js";
-
+import {
+  landscape,
+  ledge,
+  bot,
+  chest,
+  drone,
+  gdInk,
+  gdPaper,
+  gdRed,
+  gdSea,
+  gdPlan,
+  gdWall,
+  gdRoute,
+  gdPawn,
+  gdNote
+} from "./game.js";
 function car(x, y, a, color) {
   local(
     x,
@@ -46,19 +60,37 @@ function car(x, y, a, color) {
 P.catchup = [
   4.18,
   (t, on) => {
-    const lead = 84 + 68 * t;
-    const gap = 30 + 34 * t - (on ? 43 * Math.max(0, t - 1.18) : 0);
-    box(0, 0, 480, 300, "#333936");
-    for (const y of [57, 231]) for (let i = -1; i < 22; i++) box(i * 25 - ((t * 30) % 25), y, 23, 9, i % 2 ? muted : orange);
-    c.setLineDash([26, 18]);
-    path([0, 149, 480, 149], grey, 3);
-    c.setLineDash([]);
-    for (let i = 0; i < 2; i++) for (let j = 0; j < 14; j++) box(452 + i * 12, 66 + j * 12, 12, 12, (i + j) % 2 ? ink : paper);
-    car(lead, 105, 0, paper);
-    car(lead - gap, 191, 0, orange);
-    path([lead - gap, 165, lead - gap, 148, lead, 148, lead, 130], light, 3);
-    pill(Math.round(gap) + " m", lead - gap / 2, 148, ink, light, 17);
-    text(on && t > 1.2 ? "후발 차량 가속" : "두 차량 속도 유지", 240, 271, 21, paper);
+    const time = Math.min(t, 4.64),
+      lead = 91 + 66 * time;
+    const gap = 30 + 34 * time - (on ? 43 * Math.max(0, time - 1.18) : 0);
+    const tail = lead - gap;
+    gdPlan();
+    for (const y of [40, 225]) gdWall(34, y, 412, 13);
+    for (let i = 0; i < 2; i++)
+      for (let j = 0; j < 15; j++) box(411 + 11 * i, 59 + 11 * j, 11, 11, (i + j) % 2 ? gdInk : gdPaper);
+    for (const y of [97, 189]) {
+      c.setLineDash([5, 6]);
+      path([35, y, 408, y], "#43687e77", 1.5);
+      c.setLineDash([]);
+      for (let x = 47; x < 400; x += 40) path([x - 5, y - 6, x + 1, y, x - 5, y + 6], "#53778666", 2);
+    }
+    path([tail, 160, tail, 139, lead, 139, lead, 115], gdInk, 1.6);
+    for (const x of [tail, lead]) oval(x, 139, 3.3, 3.3, gdInk);
+    const labelX = (lead + tail) / 2;
+    box(labelX - 36, 125, 72, 28, gdPaper, 4);
+    gdNote(Math.round(gap) + " m", labelX, 140);
+    for (const [x, y, red] of [
+      [lead, 97, true],
+      [tail, 189, false]
+    ]) {
+      const color = red ? gdRed : gdSea;
+      if (x > 51) gdRoute(30, y, x - 16, color);
+      if (x < 355) gdRoute(x + 28, y, Math.min(404, x + 80), color);
+      if (!red && on && time > 1.18)
+        for (const dy of [-12, 0, 12]) path([x - 68 + dy, y + dy, x - 30, y + dy], color, 2.7);
+      gdPawn(x, y + 12, red);
+    }
+    gdNote(on && time > 1.18 ? "후발 가속" : "속도 유지", 240, 268, on && time > 1.18 ? gdSea : gdInk);
     return "선두와 거리";
   }
 ];
@@ -307,21 +339,60 @@ P.sink = [
 P.pity = [
   4.51,
   (t, on, p) => {
-    grid();
     const n = Math.min(90, Math.floor(50 + 40 * ease(t, 0.35, 4.31)));
     const win = on && n >= p.hard;
-    text(n + "회", 99, 60, 38, paper);
-    chest(384, 90, win ? 3 : 1);
-    for (let i = 51; i <= 90; i++) {
-      const h = on && i >= p.soft ? 9 + (i - p.soft) * 4.9 : 9;
-      box(39 + (i - 51) * 10, 227 - h, 7, h, i <= n ? orange : grey);
+    gdPlan();
+    gdWall(36, 39, 252, 12);
+    gdWall(36, 226, 252, 12);
+    gdWall(317, 39, 127, 12);
+    gdWall(317, 226, 127, 12);
+    const position = (i) => {
+      const row = Math.floor((i - 50) / 10),
+        col = (i - 50) % 10;
+      return [46 + (row % 2 ? col : 9 - col) * 25, 82 + row * 40];
+    };
+    for (let i = 50; i < 90; i++) {
+      const [x, y] = position(i),
+        next = i === 89 ? [305, 202] : position(i + 1);
+      path([x, y, ...next], i < n ? gdSea : "#96a6a5", 2);
+      const bonus = on && i >= p.soft;
+      const r = bonus ? 5 + (i - p.soft) * 0.28 : 5;
+      oval(x, y, r + 1.6, r + 1.6, bonus ? gdRed : gdInk);
+      oval(x, y, r, r, i >= n ? gdPaper : bonus ? "#ffa265" : "#5cc2b2");
     }
-    path([39, 233, 436, 233], muted, 2);
-    text("51", 48, 260, 19, muted);
-    text("70회", 230, 260, 19, paper);
-    text("90회", 418, 260, 19, light);
-    if (win) pill("확정", 240, 67, ink, orange, 24);
-    else text("당첨 확률", 115, 163, 22, paper);
+    gdRoute(216, 102, 97);
+    gdRoute(97, 142, 216);
+    gdRoute(216, 182, 97);
+    gdRoute(292, 146, 333, win ? gdRed : gdInk);
+    const [x, y] = n < 90 ? position(n) : [305, 194];
+    gdPawn(x, y + 10, false, 0.78);
+    local(386, 153, () => {
+      if (win) {
+        star(0, -17, 64, "#ffb94688", 12);
+        for (let i = 0; i < 9; i++) local(0, -17, () => path([0, -52, 0, -64], gdRed, 2.5), (i * tau) / 9);
+      }
+      oval(4, 25, 42, 10, "#233f5933");
+      box(-37, -7, 74, 35, gdInk, 5);
+      box(-34, -5, 68, 29, "#bb5635", 3);
+      for (const a of [-26, 18]) box(a, -5, 8, 29, "#ffba55");
+      const lift = win ? 35 : 0;
+      box(-37, -32 - lift, 74, 28, gdInk, 6);
+      box(-34, -29 - lift, 68, 21, gdRed, 4);
+      for (const a of [-26, 18]) box(a, -29 - lift, 8, 21, "#ffbf57");
+      box(-34, -26 - lift, 68, 4, "#ffdc87");
+      box(-10, -12, 20, 21, gdInk, 3);
+      box(-7, -9, 14, 15, "#ffcf61", 2);
+      oval(0, -2, 3, 4, gdInk);
+      if (win) {
+        path([-23, -36, -12, -47, 12, -47, 23, -36, 0, -11, -23, -36], gdInk, 6);
+        path([-23, -36, -12, -47, 12, -47, 23, -36, 0, -11], "#ffc239");
+        path([-23, -36, 0, -36, 0, -11], gdRed);
+        path([-12, -47, 1, -47, -7, -36, -23, -36], gdPaper);
+        star(20, -49, 13, gdPaper);
+      }
+    });
+    gdNote(n + "회", 151, 268);
+    gdNote(win ? "확정 보상" : on && n >= p.soft ? "확률 상승" : "미당첨", 384, 268, win ? gdRed : gdInk);
     return win ? "보상 획득" : "미당첨";
   }
 ];
