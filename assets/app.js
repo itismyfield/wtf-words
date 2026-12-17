@@ -46,8 +46,7 @@ import * as viz from "./viz.js";
   }
   function focusSelectorOf(el, root) {
     if (!el || !root || !root.contains(el)) return null;
-    if (el.classList.contains("face-front")) return ".face-front";
-    if (el.classList.contains("back-flip")) return ".back-flip";
+    if (el.classList.contains("face-flip")) return el.closest(".face-back") ? ".face-back .face-flip" : ".face-front .face-flip";
     for (const attr of ["data-cf", "data-dir", "data-qf", "data-kind", "data-pick", "data-act"]) {
       if (el.hasAttribute(attr)) {
         const val = el.getAttribute(attr);
@@ -441,12 +440,13 @@ import * as viz from "./viz.js";
       const backHead = c.dir === "term"
         ? '<p class="k">' + esc(t.term) + (t.ko ? " · " + esc(t.ko) : "") + '</p><p class="def">' + esc(t.summary) + "</p>"
         : '<p class="k">' + esc(f.ko) + '</p><p class="big back-term">' + esc(t.term) + (t.ko ? "<small>" + esc(t.ko) + "</small>" : "") + "</p>";
+      const flipped = String(fc.flipped);
       stage =
         '<div class="flash"><div class="flash-card' + (fc.flipped ? " is-flipped" : "") + '">' +
-        '<div class="face face-front" data-act="flip" role="button" tabindex="0" aria-label="카드 뒤집기" aria-pressed="' + fc.flipped + '"' + (fc.flipped ? " inert" : "") + '><div class="face-pad">' + front + "</div></div>" +
-        '<div class="face face-back"' + (fc.flipped ? "" : " inert") + '><div class="face-pad"><div class="back-flip" data-act="flip" role="button" tabindex="0" aria-label="카드 뒤집기" aria-pressed="' + fc.flipped + '">' + backHead + '</div><p class="more"><a href="#' + esc(t.id) + '">자세히 보기 →</a></p></div><div class="card-viz"></div></div>' +
+        '<div class="face face-front"' + (fc.flipped ? " inert" : "") + '><button type="button" class="face-pad face-flip" data-act="flip" aria-pressed="' + flipped + '">' + front + "</button></div>" +
+        '<div class="face face-back"' + (fc.flipped ? "" : " inert") + '><button type="button" class="face-pad face-flip" data-act="flip" aria-pressed="' + flipped + '">' + backHead + '</button><p class="more"><a href="#' + esc(t.id) + '">자세히 보기 →</a></p><div class="card-viz"></div></div>' +
         "</div></div>" +
-        '<div class="actions"><button type="button" class="btn" data-act="again">← 다시</button><button type="button" class="btn" data-act="flip">뒤집기</button><button type="button" class="btn known" data-act="known">알아요 →</button></div>';
+        '<div class="actions"><button type="button" class="btn" data-act="again">← 다시</button><button type="button" class="btn" data-act="flip" aria-pressed="' + flipped + '">뒤집기</button><button type="button" class="btn known" data-act="known">알아요 →</button></div>';
     }
     const pct = total ? Math.round(100 * Math.min(fc.i, total) / total) : 0;
     cardsEl.innerHTML =
@@ -464,32 +464,25 @@ import * as viz from "./viz.js";
     if (focusTargets) restoreFocus(cardsEl, focusTargets);
     else if (prev) restoreFocus(cardsEl, prev);
   }
-  cardsEl.addEventListener("keydown", (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key !== " " && e.key !== "Enter") return;
-    if (e.target.matches && e.target.matches('[data-act="flip"][role="button"]')) {
-      e.preventDefault();
-      cardsAct("flip");
-    }
-  });
   async function cardsAct(act, focusTargets) {
     const c = store.cards, id = fcAt(fc.i);
     if (act === "flip" && id) {
       fc.flipped = !fc.flipped;
       const el = $(".flash-card", cardsEl);
       if (el) {
-        const active = document.activeElement;
-        const front = $(".face-front", el);
-        const back = $(".face-back", el);
-        const backFlip = $(".back-flip", el);
-        const moveToBack = fc.flipped && front && front.contains(active);
-        const moveToFront = !fc.flipped && back && back.contains(active);
         el.classList.toggle("is-flipped", fc.flipped);
-        if (front) { front.toggleAttribute("inert", fc.flipped); front.setAttribute("aria-pressed", String(fc.flipped)); }
-        if (back) back.toggleAttribute("inert", !fc.flipped);
-        if (backFlip) backFlip.setAttribute("aria-pressed", String(fc.flipped));
-        if (moveToBack && backFlip) focusEl(backFlip, { preventScroll: false });
-        else if (moveToFront && front) focusEl(front, { preventScroll: false });
+        const frontFace = $(".face-front", el);
+        const backFace = $(".face-back", el);
+        const hiding = fc.flipped ? frontFace : backFace;
+        const showing = fc.flipped ? backFace : frontFace;
+        const moveFocus = hiding && hiding.contains(document.activeElement);
+        if (frontFace) frontFace.inert = fc.flipped;
+        if (backFace) backFace.inert = !fc.flipped;
+        cardsEl.querySelectorAll('[data-act="flip"]').forEach((b) => b.setAttribute("aria-pressed", String(fc.flipped)));
+        if (moveFocus) {
+          const nextBtn = showing && $('[data-act="flip"]', showing);
+          if (nextBtn) nextBtn.focus();
+        }
       }
       return;
     }
@@ -503,9 +496,9 @@ import * as viz from "./viz.js";
       save(); fc.i += 1; fc.flipped = false;
       fc.busy = true;
       try { await fcEnsure(fc.i + 1); } finally { fc.busy = false; }
-      renderCards([".face-front", '.done [data-act="restart"]', ".done h2", "h1"]); return;
+      renderCards([".face-front .face-flip", '.done [data-act="restart"]', ".done h2", "h1"]); return;
     }
-    if (act === "restart") { cardsStart(focusTargets || [".face-front", '.study-bar [data-act="restart"]', "h1"]); return; }
+    if (act === "restart") { cardsStart(focusTargets || [".face-front .face-flip", '.study-bar [data-act="restart"]', "h1"]); return; }
     if (act === "reset") { known.clear(); again.clear(); c.kf = {}; save(); cardsStart(focusTargets || '[data-act="reset"]'); }
   }
 
@@ -695,7 +688,7 @@ import * as viz from "./viz.js";
     else if (d.act === "qnext") { qz.i += 1; qz.picked = -1; renderQuiz(['.opt[data-pick="0"]', '.done [data-act="qstart"]', "h1"]); }
     else if (d.act === "qhome") { qz.running = false; renderQuiz(['[data-act="qstart"]', "h1"]); }
     else if (e.target.closest("a")) return;
-    else if (d.act === "restart") cardsAct("restart", el.closest(".study-bar") ? '.study-bar [data-act="restart"]' : [".face-front", '.study-bar [data-act="restart"]', "h1"]);
+    else if (d.act === "restart") cardsAct("restart", el.closest(".study-bar") ? '.study-bar [data-act="restart"]' : [".face-front .face-flip", '.study-bar [data-act="restart"]', "h1"]);
     else cardsAct(d.act);
   });
   let qTimer = 0;
