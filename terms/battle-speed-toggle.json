@@ -1,0 +1,26 @@
+{
+ "id": "battle-speed-toggle",
+ "term": "Battle speed toggle",
+ "ko": "전투 배속 전환",
+ "field": "game-ux",
+ "summary": "전투 중에 버튼을 눌러 진행 속도를 바꾸는 거예요. 2배속이면 적도 두 배로 빨리 공격하고 스킬을 다시 쓰기까지 걸리는 시간도 절반으로 줄어요.",
+ "without": "이미 여러 번 지나온 길인데도 약한 적을 만날 때마다 전투가 끝날 때까지 꼬박 기다려요.",
+ "with": "2배속을 켜면 평소 두 번 칠 시간에 네 번을 쳐요. 보스 앞에선 다시 1배속으로 돌려서 피할 틈을 벌고요.",
+ "prompt": "Battle speed toggle을 넣어서 버튼을 누를 때마다 전투 전체가 1배속과 2배속을 오가게 해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "auto-skill-toggle",
+  "telegraphing"
+ ],
+ "anim": {
+  "preset": "battleSpeed",
+  "params": {},
+  "without": {
+   "caption": "같은 시간에 두 번 때려요"
+  },
+  "with": {
+   "caption": "2배속으로 네 번 때려요"
+  }
+ }
+}
