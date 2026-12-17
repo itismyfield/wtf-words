@@ -732,3 +732,4 @@ P.battleSpeed = [
     return `공격 ${count}회`;
   }
 ];
+P.sightline = [2.4, sightline];

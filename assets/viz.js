@@ -14,21 +14,43 @@ import {
   clamp,
   tau
 } from "./illustrations.js";
-import { P as game, sightline } from "./scenes/game.js";
-import { P as film, filmSound } from "./scenes/film.js";
-import { P as world } from "./scenes/world.js";
-import { P as motion, duckAmount, gdirWeight, gdirOcclusion, gdirSilhouette } from "./scenes/motion.js";
-import { P as ui, feShop } from "./scenes/interface.js";
-import { P as systems } from "./scenes/systems.js";
-import { P as ideas } from "./scenes/ideas.js";
-import { P as art } from "./scenes/art.js";
 
-const P = { ...game, ...film, ...world, ...motion, ...ui, ...systems, ...ideas, ...art };
-P.sightline = [2.4, sightline];
-P.weight = [2.32, gdirWeight];
-P.silhouette = [3.2, gdirSilhouette];
-P.occlusion = [2.6, gdirOcclusion];
-P["layout-shift"] = [3.18, feShop];
+let sceneFiles = {};
+const loadedScenes = new Map();
+const pendingScenes = new Map();
+
+export function configure(sceneMap) {
+  sceneFiles = sceneMap || {};
+}
+
+function sceneFile(name) {
+  return Object.prototype.hasOwnProperty.call(sceneFiles, name) ? sceneFiles[name] : "";
+}
+
+function getPreset(name) {
+  const file = sceneFile(name);
+  return file ? loadedScenes.get(file)?.P?.[name] : undefined;
+}
+
+function loadSceneFile(file) {
+  if (!file) return Promise.resolve(null);
+  if (loadedScenes.has(file)) return Promise.resolve(loadedScenes.get(file));
+  if (!pendingScenes.has(file)) {
+    const p = import("./scenes/" + file).then(
+      (mod) => {
+        loadedScenes.set(file, mod);
+        pendingScenes.delete(file);
+        return mod;
+      },
+      (err) => {
+        pendingScenes.delete(file);
+        throw err;
+      }
+    );
+    pendingScenes.set(file, p);
+  }
+  return pendingScenes.get(file);
+}
 
 function depthDiagram(t, on) {
   grid();
@@ -55,8 +77,16 @@ function depthDiagram(t, on) {
 
 let audio;
 const audible = new Set(["duck", "occlusion", "voices", "confirm", "impact", "j-cut", "smash-cut"]);
-function soundtrack(name, on) {
-  if (name === "j-cut" || name === "smash-cut") return filmSound(audio, name, on);
+async function soundtrack(name, on) {
+  if (name === "j-cut" || name === "smash-cut") {
+    const mod = await loadSceneFile(sceneFile(name) || "film.js");
+    return mod.filmSound(audio, name, on);
+  }
+  let duck;
+  if (name === "duck") {
+    const mod = await loadSceneFile(sceneFile(name) || "motion.js");
+    duck = mod.duckAmount;
+  }
   const buffer = makeMusic(audio),
     data = buffer.getChannelData(0);
   let low = 0;
@@ -76,7 +106,7 @@ function soundtrack(name, on) {
         name === "impact" ? note(2.24 + (on ? 0 : 4 / 9), 137) : on * (note(1.647, 733) + note(2.914, 733) + note(4.18, 733));
     } else {
       const chime = note(1.2, 880) + note(1.55, 1175) + note(2.26, 880) + note(2.61, 1175);
-      if (name === "duck") data[i] = data[i] * 10 ** ((-8 * on * duckAmount(t)) / 20) + chime * 0.55;
+      if (name === "duck") data[i] = data[i] * 10 ** ((-8 * on * duck(t)) / 20) + chime * 0.55;
       else {
         const replace = on && t >= 1.2 && t < 3.2;
         data[i] =
@@ -219,7 +249,8 @@ function controls(root, player, audibleScene) {
 export function mount(host, anim, options = {}) {
   const name = anim.preset;
   const depth = name === "zfight";
-  const [key, draw] = depth ? [2.4, depthDiagram] : P[name];
+  const initial = depth ? [2.4, depthDiagram] : getPreset(name);
+  let drawFn = initial ? initial[1] : null;
   const root = document.createElement("div");
   root.className = "viz";
   root.dataset.scene = name;
@@ -244,18 +275,20 @@ export function mount(host, anim, options = {}) {
     return { ctx, params, badge: pane.querySelector(".pane-st") };
   });
   let source,
+    audioSeq = 0,
     loaded = false;
   const buffers = [];
   const player = {
-    key,
+    key: initial ? initial[0] : 0,
     channel: -1,
     visible: false,
     reset() {
       player.running = !globalPaused;
-      player.time = globalPaused ? key : 0;
+      player.time = globalPaused ? player.key : 0;
       schedule(player);
     },
     syncAudio(active) {
+      const seq = ++audioSeq;
       if (source) {
         source.stop();
         source.disconnect();
@@ -263,11 +296,24 @@ export function mount(host, anim, options = {}) {
       }
       const i = player.channel;
       if (i < 0 || !active) return;
-      source = audio.createBufferSource();
-      source.buffer = buffers[i] ??= soundtrack(name, i);
-      source.loop = true;
-      source.connect(audio.destination);
-      source.start(0, player.time % 5);
+      const start = (buffer) => {
+        if (seq !== audioSeq || !players.has(root) || player.channel !== i || !player.visible || document.hidden || !player.running) return;
+        source = audio.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        source.connect(audio.destination);
+        source.start(0, player.time % 5);
+      };
+      if (buffers[i]) {
+        start(buffers[i]);
+      } else {
+        soundtrack(name, i)
+          .then((buffer) => {
+            buffers[i] = buffer;
+            start(buffer);
+          })
+          .catch((err) => console.error(err));
+      }
     },
     draw() {
       if (depth && !loaded) {
@@ -279,6 +325,24 @@ export function mount(host, anim, options = {}) {
             if (player.visible) player.draw();
           })
           .catch((err) => console.warn("3D 대신 깊이 비교 모식도를 표시합니다.", err));
+      } else if (!depth && !drawFn && !loaded) {
+        const file = sceneFile(name);
+        if (file) {
+          loaded = true;
+          loadSceneFile(file)
+            .then((mod) => {
+              if (!players.has(root)) return;
+              const preset = mod?.P?.[name];
+              if (!preset) return;
+              [player.key, drawFn] = preset;
+              if (globalPaused && !player.running && player.time === 0) player.time = player.key;
+              if (player.visible) player.draw();
+            })
+            .catch((err) => {
+              loaded = false;
+              console.error(err);
+            });
+        }
       }
       const t = player.time;
       for (const [i, pane] of panels.entries()) {
@@ -292,7 +356,7 @@ export function mount(host, anim, options = {}) {
         ctx.save();
         ctx.fillStyle = ink;
         ctx.fillRect(0, 0, 480, 300);
-        const status = scene ? scene.draw(ctx, t) : draw(t, i, params);
+        const status = scene ? scene.draw(ctx, t) : drawFn ? drawFn(t, i, params) : undefined;
         ctx.restore();
         const label = !player.running ? "일시정지" : t < 0.36 ? "대기" : t > 4.78 ? "완료" : status || "재생 중";
         if (badge.textContent !== label) badge.textContent = label;

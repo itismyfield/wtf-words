@@ -477,3 +477,4 @@ P.throttle = [
     return n ? runs + "회 실행" : "대기";
   }
 ];
+P["layout-shift"] = [3.18, feShop];
