@@ -5,42 +5,42 @@ import {
   orange,
   light,
   muted,
-  grey,
-  clamp,
   ease,
   box,
   path,
   text,
   ring,
-  pill,
-  meter,
-  arrow,
-  grid,
   check,
-  cross,
-  badge,
-  dial
+  cross
 } from "../illustrations.js";
 
 export const P = {};
 
+function miscDiscussion(t, question, reply, width = 314) {
+  miscMeeting(t, t < 0.82 ? 1 : t < 1.96 ? -1 : 0);
+  miscSpeech(true, 14, width, question);
+  miscSpeech(false, 76, 322, reply, ease(t, 0.82, 1.12));
+}
+function miscNote(t, draw) {
+  c.save();
+  c.globalAlpha = ease(t, 1.75, 2.05);
+  box(112, 137, 256, 66, ink, 14);
+  draw();
+  c.restore();
+}
 P.timebox = [
-  3.86,
+  4.2,
   (t, on, p) => {
-    grid();
-    const minute = Math.min(60, Math.floor(t * 14));
-    let used = 0;
-    dial(117, 140, 82, minute / 60);
-    pill(minute + "분", 116, 255);
-    for (const [i, [label, duration]] of p.segs.entries()) {
-      const n = Math.min(duration, Math.max(0, minute - used));
-      const y = 53 + i * 84;
-      text(label, 303, y, 20, paper);
-      text(n + "분", 420, y, 20, light);
-      meter(234, y + 26, 211, n / 60, i === 1 ? orange : muted);
-      used += duration;
-    }
-    return "회의 60분";
+    miscDiscussion(t, "버튼 모서리는 둥글게 할까요?", on ? "5분만 쓰고 데이터 모델을 보죠." : "반경을 몇 픽셀로 할까요?");
+    const minute = Math.round(60 * ease(t, 1.75, 4.1));
+    miscNote(t, () => {
+      const style = Math.min(minute, p.segs[0][1]);
+      text("버튼 모서리", 190, 156, 18, paper);
+      text(style + "분", 311, 156, 19, on ? paper : light);
+      text("데이터 모델", 190, 183, 18, paper);
+      text(Math.min(minute - style, p.segs[1][1]) + "분", 311, 183, 19, on ? light : paper);
+    });
+    return minute + "분 / 60분";
   }
 ];
 function miscMeeting(t, speaking, nod = 0) {
@@ -102,52 +102,41 @@ P.lead = [
 P.fence = [
   3.65,
   (t, on) => {
-    grid();
-    box(39, 41, 133, 157, paper, 11);
-    box(39, 41, 133, 44, orange, 10);
-    text("2월", 105, 64, 23, ink);
-    text("29", 105, 136, 55, ink);
-    const change = t > 1.04;
-    if (change && on) pill("기록 · 윤년 중복 방지", 322, 56, ink, orange, 19);
-    box(211, 98, 224, 61, ink, 10);
-    text("날짜 검사", 325, 129, 24, paper);
-    if (change && !on) path([239, 131, 411, 131], orange, 4);
-    if (t > 2.04) {
-      pill("청구  1회", 150, 242);
-      if (!on && t > 2.87) pill("중복 청구", 337, 242, ink, orange);
-      if (on) check(309, 243);
-    }
-    return change ? (on ? "검사 유지" : "검사 삭제") : "변경 전";
+    miscDiscussion(t, "이 날짜 검사는 지워도 될까요?", on ? "기록을 보니 중복 청구를 막네요." : "쓸모없어 보이니 지우죠.");
+    const duplicate = !on && t > 2.85;
+    miscNote(t, () => {
+      box(126, 146, 53, 48, paper, 6);
+      box(126, 146, 53, 19, orange, 5);
+      text("2월", 152, 156, 14, ink);
+      text("29", 152, 180, 22, ink);
+      text(on ? "검사 유지" : "검사 삭제", 265, 157, 17, paper);
+      text(duplicate ? "중복 청구  2회" : "청구  1회", 265, 183, 20, duplicate ? orange : light);
+      if (duplicate) cross(344, 178);
+      else if (t > 2.85) check(344, 178, light);
+    });
+    return t < 1.75 ? "코드 검토" : "윤년 2월 29일";
   }
 ];
 P.partition = [
   4.17,
-  (t, on) => {
-    grid();
-    const labels = on ? ["신규", "기존", "휴면"] : ["신규", "모바일", "VIP"];
-    const groups = on
-      ? [
-          [0, 1],
-          [2, 3],
-          [4, 5]
-        ]
-      : [[0, 1], [1, 2, 4], [5]];
-    const n = Math.min(6, Math.floor(t * 1.77));
-    for (let i = 0; i < 6; i++) {
-      const count = groups.filter((g) => g.includes(i)).length;
-      const x = 65 + i * 70;
-      badge(x, 47, String.fromCharCode(65 + i), i < n && count !== 1);
-      if (i < n) text(count + "회", x, 87, 19, count === 1 ? muted : light);
-    }
+  (t, on, p) => {
+    miscMeeting(t, t < 0.85 ? 1 : 0);
+    miscSpeech(true, 14, 306, "고객 여섯 명을 나눠 볼까요?");
+    const groups = on ? ["AB", "CD", "EF"] : ["AB", "BCE", "F"];
+    const n = Math.max(0, Math.min(6, Math.floor((t - 0.5) * 2)));
     for (const [j, group] of groups.entries()) {
-      const x = 92 + j * 148;
-      box(x - 66, 112, 132, 112, ink, 9);
-      text(labels[j], x, 140, 21, paper);
-      group.forEach((i, k) => {
-        if (i < n) badge(x + (k - (group.length - 1) / 2) * 41, 187, String.fromCharCode(65 + i), !on && i === 1);
+      const x = 138 + j * 102;
+      box(x - 48, 79, 96, 59, paper, 9);
+      text(p.parts[j][0], x, 95, 17, ink);
+      [...group].forEach((id, k) => {
+        if (id.charCodeAt(0) - 65 >= n) return;
+        const u = x + (k - (group.length - 1) / 2) * 29;
+        box(u - 12, 108, 24, 24, !on && id === "B" ? orange : "#446d69", 6);
+        text(id, u, 121, 17, !on && id === "B" ? ink : paper);
       });
     }
-    text(n < 6 ? "고객 분류 중" : on ? "6명 모두 한 번씩" : "B 중복  ·  D 누락", 240, 262, 23, light);
+    box(112, 149, 256, 49, ink, 12);
+    text(n < 6 ? "A   B   C   D   E   F" : on ? "6명 모두 한 번씩" : "B 중복  ·  D 누락", 240, 174, 20, light);
     return "고객 " + n + " / 6";
   }
 ];
@@ -171,16 +160,17 @@ P.premortem = [
 P.vacuous = [
   3.73,
   (t, on) => {
-    grid();
-    text("모든 작업이 1초 안에 끝났나?", 240, 48, 24, paper);
-    for (let i = 0; i < 6; i++) {
-      const x = 49 + i * 66;
-      box(x, 93, 53, 59, ink, 8);
-      if (Math.floor(t * 3) === i) ring(x + 27, 124, 16, orange);
-    }
-    text("검사한 작업  0건", 240, 189, 22, muted);
-    if (t > 2.21) pill(on ? "실패  ·  검사 대상 없음" : "통과  ·  위반 0건", 240, 249, ink, orange, 23);
-    return t > 2.21 ? "검사 종료" : "빈 대기열";
+    miscDiscussion(t, "모든 작업이 1초 안에 끝났나요?", on ? "잠깐, 검사할 작업이 없잖아요." : "1초를 넘긴 작업이 없네요.");
+    const done = t > 2.55;
+    miscNote(t, () => {
+      text("검사한 작업  0건", 240, 156, 18, paper);
+      text(done ? on ? "테스트 실패" : "테스트 통과" : "판정 중", 240, 183, 20, light);
+      if (done) {
+        if (on) cross(332, 181);
+        else check(332, 181, "#95cdb4");
+      }
+    });
+    return done ? "검사 종료" : "빈 대기열";
   }
 ];
 P.xy = [
@@ -277,75 +267,69 @@ P.steelman = [
 P.goodhart = [
   3.7,
   (t, on) => {
-    grid();
-    box(47, 17, 386, 266, paper, 12);
-    text("할인 계산 테스트", 240, 45, 22, ink);
-    const rows = [
-      ["1만 원 주문", "9천 원"],
-      ["2만 원 주문", "1만 8천 원"],
-      ["3만 원 주문", "2만 7천 원"]
-    ];
-    const passed = rows.filter((_, i) => t > 0.8 + i * 0.5).length;
-    rows.forEach(([input, output], i) => {
-      const y = 83 + i * 38;
-      box(72, y - 16, 336, 32, "#dedfd2", 7);
-      text(input, 143, y, 18, ink);
-      text(output, 290, y, 18, ink);
-      if (i < passed) check(382, y, ink);
+    miscDiscussion(t, "10% 할인 테스트는 통과했나요?", on ? "네, 주문액에 0.9를 곱했어요." : "네, 예시 세 개의 답을 넣었어요.");
+    const fresh = t > 2.85;
+    miscNote(t, () => {
+      text("기존 테스트  3 / 3 통과", 240, 156, 17, paper);
+      text("새 주문 5만 원", 186, 183, 17, paper);
+      text(fresh ? on ? "45,000원" : "0원" : "…", 292, 183, 18, light);
+      if (fresh) {
+        if (on) check(347, 182, light);
+        else cross(347, 182);
+      }
     });
-    const fresh = t > 2.9;
-    box(72, 205, 336, 58, ink, 9);
-    text("새 주문 5만 원", 165, 234, 19, paper);
-    if (fresh) {
-      text(on ? "4만 5천 원" : "0원", 312, 234, 19, orange);
-      if (on) check(382, 234);
-      else cross(382, 234);
-    }
-    return fresh ? (on ? "새 주문 정답" : "새 주문 오답") : "통과 " + passed + "/3";
+    return fresh ? (on ? "새 주문 정답" : "새 주문 오답") : "할인 계산";
   }
 ];
 P.twoway = [
-  1.8,
+  2.8,
   (t, on) => {
-    grid();
-    box(47, 17, 386, 266, paper, 12);
-    text("변경 계획", 240, 45, 22, ink);
-    const rows = [
-      ["문구 수정", "되돌림 가능", 1.2],
-      ["컬럼 삭제", "되돌림 불가", 3.6]
-    ];
-    rows.forEach(([name, tag, full], i) => {
-      const y = 112 + i * 84;
-      box(68, y - 36, 344, 68, "#dedfd2", 9);
-      text(name, 130, y - 14, 20, ink);
-      text(tag, 130, y + 14, 15, grey);
-      const span = on ? full : 3.6;
-      const k = clamp((t - 0.5) / span);
-      meter(206, y - 8, 140, k, i && on ? ink : orange, 12, muted);
-      if (k >= 1) check(382, y - 2);
+    miscDiscussion(t, "두 변경 모두 승인이 필요한가요?", on ? "문구는 되돌릴 수 있으니 고치죠." : "둘 다 승인부터 받으세요.", 340);
+    const approved = t > 4.15;
+    miscNote(t, () => {
+      for (const [i, name] of ["문구 수정", "컬럼 삭제"].entries()) {
+        const done = approved || (on && !i && t > 2.15);
+        const y = 156 + i * 27;
+        text(name, 177, y, 18, paper);
+        text(done ? "완료" : "승인 대기", 282, y, 18, done ? light : paper);
+        if (done) check(342, y, light);
+        else {
+          ring(342, y, 9, muted, 2);
+          path([342, y - 6, 342, y, 347, y + 2], paper, 2);
+        }
+      }
     });
-    const quick = on && t > 1.7;
-    return quick ? "문구 수정 완료" : t > 0.5 ? "검토 중" : "대기";
+    return approved ? "승인 완료" : on && t > 2.15 ? "문구 수정 완료" : "변경 검토";
   }
 ];
 P.pareto = [
-  1.3,
+  3.8,
+  (t, on) => {
+    miscDiscussion(t, "버그 열 종류 중 뭘 먼저 고칠까요?", on ? "크래시가 가장 잦은 두 개요." : "맨 먼저 접수된 두 개요.", 344);
+    const done = +(t > 2.14) + +(t > 3.05);
+    const shares = on ? [50, 30] : [3, 1];
+    const solved = shares.slice(0, done).reduce((sum, share) => sum + share, 0);
+    miscNote(t, () => {
+      text(done ? shares.slice(0, done).join("% + ") + "% 수정" : "버그 10종", 240, 156, 17, paper);
+      text("크래시 " + solved + "% 감소", 240, 183, 22, light);
+    });
+    return (on ? "빈도순" : "접수순") + " · " + done + "/10종";
+  }
+];
+P.yagni = [
+  3.9,
   (t, on, p) => {
-    grid();
-    text("크래시 원인 10종", 240, 36, 21, paper);
-    const raw = [3, 1, 6, 2, 4, 1, 30, 2, 1, 50];
-    const order = p.sorted ? [...raw].sort((a, b) => b - a) : raw;
-    const done = Math.max(0, Math.min(10, Math.floor((t - 0.3) / 0.5)));
-    let solved = 0;
-    for (const [i, v] of order.entries()) {
-      const h = Math.max(4, v * 1.7);
-      if (i < done) solved += v;
-      box(66 + i * 36, 190 - h, 26, h, i < done ? orange : muted, 4);
-    }
-    box(60, 192, 360, 1, light);
-    text("해소 " + solved + "%", 120, 228, 24, paper);
-    meter(210, 222, 210, solved / 100, orange, 12, "#141917");
-    text("고친 것 " + done + "/10", 240, 266, 19, light);
-    return done ? "크래시 " + solved + "% 해소" : "대기";
+    miscDiscussion(t, "로그인 화면 하나만 만들어 주세요.", on ? "네, 요청한 기능만 넣을게요." : "나중을 위해 확장 기능도 넣죠.", 350);
+    const items = p.items.filter((item) => !on || !item.s);
+    miscNote(t, () => {
+      items.forEach((item, i) => {
+        const x = 180 + 120 * (i % 2), y = (items.length === 2 ? 170 : 156) + 27 * Math.floor(i / 2);
+        c.save();
+        c.globalAlpha *= ease(t, 1.85 + i * 0.39, 2.15 + i * 0.39);
+        text(item.t, x, y, 17, item.s ? orange : paper);
+        c.restore();
+      });
+    });
+    return t < 1.75 ? "요구사항" : "구현 항목 " + items.length + "개";
   }
 ];

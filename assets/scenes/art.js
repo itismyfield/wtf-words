@@ -1,4 +1,4 @@
-import { c, ink, paper, orange, light, muted, panel, grey, clamp, mix, ease, box, oval, path, text, pill, grid, shade } from "../illustrations.js";
+import { c, ink, paper, orange, light, clamp, mix, ease, box, oval, path, text, shade } from "../illustrations.js";
 
 export const P = {};
 
@@ -1465,22 +1465,6 @@ P.macrovar = [
   }
 ];
 
-const linelessSkin = "#f1c7a4",
-  linelessShadow = "#b8705c",
-  linelessHair = "#3b2a26";
-function linelessSoft(x, y, r, sx, sy, color, alpha) {
-  if (alpha <= 0) return;
-  c.save();
-  c.translate(x, y);
-  c.scale(sx, sy);
-  const g = c.createRadialGradient(0, 0, 0, 0, 0, r);
-  g.addColorStop(0, color);
-  g.addColorStop(1, color + "00");
-  c.globalAlpha = Math.min(1, alpha);
-  c.fillStyle = g;
-  c.fillRect(-r, -r, 2 * r, 2 * r);
-  c.restore();
-}
 let artBackdrop, artPortrait;
 function artStudio() {
   artBackdrop ??= screentoneLayer((g) => {
@@ -1662,78 +1646,48 @@ P.lineless = [
   }
 ];
 
-function irisAlmond() {
-  c.beginPath();
-  c.moveTo(118, 152);
-  c.quadraticCurveTo(232, 46, 362, 146);
-  c.quadraticCurveTo(250, 236, 118, 152);
-  c.closePath();
+let irisStudy;
+function irisSkin() {
+  return screentoneLayer((g) => {
+    g.translate(235, 158);
+    g.scale(6.7, 6.7);
+    g.translate(-277, -156);
+    artFace(g, true, 0.45);
+    artLocks(g, true);
+    studyPaint(g, "M258 132Q279 118 299 129Q280 124 259 136Z", "#592b32");
+    studyPaint(g, "M284 169Q293 166 295 160", "#743744", 1.2);
+  });
 }
 P.iris = [
   3.6,
   (t, on) => {
-    grid();
-    oval(240, 150, 210, 128, linelessSkin);
-    linelessSoft(240, 150, 120, 1.4, 0.7, "#d99a80", 0.5);
-    path([126, 74, 230, 40, 340, 70], linelessHair, 9);
-    const base = ease(t, 0.3, 1),
-      grad = ease(t, 1, 1.9),
-      pupil = ease(t, 1.9, 2.5),
-      hi = ease(t, 2.5, 3.1);
+    artStudio();
+    studyDraw(irisStudy ??= irisSkin());
+    const color = ease(t, 0.35, 1), grad = ease(t, 1, 1.9), pupil = ease(t, 1.9, 2.5), hi = ease(t, 2.5, 3.1);
     c.save();
-    irisAlmond();
-    c.clip();
-    c.fillStyle = shade(90, 200, "#c9c3bd", "#fbf7f2");
-    c.fillRect(100, 40, 280, 200);
-    const ix = 240,
-      iy = 146,
-      r = 60;
-    c.globalAlpha = base;
-    oval(ix, iy, r - 4, r, "#c0662e");
-    if (on && grad > 0) {
+    c.translate(235, 158);
+    c.scale(6.7, 6.7);
+    const eye = new Path2D("M-19 3C-12 -16 7 -17 20 -7Q17 16 -3 14Q-15 13 -19 3Z");
+    studyPaint(c, eye, studyGradient(c, 0, -12, 0, 13, "#bf827b", "#fff4d9", "#fff2cf"));
+    c.save();
+    c.clip(eye);
+    c.globalAlpha = color;
+    studyOval(c, -1, 0, 13, 15, "#371b29");
+    studyOval(c, -1, 0, 11.5, 13.5, "#ce652c");
+    if (on) {
       c.globalAlpha = grad;
-      const g = c.createLinearGradient(0, iy - r, 0, iy + r);
-      g.addColorStop(0, "#2e1006");
-      g.addColorStop(0.35, "#7a3414");
-      g.addColorStop(0.72, "#e98a3a");
-      g.addColorStop(1, "#ffd08a");
-      oval(ix, iy, r - 4, r, g);
-      c.globalAlpha = grad * 0.9;
-      c.beginPath();
-      c.ellipse(ix, iy + 4, r - 14, r - 12, 0, 0.18 * Math.PI, 0.82 * Math.PI);
-      c.strokeStyle = "#ffe2b0";
-      c.lineWidth = 5;
-      c.lineCap = "round";
-      c.stroke();
-      c.lineCap = "butt";
+      studyOval(c, -1, 0, 11.5, 13.5, studyGradient(c, 0, -9, 0, 13, "#241526", "#6f2a26", "#ec772a", "#ffde72"));
+      studyPaint(c, "M-10 4Q-2 16 8 4Q1 20 -10 4", "#ffe890");
     }
     c.globalAlpha = pupil;
-    if (on) oval(ix, iy - 4, 17, 25, "#1c0a04");
-    else oval(ix, iy, 24, 24, "#111111");
+    studyOval(c, -1, -2, 5.6, 8.4, "#251524");
     c.globalAlpha = hi;
-    if (on) {
-      oval(ix - 20, iy - 22, 15, 11, "#ffffff");
-      oval(ix + 22, iy + 24, 5, 5, "#ffffff");
-    } else oval(ix + 14, iy - 12, 6, 6, "#ffffff");
-    c.globalAlpha = 1;
-    c.fillStyle = shade(70, 130, "#00000066", "#00000000");
-    c.fillRect(100, 40, 280, 90);
+    studyOval(c, -6, -5, on ? 3.6 : 2.3, on ? 3.2 : 2.3, "#fff6e7");
+    if (on) studyOval(c, 5, 5, 1.6, 1.6, "#fff8d6");
     c.restore();
-    c.beginPath();
-    c.moveTo(112, 156);
-    c.quadraticCurveTo(232, 42, 368, 142);
-    c.strokeStyle = "#20140f";
-    c.lineWidth = 9;
-    c.lineCap = "round";
-    c.stroke();
-    c.lineCap = "butt";
-    path([150, 186, 240, 214, 330, 184], "#b07a66", 2);
-    if (t < 0.3) return "흰자";
-    if (t < 1) return "바탕색";
-    if (t < 1.9) return on ? "그라데이션" : "단색 그대로";
-    if (t < 2.5) return "동공";
-    if (t < 3.1) return "하이라이트";
-    return "완료";
+    studyPaint(c, "M-20 5Q-12 -17 11 -13Q22 -10 26 -15Q23 -6 17 -4Q-2 -20 -20 5", "#32182a");
+    c.restore();
+    return t < 1 ? "바탕색" : t < 1.9 ? on ? "그라데이션" : "단색" : t < 2.5 ? "동공" : "하이라이트";
   }
 ];
 
@@ -1747,124 +1701,69 @@ P.hairclump = [
   }
 ];
 
-function headbodyFigure(x, ground, H, heads, cloth) {
-  const h = H / heads,
-    top = ground - H,
-    crotch = top + H * (0.5 + (6 - heads) * 0.04),
-    sw = h * (heads > 5 ? 0.95 : 0.8);
-  box(x - sw * 0.55, crotch - 4, sw * 0.45, ground - crotch + 4, "#5d6a72", 4);
-  box(x + sw * 0.1, crotch - 4, sw * 0.45, ground - crotch + 4, "#5d6a72", 4);
-  box(x - sw - 7, top + h * 1.15, 8, (crotch - top - h) * 0.95, linelessSkin, 4);
-  box(x + sw - 1, top + h * 1.15, 8, (crotch - top - h) * 0.95, linelessSkin, 4);
-  box(x - sw, top + h * 1.05, sw * 2, crotch - top - h * 1.05 + 6, cloth, 8);
-  box(x - h * 0.12, top + h * 0.9, h * 0.24, h * 0.25, linelessSkin);
-  oval(x, top + h / 2, h * 0.42, h / 2, linelessSkin);
-  c.save();
-  c.beginPath();
-  c.ellipse(x, top + h / 2, h * 0.46, h * 0.53, 0, Math.PI, 2 * Math.PI);
-  c.fillStyle = linelessHair;
-  c.fill();
-  c.restore();
-  for (const s of [-1, 1]) oval(x + s * h * 0.15, top + h * 0.58, Math.max(1.5, h * 0.05), Math.max(2, h * 0.08), "#2a1d1a");
+let costumeHead;
+function costumePortrait(g, x, y, h) {
+  costumeHead ??= screentoneLayer((p) => {
+    studyPaint(p, "M240 19C120 15 145 145 117 222Q233 259 360 219C332 173 364 17 240 19", "#301628");
+    artFace(p, true, -0.48);
+    artEyes(p);
+    artLocks(p, true);
+    for (const v of [109, 118]) {
+      studyPaint(p, `M310 ${v}l25 -8`, "#ffc674", 3);
+      studyOval(p, 310, v, 2.4, 2.4, "#fff2bc");
+    }
+  });
+  const k = h / 224;
+  g.drawImage(costumeHead, x - 240 * k, y - 19 * k, 480 * k, 300 * k);
 }
-function headbodyRuler(x, ground, h, n, shown, color) {
-  for (let i = 0; i < n; i++) {
-    const a = clamp(shown - i);
-    if (a <= 0) break;
-    c.globalAlpha = a;
-    box(x, ground - (i + 1) * h + 1, 16, h - 2, color, 3);
-    path([x + 20, ground - (i + 1) * h, x + 40, ground - (i + 1) * h], "#ffffff30", 1);
+function headbodyFigure(x, height, heads, shown) {
+  const h = height / heads, top = 277 - height;
+  artSoft(c, x, 277, height * 0.32, 8, "#612e46b0");
+  c.save();
+  c.translate(x, top);
+  c.scale(height / 250, height / 250);
+  const chin = 250 / heads;
+  const waist = heads === 6 ? 104 : 129;
+  for (const side of [-1, 1]) {
+    c.save();
+    c.scale(side, 1);
+    studyPaint(c, `M2 ${waist}H29L21 237H9L4 181Z`, studyGradient(c, 4, 170, 23, 170, "#66364a", "#ca7963", "#fabc89"));
+    studyPaint(c, "M5 191Q14 195 26 191L23 234Q40 240 37 249H7L9 228Z", studyGradient(c, 5, 194, 30, 244, "#3a2131", "#804436", "#321e30"));
+    studyPaint(c, "M6 196Q14 200 25 196 M7 245H35", "#eeae64", 2);
+    studyOval(c, 44, waist + 29, 5.5, 10, "#e39067", -0.16);
+    studyPaint(c, `M12 ${chin + 4}Q36 ${chin + 6} 39 ${chin + 25}L51 ${waist + 22}L36 ${waist + 25}L16 ${waist - 17}Z`, studyGradient(c, 16, chin, 45, waist, "#8b9b79", "#375862", "#293448"));
+    studyPaint(c, `M36 ${waist + 20}l14 -3`, "#ffcc7e", 3);
+    c.restore();
   }
-  c.globalAlpha = 1;
+  studyPaint(c, `M-10 ${chin - 12}h20l5 26h-30Z`, "#c07356");
+  studyPaint(c, `M-13 ${chin + 1}Q0 ${chin + 10} 13 ${chin + 1}L31 ${chin + 11}L23 ${waist - 3}Q32 ${waist + 25} 45 ${waist + 50}Q0 ${waist + 65} -45 ${waist + 50}L-23 ${waist - 3}L-31 ${chin + 11}Z`, studyGradient(c, -35, 77, 38, 123, "#9fbb8d", "#477769", "#294857", "#172839"));
+  studyPaint(c, `M-41 ${waist + 45}Q0 ${waist + 58} 41 ${waist + 45}M-19 ${chin + 6}Q0 ${chin + 27} 19 ${chin + 6}`, "#ffd38e", 2.2);
+  studyPaint(c, `M-24 ${waist}q24 6 48 0`, "#693a36", 9);
+  studyPaint(c, `M0 ${waist - 5}l7 7 -7 8 -7 -8Z`, "#ffc36d");
+  costumePortrait(c, 0, 0, chin);
+  c.restore();
+  for (let i = 0; i < heads; i++) {
+    c.save();
+    c.globalAlpha = clamp(shown * heads - i);
+    const y = top + i * h;
+    box(x + 58, y + 1, 23, h - 2, i % 2 ? "#573348" : "#784353", 4);
+    text(i + 1, x + 69, y + h / 2, 15, "#ffedc0");
+    path([x + 34, y, x + 56, y], "#713e4c99", 1.2);
+    c.restore();
+  }
+  if (shown === 1) text(heads + "등신", x, top - 13, 18, "#482338");
 }
 P.headbody = [
   3.6,
   (t, on) => {
-    grid();
-    const ground = 266;
-    box(30, ground, 420, 2, "#8b8f82");
-    const AH = 216,
-      CH = 132,
-      ch = on ? 4 : 6;
-    headbodyFigure(150, ground, AH, 6, "#5e7d6a");
-    headbodyFigure(320, ground, CH, ch, "#8a6a8e");
-    const shown = 6.4 * ease(t, 0.5, 3.1);
-    headbodyRuler(196, ground, AH / 6, 6, shown, muted);
-    headbodyRuler(362, ground, CH / ch, ch, shown * (ch / 6), orange);
-    const done = shown >= 6;
-    if (done) {
-      text("6등신", 150, 30, 18, paper);
-      text(ch + "등신", 330, 30, 18, on ? orange : paper);
-    }
-    return done ? "어른 6 · 아이 " + ch : "재는 중";
+    artStudio();
+    const shown = ease(t, 0.45, 3.1);
+    headbodyFigure(144, 245, 6, shown);
+    headbodyFigure(319, 154, on ? 4 : 6, shown);
+    return shown < 1 ? "머리 높이로 재기" : on ? "어른 6 · 아이 4" : "어른 6 · 아이 6";
   }
 ];
 
-function detailhierCanvas(draw) {
-  const cv = document.createElement("canvas");
-  cv.width = 960;
-  cv.height = 600;
-  const g = cv.getContext("2d");
-  g.scale(2, 2);
-  g.lineCap = "round";
-  draw(g);
-  return cv;
-}
-function detailhierShapes() {
-  const torso = new Path2D();
-  torso.moveTo(110, 300);
-  torso.lineTo(124, 214);
-  torso.quadraticCurveTo(136, 182, 178, 172);
-  torso.lineTo(302, 172);
-  torso.quadraticCurveTo(344, 182, 356, 214);
-  torso.lineTo(370, 300);
-  torso.closePath();
-  const sleeve = (m) => {
-    const X = (x) => (m ? 480 - x : x);
-    const p = new Path2D();
-    p.moveTo(X(110), 300);
-    p.lineTo(X(124), 214);
-    p.quadraticCurveTo(X(136), 182, X(178), 172);
-    p.quadraticCurveTo(X(156), 216, X(164), 300);
-    p.closePath();
-    return p;
-  };
-  const neck = new Path2D();
-  neck.rect(222, 120, 36, 58);
-  const head = new Path2D();
-  head.ellipse(240, 96, 42, 50, 0, 0, Math.PI * 2);
-  const hair = new Path2D();
-  hair.moveTo(194, 110);
-  hair.bezierCurveTo(178, 16, 302, 16, 286, 110);
-  hair.lineTo(280, 84);
-  hair.lineTo(264, 94);
-  hair.lineTo(250, 78);
-  hair.lineTo(234, 94);
-  hair.lineTo(218, 80);
-  hair.lineTo(202, 96);
-  hair.closePath();
-  const yoke = new Path2D();
-  yoke.moveTo(206, 172);
-  yoke.lineTo(274, 172);
-  yoke.lineTo(266, 210);
-  yoke.quadraticCurveTo(240, 238, 214, 210);
-  yoke.closePath();
-  const strap = new Path2D();
-  strap.moveTo(158, 176);
-  strap.lineTo(182, 170);
-  strap.lineTo(232, 300);
-  strap.lineTo(206, 300);
-  strap.closePath();
-  const all = new Path2D();
-  for (const p of [torso, neck, head, hair]) all.addPath(p);
-  return { torso, sl: sleeve(false), sr: sleeve(true), neck, head, hair, yoke, strap, all };
-}
-function detailhierLin(g, x0, y0, x1, y1, a, b) {
-  const q = g.createLinearGradient(x0, y0, x1, y1);
-  q.addColorStop(0, a);
-  q.addColorStop(1, b);
-  return q;
-}
 function detailhierFlower(g, x, y, r, petal, mid) {
   g.fillStyle = petal;
   for (let k = 0; k < 5; k++) {
@@ -1880,218 +1779,67 @@ function detailhierFlower(g, x, y, r, petal, mid) {
 }
 let detailhierCache;
 function detailhierBuild() {
-  const S = detailhierShapes();
-  const base = detailhierCanvas((g) => {
-    g.fillStyle = "#c08e70";
-    g.fill(S.neck);
-    g.fillStyle = detailhierLin(g, 150, 170, 330, 300, "#a3b59a", "#4c6152");
-    g.fill(S.torso);
-    g.fillStyle = detailhierLin(g, 110, 190, 170, 300, "#8b9e84", "#3c4e42");
-    g.fill(S.sl);
-    g.fillStyle = detailhierLin(g, 320, 190, 370, 300, "#7d9077", "#33443a");
-    g.fill(S.sr);
-    g.fillStyle = detailhierLin(g, 206, 172, 266, 232, "#f1e6ca", "#bba984");
-    g.fill(S.yoke);
-    g.fillStyle = detailhierLin(g, 160, 170, 230, 300, "#a87452", "#4e3020");
-    g.fill(S.strap);
-    const rg = g.createRadialGradient(226, 82, 6, 240, 100, 58);
-    rg.addColorStop(0, "#f8dcc0");
-    rg.addColorStop(1, "#cc9674");
-    g.fillStyle = rg;
-    g.fill(S.head);
-    g.fillStyle = detailhierLin(g, 200, 40, 280, 110, "#5e4332", "#2a1b14");
-    g.fill(S.hair);
-    g.fillStyle = "#2a1c18";
-    for (const x of [225, 255]) {
-      g.beginPath();
-      g.ellipse(x, 107, 4, 5.5, 0, 0, Math.PI * 2);
-      g.fill();
-    }
-    g.strokeStyle = "#8a4a3a";
-    g.lineWidth = 1.6;
-    g.beginPath();
-    g.arc(240, 121, 5, 0.25 * Math.PI, 0.75 * Math.PI);
-    g.stroke();
+  const base = screentoneLayer((g) => {
+    studyPaint(g, "M214 135H266L271 194H209Z", studyGradient(g, 0, 156, 0, 192, "#813a45", "#ffa674"));
+    studyPaint(g, "M202 165Q240 190 278 165L284 180C368 201 388 218 410 310H70C92 218 112 201 196 180Z", studyGradient(g, 85, 206, 370, 276, "#a5b790", "#497974", "#284552", "#172239"));
+    studyPaint(g, "M113 209Q160 205 167 304H150Q146 254 113 209 M367 209Q320 205 313 304H330Q334 254 367 209", "#15283963");
+    studyPaint(g, "M127 201Q183 239 284 309H327L152 192Z", studyGradient(g, 131, 191, 302, 312, "#b47251", "#603238", "#49212b"));
+    studyPaint(g, "M196 180Q240 209 284 180L298 185Q283 240 240 262Q197 240 182 185Z", studyGradient(g, 194, 176, 285, 242, "#56766a", "#243c49", "#162336"));
+    studyPaint(g, "M196 180Q240 209 284 180 M191 183Q240 218 289 183", "#f7c883", 2);
+    costumePortrait(g, 240, 6, 165);
+    studyPaint(g, "M240 192L256 213L240 236L224 213Z", "#ffcd76");
+    studyPaint(g, "M240 197L252 213L240 230L228 213Z", "#d65428");
   });
-  const flat = detailhierCanvas((g) => {
-    const rnd = impastoRng(41);
-    g.save();
-    g.clip(S.all);
-    g.lineWidth = 1.1;
-    for (let i = 0; i < 2600; i++) {
-      const x = 106 + rnd() * 268,
-        y = 34 + rnd() * 266;
-      const a = (rnd() < 0.5 ? 0.75 : -0.75) + (rnd() - 0.5) * 0.5,
-        L = 2.5 + rnd() * 4;
-      g.strokeStyle = rnd() < 0.55 ? "rgba(24,14,10,0.36)" : "rgba(255,244,220,0.3)";
-      g.beginPath();
-      g.moveTo(x, y);
-      g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L);
-      g.stroke();
+  const flat = screentoneLayer((g) => {
+    g.drawImage(base, 0, 0, 480, 300);
+    g.globalCompositeOperation = "source-atop";
+    const rnd = sssRand(611);
+    for (let i = 0; i < 4700; i++) {
+      const x = 65 + 350 * rnd(), y = 300 * rnd();
+      studyOval(g, x, y, 2 + rnd() * 8, 0.4 + rnd() * 1.1, i % 2 ? "#ffde8a70" : "#4920396b", -0.97 + rnd() * 0.38);
     }
-    g.setLineDash([3, 3]);
-    g.strokeStyle = "rgba(246,232,196,0.7)";
-    for (const [a, b, d, e] of [
-      [162, 180, 210, 300],
-      [178, 175, 228, 300],
-      [130, 214, 140, 300],
-      [350, 214, 340, 300],
-      [150, 190, 160, 300],
-      [330, 190, 320, 300],
-      [270, 180, 300, 300]
-    ]) {
-      g.beginPath();
-      g.moveTo(a, b);
-      g.lineTo(d, e);
-      g.stroke();
-    }
-    g.restore();
   });
-  const focus = detailhierCanvas((g) => {
-    const rnd = impastoRng(43);
-    g.save();
-    g.clip(S.hair);
-    g.lineWidth = 1.2;
-    for (let i = 0; i < 34; i++) {
-      const ex = 196 + rnd() * 88,
-        ey = 84 + rnd() * 22;
-      g.strokeStyle = i % 3 ? "rgba(18,10,6,0.55)" : "rgba(176,128,92,0.7)";
-      g.beginPath();
-      g.moveTo(232 + rnd() * 16, 44);
-      g.quadraticCurveTo((ex + 240) / 2 + (ex - 240) * 0.5, 56, ex, ey);
-      g.stroke();
+  const focus = screentoneLayer((g) => {
+    g.drawImage(base, 0, 0, 480, 300);
+    for (const s of [-1, 1]) {
+      for (const [u, v] of [[44, 198], [34, 215], [24, 230], [12, 241]]) {
+        detailhierFlower(g, 240 + s * u, v, 3.9, "#eba055", "#fff4c6");
+        studyOval(g, 240 + s * (u - 6), v + 5, 4, 1.8, "#9fc58c", -s * 0.65);
+      }
+      studyOval(g, 236 + s * 27, 103, 3.3, 2.6, "#fff9dd");
+      artSoft(g, 240 + s * 39, 126, 19, 9, "#ff594582");
     }
-    g.restore();
-    g.save();
-    g.clip(S.head);
-    for (const x of [216, 264]) {
-      const bl = g.createRadialGradient(x, 118, 1, x, 118, 10);
-      bl.addColorStop(0, "rgba(236,120,110,0.55)");
-      bl.addColorStop(1, "rgba(236,120,110,0)");
-      g.fillStyle = bl;
-      g.fillRect(x - 12, 106, 24, 24);
-    }
-    g.fillStyle = "#6a3c2a";
-    for (const x of [225, 255]) {
-      g.beginPath();
-      g.ellipse(x, 108.5, 2.6, 3.6, 0, 0, Math.PI * 2);
-      g.fill();
-    }
-    g.fillStyle = "#fff6e6";
-    for (const x of [226.5, 256.5]) {
-      g.beginPath();
-      g.arc(x, 104.5, 1.6, 0, Math.PI * 2);
-      g.fill();
-    }
-    g.strokeStyle = "#1c120e";
-    g.lineWidth = 1.4;
-    for (const x of [225, 255]) {
-      g.beginPath();
-      g.arc(x, 108, 6.5, 1.15 * Math.PI, 1.85 * Math.PI);
-      g.stroke();
-    }
-    g.strokeStyle = "#a96c52";
-    g.lineWidth = 1.2;
-    g.beginPath();
-    g.moveTo(242, 110);
-    g.lineTo(239, 116);
-    g.lineTo(242, 117);
-    g.stroke();
-    g.restore();
-    g.save();
-    g.clip(S.yoke);
-    g.setLineDash([2.5, 2]);
-    g.strokeStyle = "#7a5a3a";
-    g.lineWidth = 1.1;
-    g.beginPath();
-    g.moveTo(211, 176);
-    g.lineTo(204 + 66, 176);
-    g.lineTo(262, 208);
-    g.quadraticCurveTo(240, 232, 218, 208);
-    g.closePath();
-    g.stroke();
-    g.setLineDash([]);
-    g.strokeStyle = "#b8433a";
-    g.lineWidth = 1.2;
-    for (let x = 216; x <= 264; x += 6) {
-      g.beginPath();
-      g.moveTo(x - 2, 180);
-      g.lineTo(x + 2, 184);
-      g.moveTo(x + 2, 180);
-      g.lineTo(x - 2, 184);
-      g.stroke();
-    }
-    for (const [x, y, col] of [
-      [222, 196, "#4a6a9a"],
-      [258, 196, "#4a6a9a"],
-      [240, 216, "#b8433a"],
-      [230, 208, "#c9a33c"],
-      [250, 208, "#c9a33c"]
-    ])
-      detailhierFlower(g, x, y, 3.4, col, "#f6ecd2");
-    g.fillStyle = "#5f8a3a";
-    for (const [x, y, a] of [
-      [214, 190, 0.6],
-      [266, 190, -0.6],
-      [232, 222, 0.9],
-      [248, 222, -0.9]
-    ]) {
-      g.beginPath();
-      g.ellipse(x, y, 3.2, 1.5, a, 0, Math.PI * 2);
-      g.fill();
-    }
-    g.restore();
+    studyPaint(g, "M240 197L252 213L240 211L228 213Z", "#ff9e2e");
+    studyPaint(g, "M240 211L252 213L240 230Z", "#9c3032");
+    studyPaint(g, "M231 211L240 198L239 207Z", "#fff1af");
+    artSoft(g, 235, 206, 12, 12, "#fff7afba");
   });
   return { base, flat, focus };
 }
 P.detailhier = [
   3.9,
   (t, on) => {
-    grid();
-    const S = (detailhierCache ??= detailhierBuild());
-    c.drawImage(S.base, 0, 0, 480, 300);
-    const a = clamp((t - 0.4) / 2.6),
-      y = 34 + 266 * a;
-    if (a > 0) {
-      c.save();
-      c.beginPath();
-      c.rect(0, 0, 480, y);
-      c.clip();
-      c.drawImage(on ? S.focus : S.flat, 0, 0, 480, 300);
-      c.restore();
-    }
-    oval(240, 194, 8, 8, ink);
-    oval(240, 194, 6, 6, orange);
-    if (a > 0 && a < 1) impastoBrush(240 + 120 * Math.sin(t * 9), y, "#3a2a20");
-    if (t < 0.4) return "밑칠";
-    if (a < 1) return "질감 넣는 중";
-    return on ? "얼굴·브로치에 몰림" : "온몸이 같은 밀도";
+    artStudio();
+    const layers = detailhierCache ??= detailhierBuild();
+    const a = ease(t, 0.4, 3.05), y = a * 300;
+    studyDraw(layers.base);
+    c.save();
+    c.beginPath();
+    c.rect(0, 0, 480, y);
+    c.clip();
+    studyDraw(on ? layers.focus : layers.flat);
+    c.restore();
+    if (a > 0 && a < 1) impastoBrush(240 + (on ? 47 : 105) * Math.sin(t * 9), y, "#753348");
+    return a < 1 ? "질감 넣는 중" : on ? "얼굴·브로치에 집중" : "온몸이 같은 밀도";
   }
 ];
 
-function handpaintCanvas(draw) {
-  return detailhierCanvas(draw);
-}
 function handpaintShirt() {
-  const p = new Path2D();
-  p.moveTo(206, 52);
-  p.quadraticCurveTo(240, 86, 274, 52);
-  p.lineTo(330, 66);
-  p.lineTo(380, 124);
-  p.lineTo(352, 148);
-  p.lineTo(322, 122);
-  p.lineTo(328, 258);
-  p.quadraticCurveTo(240, 270, 152, 258);
-  p.lineTo(158, 122);
-  p.lineTo(128, 148);
-  p.lineTo(100, 124);
-  p.lineTo(150, 66);
-  p.closePath();
-  return p;
+  return new Path2D("M206 52Q240 86 274 52C332 59 355 74 380 123L352 148Q330 136 322 122C314 168 322 213 335 257Q240 276 145 257Q165 173 158 122Q148 137 128 148L100 123C125 74 148 59 206 52Z");
 }
 function handpaintMasked(shirt, fn) {
   const baked = impastoBake(96, 44, 288, 232, fn);
-  return handpaintCanvas((g) => {
+  return screentoneLayer((g) => {
     g.drawImage(baked, 96, 44, 288, 232);
     g.globalCompositeOperation = "destination-in";
     g.fill(shirt);
@@ -2122,7 +1870,7 @@ function handpaintCrayon(g, rnd, pts, color, w) {
 let handpaintCache;
 function handpaintBuild() {
   const shirt = handpaintShirt();
-  const flat = handpaintCanvas((g) => {
+  const flat = screentoneLayer((g) => {
     g.fillStyle = "#5f8088";
     g.fill(shirt);
   });
@@ -2161,7 +1909,7 @@ function handpaintBuild() {
     o[1] = mix(A[1], B[1], f) * k;
     o[2] = mix(A[2], B[2], f) * k;
   });
-  const crayon = handpaintCanvas((g) => {
+  const crayon = screentoneLayer((g) => {
     const rnd = impastoRng(71);
     g.save();
     g.clip(shirt);
@@ -2187,7 +1935,7 @@ function handpaintBuild() {
       handpaintCrayon(g, rnd, pts, pale, 2.4);
     g.restore();
   });
-  const stitch = handpaintCanvas((g) => {
+  const stitch = screentoneLayer((g) => {
     g.strokeStyle = "#f3e6c2";
     g.lineWidth = 1.5;
     g.setLineDash([4, 3]);
@@ -2206,7 +1954,7 @@ function handpaintBuild() {
     g.lineTo(324, 244);
     g.stroke();
   });
-  const embroid = handpaintCanvas((g) => {
+  const embroid = screentoneLayer((g) => {
     for (let i = 0; i < 10; i++) {
       const x = 170 + i * 15.6,
         y = 238;
@@ -2252,7 +2000,10 @@ function handpaintBuild() {
 P.handpaint = [
   4.3,
   (t, on) => {
-    grid();
+    artStudio();
+    artSoft(c, 240, 274, 146, 13, "#55283e7d");
+    studyPaint(c, "M240 51V37C209 30 241 4 250 21", "#643347", 4);
+    studyPaint(c, "M144 76L240 43L336 76L332 85L240 57L148 85Z", studyGradient(c, 235, 43, 240, 73, "#c77b48", "#713448"));
     const S = (handpaintCache ??= handpaintBuild());
     c.drawImage(S.flat, 0, 0, 480, 300);
     let front = -1;
@@ -2280,8 +2031,9 @@ P.handpaint = [
       wipe(S.embroid, 3.1, 3.8);
       label = t < 0.3 ? "밑색" : t < 1.5 ? "빛·그늘 칠하기" : t < 2.4 ? "크레파스 주름선" : t < 3.1 ? "스티치" : t < 3.8 ? "민속 자수" : "손으로 그린 천";
     }
-    oval(240, 84, 6, 6, ink);
-    oval(240, 84, 4.5, 4.5, orange);
+    studyPaint(c, "M240 72L251 85L240 100L229 85Z", "#ffcd76");
+    studyPaint(c, "M240 76L247 85L240 95L233 85Z", "#b64435");
+    studyPaint(c, "M234 85L240 77L241 83Z", "#ffbd68");
     if (front >= 0) impastoBrush(front, 156 + 80 * Math.sin(t * 8), "#e2d6a8");
     return label;
   }
