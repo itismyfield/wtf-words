@@ -365,12 +365,13 @@ import * as viz from "./viz.js";
       const backHead = c.dir === "term"
         ? '<p class="k">' + esc(t.term) + (t.ko ? " · " + esc(t.ko) : "") + '</p><p class="def">' + esc(t.summary) + "</p>"
         : '<p class="k">' + esc(f.ko) + '</p><p class="big back-term">' + esc(t.term) + (t.ko ? "<small>" + esc(t.ko) + "</small>" : "") + "</p>";
+      const flipped = String(fc.flipped);
       stage =
-        '<div class="flash"><div class="flash-card' + (fc.flipped ? " is-flipped" : "") + '" data-act="flip" role="button" tabindex="0" aria-label="카드 뒤집기">' +
-        '<div class="face face-front"><div class="face-pad">' + front + "</div></div>" +
-        '<div class="face face-back"><div class="face-pad">' + backHead + '<p class="more"><a href="#' + esc(t.id) + '">자세히 보기 →</a></p></div><div class="card-viz"></div></div>' +
+        '<div class="flash"><div class="flash-card' + (fc.flipped ? " is-flipped" : "") + '">' +
+        '<div class="face face-front"' + (fc.flipped ? " inert" : "") + '><button type="button" class="face-pad face-flip" data-act="flip" aria-pressed="' + flipped + '">' + front + "</button></div>" +
+        '<div class="face face-back"' + (fc.flipped ? "" : " inert") + '><button type="button" class="face-pad face-flip" data-act="flip" aria-pressed="' + flipped + '">' + backHead + '</button><p class="more"><a href="#' + esc(t.id) + '">자세히 보기 →</a></p><div class="card-viz"></div></div>' +
         "</div></div>" +
-        '<div class="actions"><button type="button" class="btn" data-act="again">← 다시</button><button type="button" class="btn" data-act="flip">뒤집기</button><button type="button" class="btn known" data-act="known">알아요 →</button></div>';
+        '<div class="actions"><button type="button" class="btn" data-act="again">← 다시</button><button type="button" class="btn" data-act="flip" aria-pressed="' + flipped + '">뒤집기</button><button type="button" class="btn known" data-act="known">알아요 →</button></div>';
     }
     const pct = total ? Math.round(100 * Math.min(fc.i, total) / total) : 0;
     cardsEl.innerHTML =
@@ -388,7 +389,26 @@ import * as viz from "./viz.js";
   }
   async function cardsAct(act) {
     const c = store.cards, id = fcAt(fc.i);
-    if (act === "flip" && id) { fc.flipped = !fc.flipped; const el = $(".flash-card", cardsEl); if (el) el.classList.toggle("is-flipped", fc.flipped); return; }
+    if (act === "flip" && id) {
+      fc.flipped = !fc.flipped;
+      const el = $(".flash-card", cardsEl);
+      if (el) {
+        el.classList.toggle("is-flipped", fc.flipped);
+        const frontFace = $(".face-front", el);
+        const backFace = $(".face-back", el);
+        const hiding = fc.flipped ? frontFace : backFace;
+        const showing = fc.flipped ? backFace : frontFace;
+        const moveFocus = hiding && hiding.contains(document.activeElement);
+        if (frontFace) frontFace.inert = fc.flipped;
+        if (backFace) backFace.inert = !fc.flipped;
+        cardsEl.querySelectorAll('[data-act="flip"]').forEach((b) => b.setAttribute("aria-pressed", String(fc.flipped)));
+        if (moveFocus) {
+          const nextBtn = showing && $('[data-act="flip"]', showing);
+          if (nextBtn) nextBtn.focus();
+        }
+      }
+      return;
+    }
     if ((act === "known" || act === "again") && id && !fc.busy) {
       known.delete(id); again.delete(id);
       if (act === "known") { known.add(id); c.kf[id] = BYID.get(id).field; }
@@ -560,7 +580,7 @@ import * as viz from "./viz.js";
     if (document.activeElement?.closest(".viz-controls") || tag === "INPUT" || tag === "TEXTAREA") return;
     if (state.view === "list" && e.key === "/") { e.preventDefault(); qEl.focus(); return; }
     if (state.view === "cards") {
-      if (e.key === " " || e.key === "Enter") { e.preventDefault(); cardsAct(fc.order && fc.i >= fc.total ? "restart" : "flip"); }
+      if ((e.key === " " || e.key === "Enter") && !document.activeElement?.closest("a, button")) { e.preventDefault(); cardsAct(fc.order && fc.i >= fc.total ? "restart" : "flip"); }
       else if (e.key === "ArrowRight") cardsAct("known");
       else if (e.key === "ArrowLeft") cardsAct("again");
     }

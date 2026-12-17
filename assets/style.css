@@ -197,16 +197,19 @@ button { cursor: pointer; }
 .face-front { background: var(--green); color: #fff; }
 .face-back { transform: rotateY(180deg); background: var(--bg); border: 1px solid var(--rule2); }
 .face-pad { padding: 28px 30px; flex: 1; display: flex; flex-direction: column; }
+.face-flip { width: 100%; border: 0; background: none; text-align: left; align-items: stretch; }
+.face-flip:focus-visible { outline-offset: -4px; border-radius: 12px; }
 .face .k { margin: 0; font-size: 14px; font-weight: 600; color: var(--coral); }
 .face-back .k { color: var(--coral-ink); }
 .face .big { margin: auto 0; font: 700 clamp(36px, 6vw, 56px)/1.05 var(--head); letter-spacing: -0.03em; }
 .face .big small { display: block; margin-top: 10px; font: 400 18px var(--text); letter-spacing: 0; opacity: 0.75; }
 .face .def { margin: auto 0; font-size: 22px; line-height: 1.55; }
 .face .hint { margin: 0; font-size: 14px; color: rgba(195, 211, 223, 0.7); }
-.face-back .face-pad { padding-bottom: 16px; }
+.face-back .face-pad { padding-bottom: 12px; }
 .face-back .def { margin: 6px 0 0; font-size: 18px; color: var(--ink2); }
 .face-back .big { margin: 8px 0 0; font-size: 34px; }
-.face-back .more { margin: auto 0 0; padding-top: 12px; font-size: 15px; font-weight: 600; color: var(--green-ink); }
+.face-back .more { margin: 0; padding: 0 30px 12px; font-size: 15px; font-weight: 600; color: var(--green-ink); }
+.face-back .more a { display: inline-flex; align-items: center; min-height: 32px; min-width: 24px; }
 .blank { display: inline-block; min-width: 2.5em; border-bottom: 2px solid currentColor; opacity: 0.6; }
 .actions { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; margin-top: 14px; }
 .actions .btn { min-height: 52px; font-size: 16px; }
@@ -280,6 +283,7 @@ footer code { font-size: 13px; color: #fff; }
   .term-sum { font-size: 17px; }
   .opts { grid-template-columns: minmax(0, 1fr); }
   .face-pad { padding: 22px; }
+  .face-back .more { padding: 0 22px 12px; }
   .flash-card { min-height: 440px; }
   .pager span { font-size: 16px; }
 }
