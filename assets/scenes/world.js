@@ -458,3 +458,192 @@ P.ratio = [
     return n + "회 처치";
   }
 ];
+function gdCloak(x, y, rare) {
+  local(x, y, () => {
+    if (rare) star(0, 0, 43, "#ffbf5755", 10);
+    const hem = [-15, -21, 0, -27, 15, -21, 29, 22, 0, 29, -29, 22, -15, -21];
+    path(hem, gdInk, 6);
+    path(hem, rare ? "#ffbf57" : "#95a8aa");
+    path([-11, -13, -16, 19, 0, 23, 17, 19, 11, -13, 0, -6], rare ? gdRed : "#55727e");
+    path([-14, -19, 0, -10, 14, -19], gdInk, 3);
+    gem(0, -10, 6, rare ? gdSea : gdPaper);
+    if (rare) star(19, -18, 11, gdPaper);
+  });
+}
+P.gearFear = [
+  3.6,
+  (t, on) => {
+    gdHall();
+    const move = ease(t, 0.8, 2.9);
+    for (const x of [82, 175]) {
+      box(x - 40, 99, 80, 85, gdInk, 5);
+      box(x - 37, 102, 74, 79, gdPaper, 4);
+    }
+    gdRoute(224, 142, 303);
+    gdPawn(371, 177, false, 1.95);
+    gdCloak(82 + (on ? 0 : move * 289), 142 + (on ? 0 : move * 21), true);
+    gdCloak(175 + (on ? move * 196 : 0), 142 + (on ? move * 21 : 0), false);
+    gdNote("창고", 129, 268);
+    gdNote("출격", 371, 268, gdSea);
+    return move < 1 ? "장비 선택" : on ? "낡은 망토" : "황금 망토";
+  }
+];
+P.noReturn = [
+  3.4,
+  (t, on) => {
+    gdPlan();
+    for (const y of [40, 230]) gdWall(34, y, 412, 10);
+    gdWall(124, 135, 216, 10);
+    for (const y of [58, 134]) gdWall(223, y, 14, 22);
+    if (on) {
+      gdWall(223, 80, 14, 54);
+      for (const y of [88, 106, 124]) path([239, y - 6, 249, y, 239, y + 6], gdRed);
+    } else {
+      for (const y of [93, 119]) path([205, y, 256, y], gdInk, 4);
+      for (let x = 210; x <= 253; x += 10) path([x, 93, x, 119], gdInk, 3);
+    }
+    gdNote("탈출", 77, 106, gdSea);
+    gdChest(400, 103, 3, 0.69);
+    gdPawn(231, 207, true, 0.89);
+    const x = 167 + 146 * ease(t, 0.45, 1.6);
+    gdPawn(x, 119 - (on ? 23 : 0) * Math.sin(Math.PI * ease(t, 0.45, 1.6)), false, 0.94);
+    if (t > 1.65) {
+      c.lineDashOffset = -t * 20;
+      if (on) {
+        c.setLineDash([7, 5]);
+        path([336, 114, 380, 150, 380, 193, 261, 193], gdRed, 3);
+        path([201, 193, 77, 193, 77, 128], gdRed, 3);
+        c.setLineDash([]);
+        arrow(285, 193, 260, 193, gdRed);
+        arrow(77, 153, 77, 128, gdRed);
+      } else gdRoute(280, 106, 108);
+    }
+    gdNote(on ? "일방통행 · 아래로 우회" : "사다리 · 바로 귀환", 240, 269, on ? gdRed : gdSea);
+    return t < 1.65 ? "보물방 진입" : "귀환 경로";
+  }
+];
+P.pushLuck = [
+  3.2,
+  (t, on) => {
+    gdPlan();
+    for (const y of [40, 227]) gdWall(34, y, 412, 12);
+    for (const y of [58, 176]) gdWall(294, y, 12, 45);
+    const pulse = 2 * Math.sin(5 * t);
+    gdPawn(194, 158, false, 1.05);
+    gdNote("탈출", 78, 140, gdSea);
+    if (on) gdRoute(161, 140, 107);
+    gdRoute(227, 140, 331, on ? gdRed : gdSea);
+    gdPawn(363, 153, true);
+    for (let i = 0; i < 2; i++) gem(389 + 31 * i, 90 + pulse, 13, "#ffa537");
+    const x = on ? 194 : 78;
+    for (let i = -1; i <= 1; i++) gem(x + i * 32, 84, 13, gdSea);
+    gdNote(on ? "가방 3개" : "창고 3개", x, 199, on ? gdRed : gdSea);
+    gdNote(on ? "지금 탈출 3개    /    한 방 더 0개 또는 5개" : "한 방 더 가도 최소 3개", 240, 269);
+    return on ? "탈출할까?" : "다음 방으로";
+  }
+];
+P.secureSlots = [
+  3.6,
+  (t, on) => {
+    gdHall();
+    const loss = ease(t, 1.5, 2.6);
+    for (let i = 0; i < 4; i++) {
+      const x = 87 + 102 * i, safe = on && i >= 2;
+      box(x - 43, 94, 86, 86, safe ? gdSea : gdInk, 7);
+      box(x - 39, 98, 78, 78, safe ? "#d4efe0" : gdPaper, 5);
+      if (safe || loss < 1) gem(x, 137, 24 * (safe ? 1 : 1 - loss), i >= 2 ? "#ff9b23" : "#6fa7b3");
+      if (safe) {
+        box(x - 10, 82, 20, 21, gdInk, 9);
+        box(x - 6, 86, 12, 13, gdPaper, 6);
+        box(x - 14, 94, 28, 18, gdSea, 4);
+        oval(x, 103, 3, 4, gdPaper);
+      } else if (loss > 0) {
+        const d = loss * 17;
+        for (const dir of [-1, 1]) path([x - d, 137 - dir * d, x + d, 137 + dir * d], gdRed, 5);
+      }
+    }
+    gdNote("일반 가방", on ? 138 : 240, 204);
+    if (on) gdNote("보호 슬롯", 342, 204, gdSea);
+    gdNote(loss < 1 ? "보석 4개" : on ? "전멸 후 2개" : "전멸 후 0개", 240, 268, loss && !on ? gdRed : gdInk);
+    return loss ? "탈출 실패" : "전리품 정리";
+  }
+];
+function gdFocus(x, y, u, v, t, color) {
+  const a = Math.atan2(v - y, u - x), distance = Math.hypot(v - y, u - x);
+  local(x, y, () => {
+    c.lineDashOffset = -t * 24;
+    gdRoute(33, 0, distance - 35, color);
+  }, a);
+  const r = 30 + Math.sin(t * 6) * 2;
+  for (const dx of [-1, 1]) for (const dy of [-1, 1])
+    path([u + dx * r, v + dy * 18, u + dx * r, v + dy * r, u + dx * 18, v + dy * r], color, 3);
+}
+P.aggro = [
+  3.6,
+  (t, on) => {
+    gdHall();
+    const taunt = t > 1.6;
+    gdFocus(381, 141, 118, taunt && on ? 99 : 185, t, gdRed);
+    gdPawn(381, 159, true, 1.22);
+    gdPawn(118, 112, false, 0.89);
+    gdPawn(118, 198, false, 0.89);
+    gdNote("탱커", 59, 99);
+    gdNote("힐러", 59, 185);
+    if (on) {
+      gdNote(taunt ? "80" : "0", 182, 84, gdSea);
+      gdNote("30", 182, 204, gdSea);
+    }
+    gdNote(taunt ? "탱커 도발" : "첫 만남", 118, 268, gdSea);
+    gdNote(taunt && on ? "탱커 추적" : "힐러 추적", 381, 268, gdRed);
+    return on ? "위협도 비교" : "첫 대상 고정";
+  }
+];
+P.targetPriority = [
+  3.1,
+  (t, on) => {
+    gdHall();
+    gdFocus(81, 143, on ? 387 : 259, on ? 106 : 176, t, gdSea);
+    gdPawn(81, 158);
+    gdPawn(259, 190, true, 0.95);
+    gdPawn(387, 120, true, 0.9);
+    gdNote("경비병", 259, 87);
+    gdNote("적 힐러", 387, 171);
+    if (!on) {
+      const heal = (t * 0.85) % 1;
+      text("+", 350 - 54 * heal, 127 + 30 * heal, 28, gdSea, 900);
+    }
+    gdNote("딜러", 81, 268, gdSea);
+    gdNote(on ? "힐러 우선" : "가까운 적 우선", 327, 268);
+    return "자동 공격";
+  }
+];
+P.partySynergy = [
+  3.5,
+  (t, on) => {
+    gdPlan();
+    for (const x of [40, 355]) for (const y of [40, 229]) gdWall(x, y, 85, 12);
+    const pull = on ? ease(t, 0.55, 1.8) : 0, cast = ease(t, 2, 2.6);
+    gdPawn(82, 156);
+    gdNote("딜러", 82, 192);
+    gdPawn(199, 156);
+    gdNote("탱커", 199, 192);
+    if (cast) {
+      const r = 71 * cast;
+      oval(312, 143, r, r, "#ec592a33");
+      c.beginPath();
+      c.arc(312, 143, r, 0, tau);
+      c.strokeStyle = gdRed;
+      c.lineWidth = 3;
+      c.stroke();
+      for (let i = 0; i < 8; i++) local(312, 143, () => path([r - 7, -5, r - 14, 0, r - 7, 5], gdRed), i * tau / 8);
+    }
+    for (const dir of [-1, 1]) {
+      const x = 414 - pull * 82, y = 143 + dir * (51 - pull * 25);
+      if (pull && !cast) arrow(414, 143 + dir * 51, 359, 143 + dir * 36, gdSea);
+      gdPawn(x, y + 11, true, 0.76);
+    }
+    gdPawn(289, 154, true, 0.76);
+    gdNote(cast ? (on ? "3명 적중" : "1명 적중") : on ? "끌어모으기" : "대기", 240, 268, cast ? gdRed : gdInk);
+    return cast ? "범위 공격" : "자리 잡기";
+  }
+];

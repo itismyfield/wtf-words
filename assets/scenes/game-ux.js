@@ -181,7 +181,7 @@ function foe(x, y, t, hp, size = 3, mark = null, recoil = 0) {
   local(x + 12 * recoil, y - lift, () => stamp(beast, -11, -23), recoil * 0.23, size);
   health(x, y - size * 23 - 15, hp, true, mark);
 }
-function portraits(leader, start = 166, y = 263) {
+function portraits(leader, start = 166, y = 263, manual = [1]) {
   for (let role = 0; role < 3; role++) {
     const x = start + role * 74, selected = role === leader;
     box(x - 32, y - 33, 64, 68, ink, 10);
@@ -189,7 +189,7 @@ function portraits(leader, start = 166, y = 263) {
     box(x - 26, y - 27, 52, 56, roles[role][0], 5);
     c.drawImage(hero(role), 0, 1, 21, 21, x - 22, y - 27, 44, 44);
     box(x - 26, y + 11, 52, 18, ink, 3);
-    text(role === 1 ? "수동" : "자동", x, y + 21, 14, selected ? gold : cream);
+    text(manual.includes(role) ? "수동" : "자동", x, y + 21, 14, selected ? gold : cream);
     if (selected) {
       path([x - 13, y - 46, x + 13, y - 46, x, y - 30], ink);
       path([x - 8, y - 44, x + 8, y - 44, x, y - 34], gold);
@@ -433,3 +433,5 @@ P.hold = [
     return gone ? "버림" : short || long ? "누르는 중" : t > 1.25 ? "취소" : "선택";
   }
 ];
+
+export { ink, cream, gold, mint, field, unit, foe, portraits, party, label, tap, battle, stamp, shield, staff, crystal };

@@ -1,0 +1,27 @@
+{
+ "id": "floating-combat-text",
+ "term": "Floating combat text",
+ "ko": "떠오르는 전투 숫자",
+ "field": "game-ux",
+ "summary": "공격이나 치유가 들어간 자리에서 숫자가 떠올랐다가 사라져요. 색과 크기를 다르게 주면 치명타도 금방 눈에 띄죠.",
+ "without": "적과 탱커의 체력 바가 동시에 움직여요. 방금 얼마나 때렸고 얼마나 회복했는지는 짐작만 해야 해요.",
+ "with": "적 위로 평타 42는 흰색으로, 치명타 126은 주황색으로 크게 떠요. 탱커 위엔 초록색으로 +68이 뜨고요.",
+ "prompt": "Floating combat text로 평타는 흰색, 치명타는 큰 주황색 숫자, 치유는 초록색에 +를 붙여서 표시해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "hit-confirmation",
+  "hit-marker",
+  "redundant-coding"
+ ],
+ "anim": {
+  "preset": "combatText",
+  "params": {},
+  "without": {
+   "caption": "체력 바만 움직여요"
+  },
+  "with": {
+   "caption": "피해와 치유 숫자가 대상 위로 떠올라요"
+  }
+ }
+}

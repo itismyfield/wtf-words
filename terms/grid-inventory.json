@@ -1,0 +1,27 @@
+{
+ "id": "grid-inventory",
+ "term": "Grid inventory",
+ "ko": "격자형 인벤토리",
+ "field": "game-ux",
+ "summary": "배낭을 바둑판처럼 나누고 물건 크기에 맞춰 칸을 채우는 거예요. 빈칸이 몇 개냐보다 어디에 붙어 있느냐가 중요하죠.",
+ "without": "수정도 방패도 한 칸씩 차지해요. 빈칸 하나만 있으면 긴 지팡이도 쏙 들어가요.",
+ "with": "방패는 가로세로 두 칸씩 차지해요. 지팡이를 넣으려면 세로로 세 칸을 비워 둬야 하고요.",
+ "prompt": "배낭을 Grid inventory로 만들어서 방패는 2×2칸, 지팡이는 1×3칸을 차지하게 해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "encumbrance",
+  "hold-to-confirm",
+  "loot-beam"
+ ],
+ "anim": {
+  "preset": "gridInventory",
+  "params": {},
+  "without": {
+   "caption": "물건마다 한 칸씩 써요"
+  },
+  "with": {
+   "caption": "지팡이가 세로로 세 칸을 차지해요"
+  }
+ }
+}

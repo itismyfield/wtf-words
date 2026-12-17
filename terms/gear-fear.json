@@ -1,0 +1,26 @@
+{
+ "id": "gear-fear",
+ "term": "Gear fear",
+ "ko": "장비 공포",
+ "field": "game-design",
+ "summary": "좋은 장비를 잃을까 봐 정작 출격할 땐 못 쓰는 마음이에요.",
+ "without": "전멸해도 입고 간 망토는 돌아와요. 어제 겨우 얻은 황금 망토를 바로 걸치고 나가죠.",
+ "with": "전멸하면 입고 간 망토까지 잃어요. 황금 망토는 창고에 모셔 두고 오늘도 낡은 망토를 꺼내요.",
+ "prompt": "Gear fear를 줄이게 첫 출격에서 전멸해도 입고 간 장비 한 벌은 돌려받게 해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "secure-container",
+  "risk-reward-loop"
+ ],
+ "anim": {
+  "preset": "gearFear",
+  "params": {},
+  "without": {
+   "caption": "황금 망토를 입고 출격해요"
+  },
+  "with": {
+   "caption": "잃을까 봐 창고에 남겨 둬요"
+  }
+ }
+}

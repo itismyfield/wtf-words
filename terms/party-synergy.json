@@ -1,0 +1,26 @@
+{
+ "id": "party-synergy",
+ "term": "Synergy",
+ "ko": "파티 조합 시너지",
+ "field": "game-design",
+ "summary": "파티원끼리 스킬이 맞물려서 혼자 쓸 때보다 더 큰 효과를 내는 거예요.",
+ "without": "적 3명이 멀찍이 떨어져 있어요. 딜러가 범위 공격을 써도 한 명만 맞죠.",
+ "with": "탱커가 적 3명을 한곳에 끌어모아요. 딜러가 같은 자리에 같은 스킬을 썼는데 이번엔 셋 다 맞아요.",
+ "prompt": "탱커와 딜러가 Synergy를 내도록 탱커가 적을 모은 자리에 딜러가 범위 공격을 쓰게 해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "target-priority",
+  "aggro"
+ ],
+ "anim": {
+  "preset": "partySynergy",
+  "params": {},
+  "without": {
+   "caption": "범위 안에 한 명만 들어와요"
+  },
+  "with": {
+   "caption": "탱커가 모아 준 셋을 한 번에 맞혀요"
+  }
+ }
+}
