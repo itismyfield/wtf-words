@@ -831,33 +831,84 @@ P.redundant = [
     return fade === 0 ? "색 구분" : fade < 1 ? "색 변화" : on ? "모양으로 구분" : "구분 불가";
   }
 ];
+const gpMint = "#63f6cf", gpOrange = "#ffad58", gpInk = "#0d141d", gpSteel = "#9db7cd";
+function gpLabel(str, x, y, color, size = 15, align = "center") {
+  c.fillStyle = color;
+  c.textBaseline = "middle";
+  c.textAlign = align;
+  c.font = `600 ${size}px Menlo, Consolas, monospace`;
+  c.fillText(str, x, y);
+}
+export function gpOverlay(view, settings, metric, value, warn) {
+  const accent = warn ? gpOrange : gpMint;
+  box(0, 0, 480, 37, gpInk);
+  box(0, 254, 480, 46, gpInk);
+  box(15, 13, 10, 10, gpMint);
+  gpLabel(view, 35, 19, "#edf6ff", 16, "left");
+  gpLabel(settings, 464, 19, gpSteel, 15, "right");
+  gpLabel(metric, 16, 277, gpSteel, 17, "left");
+  gpLabel(value, 464, 277, accent, 20, "right");
+  for (const [dx, dy, color] of [[22, 6, "#ff7e79"], [0, -23, gpMint], [-15, 10, "#76aeff"]]) {
+    path([34, 229, 34+dx, 229+dy], color, 2);
+    oval(34+dx, 229+dy, 3, 3, color);
+  }
+}
+function gpOrb(x, y, r, color) {
+  oval(x, y, r, r, "#1a3541");
+  c.strokeStyle = color;
+  c.lineWidth = 1.5;
+  c.stroke();
+  for (const f of [-0.6, 0, 0.6]) {
+    c.beginPath();
+    c.ellipse(x, y+f*r, r*Math.sqrt(1-f*f), r*0.19, 0, 0, tau);
+    c.stroke();
+  }
+  for (const a of [-0.35, 0.35]) {
+    c.beginPath();
+    c.ellipse(x, y, r*0.38, r, a, 0, tau);
+    c.stroke();
+  }
+}
 P.objectpool = [
-  3.4,
+  3.22,
   (t, on) => {
-    grid();
-    text("총알 발사", 240, 40, 22, paper);
-    const shots = Math.max(0, Math.min(8, Math.floor((t - 0.5) / 0.3) + 1));
-    const slots = on ? 4 : 8;
-    for (let i = 0; i < slots; i++) {
-      const x = on ? 120 + i * 80 : 66 + i * 49;
-      const w = on ? 60 : 38;
-      let live = false;
-      if (on) {
-        for (let k = shots - 1; k >= 0; k--) {
-          if (k % 4 === i) {
-            live = t - (0.5 + 0.3 * k) < 0.7;
-            break;
-          }
-        }
-      } else live = i < shots;
-      box(x - w / 2, 96, w, 56, live ? orange : "#3b443e", 8);
+    box(0, 0, 480, 300, shade(37, 254, "#101a27", "#273d50"));
+    for (let i = -18; i <= 18; i++) path([240+i*19, 37, 240+i*69, 254], "#44617b", 0.8);
+    for (let i = 0; i <= 12; i++) {
+      const y = 37 + 217 * i / (36 - 2*i);
+      path([0, y, 480, y], "#44617b", 0.8);
     }
-    const gc = !on && t > 2.8;
-    if (gc) text("GC 멈춤", 240, 178, 20, orange);
-    box(60, 205, 360, 58, ink, 9);
-    text("새로 할당", 150, 234, 19, paper);
-    text((on ? Math.min(shots, 4) : shots) + "회", 340, 234, 21, orange);
-    return gc ? "프레임 멈춤" : shots ? "발사 " + shots : "대기";
+    const shots = Math.max(0, Math.min(8, Math.floor((t-0.4)/0.38)+1));
+    const active = new Set();
+    for (let i = 0; i < shots; i++) {
+      const f = (t-0.4-i*0.38)/1.32;
+      if (f >= 1) continue;
+      const x = 44 + f*396, y = 122 - Math.sin(f*Math.PI)*34;
+      const id = on ? i%4 : i;
+      active.add(id);
+      oval(x, 152, 24, 6, "#050c1880");
+      path([x, y+21, x, 152], gpSteel, 1);
+      c.strokeStyle = gpMint;
+      c.lineWidth = 1;
+      c.strokeRect(x-21, y-21, 42, 42);
+      gpOrb(x, y, 17, gpMint);
+      gpLabel("#0"+(id+1), x, y-32, "#edf6ff");
+    }
+    for (let i = 0; i < 8; i++) {
+      const x = 92+i*48, allocated = i < (on ? 4 : shots);
+      const color = !allocated ? "#486177" : active.has(i) ? gpMint : on ? gpSteel : gpOrange;
+      box(x-21, 181, 42, 57, gpInk);
+      c.strokeStyle = color;
+      c.lineWidth = 1.5;
+      c.strokeRect(x-21, 181, 42, 57);
+      if (allocated) {
+        if (active.has(i) || on) gpOrb(x, 200, 11, color);
+        else for (const sign of [-1, 1]) path([x-8,200-8*sign,x+8,200+8*sign], color, 2);
+        gpLabel("0"+(i+1), x, 226, color);
+      }
+    }
+    gpOverlay("OBJECTS", "LIVE " + active.size + "  /  POOL " + (on ? 4 : 0), "RUNTIME ALLOC", on ? "0" : String(shots), !on && shots);
+    return shots ? "발사 " + shots + "회" : "대기";
   }
 ];
 P.deltatime = [

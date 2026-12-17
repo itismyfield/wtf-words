@@ -99,26 +99,115 @@ P.ledger = [
     return n + "번 변경";
   }
 ];
-P.events = [
-  4.13,
-  (t, on) => {
-    grid();
-    const n = Math.min(3, Math.floor(t * 1.04)),
-      replay = on && t > 3.54;
-    const stop = replay ? 2 : n;
-    const v = [0, 100, 70, 90];
-    pill("잔액 " + v[stop] + "원", 240, 53, ink, orange, 26);
-    for (let i = 0; i < 3; i++) {
-      const x = 95 + 145 * i;
-      if (i < n && (on || i === n - 1)) {
-        if (i > 0 && on) arrow(x - 88, 154, x - 57, 154, grey);
-        box(x - 56, 114, 112, 84, i >= stop ? panel : ink, 9);
-        text(on ? ["+100", "−30", "+20"][i] : v[n] + "원", x, 155, 25, i >= stop ? grey : paper);
-        if (i === stop - 1) path([x - 51, 204, x + 51, 204], orange, 4);
-      }
+const beWhite = "#eefaff", beBlue = "#80d9ff", beAmber = "#ffbc76", beNavy = "#0a2749";
+let beBlueprint;
+function beBoard() {
+  if (!beBlueprint) {
+    beBlueprint = document.createElement("canvas");
+    beBlueprint.width = 960;
+    beBlueprint.height = 600;
+    const ctx = beBlueprint.getContext("2d");
+    ctx.scale(2, 2);
+    const wash = ctx.createRadialGradient(230, 120, 10, 230, 120, 290);
+    wash.addColorStop(0, "#164670");
+    wash.addColorStop(1, "#081e3e");
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, 480, 300);
+    for (let i = 0; i < 480; i += 15) {
+      ctx.fillStyle = i % 60 ? "#86d3ff13" : "#86d3ff26";
+      ctx.fillRect(i, 0, 0.8, 300);
+      if (i < 300) ctx.fillRect(0, i, 480, 0.8);
     }
-    text(replay ? "두 번째 거래까지 재생" : on ? "거래 순서대로 기록" : "잔액 덮어쓰기", 240, 255, 22, paper);
-    return replay ? "과거 복원" : "거래 " + n + "건";
+  }
+  c.drawImage(beBlueprint, 0, 0, 480, 300);
+  c.lineJoin = c.lineCap = "round";
+  for (const x of [20, 460]) for (const y of [20, 280]) {
+    path([x - 5, y, x + 5, y], beBlue, 1);
+    path([x, y - 5, x, y + 5], beBlue, 1);
+  }
+}
+function beNode(x, title, db = false, paused = false) {
+  local(x, 132, () => {
+    oval(0, 42, 44, 12, "#04193a99");
+    for (let i = 2; i >= 0; i--) {
+      const y = i * 23 - 31;
+      if (db) {
+        c.beginPath();
+        c.ellipse(0, y + 19, 34, 10, 0, 0, Math.PI);
+        c.lineTo(-34, y);
+        c.ellipse(0, y, 34, 10, 0, Math.PI, 2 * Math.PI);
+        c.closePath();
+        c.fillStyle = beNavy;
+        c.fill();
+        c.strokeStyle = beWhite;
+        c.lineWidth = 2;
+        c.stroke();
+        oval(0, y, 34, 10, "#226094");
+        c.stroke();
+        for (let j = 0; j < 4; j++) path([-26 + j * 3, y + 10 + j, -26 + j * 3, y + 15 + j], beBlue, 1);
+      } else {
+        const outline = [-36,y, -20,y-10, 36,y-10, 36,y+9, 20,y+19, -36,y+19, -36,y];
+        path(outline, beNavy);
+        path([-36,y, -20,y-10, 36,y-10, 20,y], "#28679a");
+        path([20,y, 36,y-10, 36,y+9, 20,y+19], "#10355b");
+        path(outline, beWhite, 2);
+        path([-36,y, 20,y, 36,y-10], beBlue, 1.5);
+        path([20,y, 20,y+19], beBlue, 1.5);
+        for (let j = 0; j < 5; j++) path([-28+j*4,y+7,-28+j*4,y+12], beBlue, 1.5);
+      }
+      oval(db ? 18 : 10, y + (db ? 18 : 10), 2.6, 2.6, paused ? beAmber : beBlue);
+    }
+    text(title, 0, 76, 18, beWhite);
+  });
+}
+function beFlow(x, end, y, f, color = beBlue) {
+  const d = Math.sign(end - x);
+  path([x,y,end,y], color, 1.6);
+  path([end-7*d,y-4,end,y,end-7*d,y+4], color, 2);
+  if (f < 0 || f > 1) return;
+  const px = mix(x, end, f);
+  oval(px, y, 10, 10, color + "36");
+  oval(px, y, 5, 5, beWhite);
+}
+function beRecord(x, y, w, label, color = beBlue) {
+  box(x-w/2, y-20, w, 40, beNavy, 4);
+  c.strokeStyle = color;
+  c.lineWidth = 2;
+  c.stroke();
+  box(x-w/2+5, y-14, 4, 28, color);
+  text(label, x+3, y+1, 19, color);
+}
+function beResult(label, color) {
+  path([40, 236, 440, 236], "#76ccff75", 1);
+  text(label, 240, 265, 24, color);
+}
+P.events = [
+  4.35,
+  (t, on) => {
+    beBoard();
+    const n = Math.min(3, Math.floor(t)), replay = t >= 3.5;
+    const stop = on && replay ? (t < 4 ? 1 : 2) : n;
+    const balance = [0, 100, 70, 90];
+    beNode(62, "거래 서버");
+    beNode(418, "저장소", true);
+    text(replay ? "두 번째 거래 시점" : "거래 기록", 240, 34, 20, beWhite);
+    for (let i = 0; i < 3; i++) {
+      const y = 82 + 50 * i;
+      if (i < n && (on || i === n - 1)) {
+        const color = i < stop ? beBlue : "#88a7cb";
+        beRecord(240, y, 124, on ? ["+100", "−30", "+20"][i] : balance[n] + "원", color);
+        beFlow(307, 376, y, replay && on && i < 2 ? (t-3.5-i*0.5)*2 : (t-i-1)*3, color);
+      } else if (i < n) {
+        c.setLineDash([4, 5]);
+        c.strokeStyle = "#86bcdf85";
+        c.strokeRect(178, y-20, 124, 40);
+        c.setLineDash([]);
+        text("삭제됨", 240, y, 17, "#91b4d4");
+      }
+      if (i === n || (i < n && on)) beFlow(104, 173, y, t-i);
+    }
+    beResult(replay && !on ? "당시 잔액 알 수 없음" : (replay ? "복원한 잔액  " : "잔액  ") + balance[stop] + "원", replay && !on ? beAmber : beBlue);
+    return replay ? "과거 조회" : "거래 " + n + "건";
   }
 ];
 P.gate = [
@@ -146,23 +235,37 @@ P.gate = [
 P.queue = [
   3.77,
   (t, on, p) => {
-    grid();
-    const made = Math.floor(t * 4),
-      done = Math.floor(t * 1.25),
-      n = on ? Math.min(p.cap, made - done) : made - done;
+    beBoard();
+    const input = t * p.rate / 4, output = t * p.out / 4;
+    const made = Math.floor(input), done = Math.floor(output);
+    const doneAtLastInput = Math.floor(made * p.out / p.rate);
+    const accepted = on ? Math.min(made, p.cap + doneAtLastInput) : made;
+    const n = accepted - done;
     const blocked = on && n === p.cap;
-    pill(blocked ? "생산 대기" : "생산 중", 98, 54, blocked ? ink : paper, blocked ? orange : ink);
-    pill("처리 " + done + "개", 379, 54);
-    arrow(134, 108, 345, 108, blocked ? grey : orange);
-    for (let i = 0; i < 18; i++) {
-      const x = 41 + (i % 6) * 68,
-        y = 128 + Math.floor(i / 6) * 44;
-      if (i < p.cap || i < n) {
-        box(x, y, 57, 36, i < n ? (i >= p.cap ? orange : paper) : panel, 6);
-        if (i < n) text(done + i + 1, x + 28, y + 18, 18, ink);
+    beNode(62, blocked ? "생산 대기" : "생산 중", false, blocked);
+    beNode(418, "처리 " + done + "건");
+    text(blocked ? "대기 신호" : "작업 대기열", 240, 34, 20, blocked ? beAmber : beWhite);
+    if (blocked) {
+      path([320, 107, 320, 62, 102, 62, 102, 89], beAmber, 2);
+      path([96, 81, 102, 89, 108, 81], beAmber, 2);
+      oval(320-(t*2%1)*218, 62, 5, 5, beAmber);
+    }
+    beFlow(104, 150, 132, blocked ? -1 : input%1, blocked ? "#678aab" : beBlue);
+    beFlow(330, 376, 132, n ? output%1 : -1);
+    for (let i = 0; i < Math.max(n, p.cap); i++) {
+      const x = 310 - (i % p.cap) * 28, y = 132 + Math.floor(i / p.cap) * 35;
+      const color = i < p.cap ? beBlue : beAmber;
+      box(x-12, y-15, 24, 30, beNavy, 3);
+      c.strokeStyle = color;
+      c.lineWidth = 1.6;
+      c.stroke();
+      if (i < n) {
+        oval(x, y, 7, 7, color);
+        oval(x-2, y-2, 2, 2, beWhite);
       }
     }
-    text("대기열  " + n + (on ? " / " + p.cap : "개"), 240, 278, 21, paper);
+    if (blocked) for (const x of [121, 130]) box(x, 119, 5, 26, beAmber);
+    beResult("대기  " + n + (on ? " / " + p.cap : "") + "건", n > p.cap ? beAmber : beBlue);
     return blocked ? "상한 도달" : "처리 중";
   }
 ];
@@ -329,25 +432,29 @@ P.rollout = [
 P.retry = [
   3.76,
   (t, on) => {
-    grid();
-    const retry = t > 2.04,
-      again = t > 3.02;
-    for (let i = 0; i < 2; i++) {
-      if (i && !retry) continue;
-      const y = 69 + 102 * i;
-      pill(on ? "키  A7" : i ? "재시도" : "결제", 84, y);
-      packet(143, y, 301, y, ease(t, 0.4 + 1.64 * i, 1.38 + 1.64 * i));
-      if (t > 1.38 + 1.64 * i) {
-        if (i && on) arrow(361, 141, 361, 99, orange);
-        else {
-          box(303, y - 27, 141, 54, paper, 6);
-          text("영수증 " + (i + 1), 373, y, 20, ink);
-        }
-      }
+    beBoard();
+    const retry = t >= 2.04, first = t >= 1.38, again = t >= 3.02;
+    beNode(62, "결제 서버");
+    beNode(418, "결제 내역", true);
+    text(on ? "같은 키로 요청" : "키 없이 요청", 240, 34, 20, beWhite);
+    for (let i = 0; i < (retry ? 2 : 1); i++) {
+      const y = 90 + 84*i, f = (t-0.4-i*1.64)/0.98;
+      beFlow(104, 173, y, f*2);
+      beRecord(240, y, 122, (i ? "재시도" : "결제") + (on ? "  A7" : ""));
+      if (i && on && again) {
+        beFlow(377, 307, y, (t-3.02)/0.94);
+        text("기존 응답", 240, 213, 17, beBlue);
+      } else beFlow(307, 377, y, f*2-1, i && again ? beAmber : beBlue);
     }
-    if (on && again) text("기존 응답", 362, 177, 20, light);
-    if (t > 1.46) text("응답 유실", 219, 111, 18, muted);
-    text("결제 합계  " + (again && !on ? "20,000" : t > 1.38 ? "10,000" : "0") + "원", 240, 253, 25, light);
+    if (first) {
+      beFlow(377, 307, 132, (t-1.38)*3, beAmber);
+      text("응답 유실", 240, 133, 17, beAmber);
+      path([286,126,298,138], beAmber, 2.5);
+      path([286,138,298,126], beAmber, 2.5);
+    }
+    const duplicate = again && !on;
+    if (duplicate) text("추가 결제", 240, 213, 17, beAmber);
+    beResult("결제 합계  " + (duplicate ? "20,000" : first ? "10,000" : "0") + "원", duplicate ? beAmber : beBlue);
     return retry ? "재시도" : "첫 요청";
   }
 ];
