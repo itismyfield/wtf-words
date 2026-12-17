@@ -64,24 +64,105 @@ P.affordance = [
     return open ? "주소 열림" : on && hover ? "강조" : "탐색";
   }
 ];
+const feInk = "#20213b", feIris = "#6248e7", feSlate = "#68708a", feRule = "#e8e9f2";
+
+function feAvatar(x, y, r, i) {
+  const [bg, hair, skin, shirt] = [
+    ["#ffcda7", "#442b44", "#ffad7e", "#8a4ee4"],
+    ["#c7bcff", "#292541", "#f2b58e", "#3647ae"],
+    ["#a9e8e1", "#7d3e39", "#ffca97", "#df6545"]
+  ][i];
+  local(x, y, () => {
+    oval(0, 0, 20, 20, bg);
+    c.clip();
+    oval(0, -3, 12, i === 1 ? 11 : 16, hair);
+    if (!i) oval(-7, -13, 6, 6, hair);
+    oval(0, 21, 16, 13, shirt);
+    box(-3, 4, 7, 8, skin, 3);
+    oval(1, -1, 9, 10, skin);
+    oval(-8, 0, 2, 2.5, skin);
+    if (i === 2) box(-9, -12, 19, 8, hair, 3);
+    else {
+      oval(-4, -9, 9, 5, hair);
+      oval(8, -9, 5, 4, hair);
+    }
+    for (const u of [-2, 5]) oval(u, -1, 1, 1.4, feInk);
+    path([0, 4, 2, 4.6, 4, 3.5], "#993f42", 1);
+  }, 0, r / 20);
+}
+
+const feFrames = new Map();
+
+function feWorkspace(title) {
+  c.lineCap = c.lineJoin = "round";
+  if (feFrames.has(title)) {
+    c.drawImage(feFrames.get(title), 0, 0, 480, 300);
+    return;
+  }
+  box(0, 0, 480, 300, shade(0, 300, "#e3e5ff", "#c1c8ef"));
+  c.save();
+  c.shadowColor = "#35317244";
+  c.shadowBlur = 28;
+  c.shadowOffsetY = 10;
+  box(26, 14, 428, 272, "#fff", 15);
+  c.restore();
+  box(26, 14, 428, 35, "#f4f5fb", [15, 15, 0, 0]);
+  ["#fa837a", "#f3be58", "#63c69d"].forEach((col, i) => oval(46 + i * 14, 32, 4.2, 4.2, col));
+  box(144, 21, 192, 21, "#fff", 7);
+  text("mori.team", 246, 32, 13, feSlate, 550);
+  ring(202, 30, 3, feSlate, 1.4);
+  box(197.5, 30, 9, 6, feSlate, 1.6);
+  path([425, 32, 437, 32, 431, 32, 431, 26, 431, 38], feSlate, 1.7);
+  box(26, 49, 428, 1, feRule);
+  box(48, 61, 31, 31, feIris, 9);
+  path([55, 82, 55, 72, 63, 79, 71, 72, 71, 82], "#fff", 3.5);
+  c.font = 'bold 21px -apple-system, sans-serif';
+  text(title, 91 + c.measureText(title).width / 2, 77, 21, feInk, 750);
+  for (let j = 0; j < 3; j++) oval(360 + j * 6, 77, 1.8, feSlate);
+  feAvatar(415, 77, 16, 0);
+  box(48, 103, 384, 1, feRule);
+  const frame = document.createElement("canvas");
+  frame.width = 960;
+  frame.height = 600;
+  frame.getContext("2d").drawImage(c.canvas, 0, 0, 960, 600);
+  feFrames.set(title, frame);
+}
+
+function fePointer(x, y, dt) {
+  if (dt >= 0 && dt < 0.4) ring(x, y, 6 + dt * 60, "#795aff77", 2);
+  local(x, y, () => {
+    const shape = [0, 0, 3, 26, 9, 20, 15, 31, 21, 28, 15, 17, 24, 16, 0, 0];
+    path(shape, "#fff", 4);
+    path(shape, feInk);
+  }, 0, dt >= 0 && dt < 0.18 ? 0.84 : 1);
+}
+
 P.debounce = [
   2.65,
   (t, on, p) => {
-    const n = Math.min(p.text.length, Math.floor(t / 0.42));
-    const count = on ? Number(t >= 0.42 * p.text.length + p.wait) : n;
-    windowFrame("검색");
-    box(77, 85, 326, 48, "#e1e1d5", 9);
-    ring(103, 108, 9, ink);
-    path([110, 115, 119, 124], ink, 3);
-    text(p.text.slice(0, n) + "│", 223, 109, 26, ink);
-    if (on) meter(78, 140, 324, n ? clamp((t - 0.42 * n) / p.wait) : 0, orange, 6, muted);
+    feWorkspace("자료 검색");
+    const step = 0.24, n = Math.min(p.text.length, Math.max(0, Math.floor((t - 0.57) / step)));
+    const since = t - 0.57 - step * n, count = on ? Number(n > 0 && since >= p.wait) : n;
+    box(48, 117, 384, 52, "#ebe8ff", 13);
+    box(51, 120, 378, 46, feIris, 11);
+    box(53, 122, 374, 42, "#fff", 9);
+    ring(77, 141, 8, feSlate, 2.2);
+    path([83, 147, 89, 153], feSlate, 2.3);
+    const query = p.text.slice(0, n);
+    c.font = '600 23px -apple-system, sans-serif';
+    const w = c.measureText(query).width;
+    text(query, 103 + w / 2, 143, 23, feInk, 600);
+    box(106 + w, 131, 2, 24, feIris);
+    if (on && n && !count) box(58, 163, 364 * clamp(since / p.wait), 3, "#ae9fff", 2);
+    fePointer(360, 148, t - 0.5);
+    text("서버 요청", 86, 199, 18, feSlate);
+    text(count + "회", 409, 198, 23, feIris, 750);
     for (let i = 0; i < p.text.length; i++) {
-      const x = 111 + i * 64,
-        active = i < count;
-      box(x - 25, 162, 50, 42, active ? ink : "#dadbce", 6);
-      if (active) text("↗", x, 183, 26, orange);
+      const x = 49 + 78 * i, sent = i < count;
+      box(x, 221, 70, 42, sent ? feIris : "#f2f3f9", 10);
+      if (sent) text(p.text.slice(0, on ? n : i + 1), x + 35, 242, 17, "#fff");
+      else box(x + 29, 241, 12, 2, "#c9ccdf", 1);
     }
-    text("서버 요청  " + count + "회", 239, 245, 24, ink);
     return on && n && !count ? "300 ms 대기" : count + "회 요청";
   }
 ];
@@ -199,20 +280,30 @@ P.latency = [
 P.optimistic = [
   2.46,
   (t, on) => {
-    windowFrame("공유 할 일");
-    const reject = t >= 3.21,
-      waiting = t >= 1.05 && !reject;
-    box(73, 96, 334, 65, "#dfdfd0", 8);
-    box(95, 111, 36, 36, ink, 8);
-    if (waiting) {
-      if (on) check(113, 128);
-      else local(113, 128, () => ring(0, 0, 11, paper, 3, 0.65), t * 9);
+    feWorkspace("팀 할 일");
+    const dt = t - 1.05, reject = t >= 3.21, waiting = dt >= 0 && !reject, done = on && waiting;
+    box(47, 114, 386, 57, done ? "#edeaff" : "#f5f6fb", 11);
+    for (let i = 0; i < 2; i++) {
+      const y = 142 + 57 * i;
+      box(63, y - 14, 28, 28, i ? "#c7ccdc" : feIris, 8);
+      if (!i && done) path([70, y, 75, y + 5, 84, y - 6], "#fff", 3.5);
+      else {
+        box(65, y - 12, 24, 24, "#fff", 6);
+        if (!i && waiting) local(77, y, () => ring(0, 0, 8, feIris, 3, 0.69), t * 8);
+      }
+      text(i ? "팀에 공유하기" : "시안 검토하기", 170, y, 20, !i && done ? feIris : feInk);
+      if (!i && done) box(106, y - 1, 129, 2, feIris);
+      feAvatar(401, y, 17, i + 1);
     }
-    text("검토 마치기", 253, 128, 23, ink);
-    if (waiting && on) box(180, 127, 146, 3, ink);
-    if (reject) action("저장 실패 · 읽기 전용 문서", 221, false);
-    else text(waiting ? "서버 응답 대기" : "미완료", 238, 224, 22, grey);
-    pointer(t, 1.05, 120, 132);
+    box(47, 228, 386, 1, feRule);
+    if (reject) text("저장 실패 · 읽기 전용 문서입니다", 240, 256, 17, "#b33448");
+    else {
+      box(62, 251, 202, 9, feRule, 5);
+      if (done) box(62, 251, 101, 9, feIris, 5);
+      text((done ? "1" : "0") + " / 2 완료", 375, 256, 17, done ? feIris : feSlate);
+    }
+    const approach = ease(t, 0, 1.05), away = ease(t, 1.15, 1.6);
+    fePointer(mix(291, 84, approach) + 15 * away, mix(210, 150, approach) + 9 * away, dt);
     return reject ? (on ? "되돌림" : "저장 거절") : waiting ? "처리 중" : "대기";
   }
 ];
@@ -355,23 +446,30 @@ P.inputprompt = [
 P.skeleton = [
   1.7,
   (t, on) => {
-    windowFrame("피드");
-    const loaded = t > 2.6,
-      asking = t > 0.5;
-    const pulse = 0.5 + 0.5 * Math.sin(t * 6);
-    for (let i = 0; i < 3; i++) {
-      const y = 112 + i * 62;
+    feWorkspace("활동 피드");
+    const loaded = t > 2.6, asking = t > 0.5;
+    const x = ((t * 380) % 720) - 160;
+    const shine = c.createLinearGradient(x - 100, 0, x + 100, 55);
+    shine.addColorStop(0, "#dfe2ee");
+    shine.addColorStop(0.5, "#f1f2f8");
+    shine.addColorStop(1, "#dfe2ee");
+    const posts = [["유진", "새 시안을 올렸어요"], ["준호", "검토를 마쳤어요"], ["서아", "팀에 공유했어요"]];
+    posts.forEach(([name, post], i) => {
+      const y = 134 + i * 57;
       if (loaded) {
-        oval(92, y, 18, 18, ink);
-        text("민수 · 방금", 206, y - 12, 19, ink);
-        text("배포를 마쳤다", 195, y + 12, 17, grey);
+        feAvatar(69, y, 20, i);
+        text(name, 119, y - 10, 18, feInk);
+        text(["방금", "3분 전", "8분 전"][i], 174, y - 10, 14, feSlate, 500);
+        c.font = '500 17px -apple-system, sans-serif';
+        text(post, 102 + c.measureText(post).width / 2, y + 11, 17, feSlate, 500);
       } else if (on && asking) {
-        const col = pulse > 0.5 ? "#d6d8cb" : "#bfc2b4";
-        oval(92, y, 18, 18, col);
-        box(122, y - 18, 190, 12, col, 5);
-        box(122, y + 6, 130, 12, col, 5);
+        oval(69, y, 20, 20, shine);
+        box(102, y - 18, 95, 14, shine, 5);
+        box(102, y + 5, [164, 135, 142][i], 13, shine, 5);
       }
-    }
+      if (i < 2 && (loaded || (on && asking))) box(102, y + 28, 323, 1, feRule);
+    });
+    fePointer(373, 85, t - 0.5);
     return loaded ? "불러옴" : asking ? (on ? "자리 표시" : "빈 화면") : "요청 전";
   }
 ];
