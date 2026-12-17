@@ -43,26 +43,59 @@ P.timebox = [
     return "회의 60분";
   }
 ];
+function miscMeeting(t, speaking, nod = 0) {
+  const wall = c.createLinearGradient(0, 0, 0, 300);
+  wall.addColorStop(0, "#293434");
+  wall.addColorStop(1, "#65776b");
+  box(0, 0, 480, 300, wall);
+  for (let x = 40; x < 480; x += 100) box(x, 0, 2, 260, "#19211e40");
+  const gesture = 0.85 + 0.15 * Math.sin(t * 16);
+  steelmanSpeaker(61, 1, speaking === 1 ? gesture : 0, 0);
+  steelmanSpeaker(419, -1, speaking === -1 ? gesture : 0, nod);
+  box(0, 257, 480, 43, "#382e29");
+  box(0, 257, 480, 8, "#ae8256");
+  path([140, 261, 124, 213, 186, 213, 201, 261], "#1a2324");
+  box(140, 257, 94, 5, ink, 2);
+  box(155, 231, 13, 8, muted, 4);
+  ring(317, 244, 9, paper, 5);
+  box(288, 229, 29, 32, paper, 5);
+  box(292, 230, 21, 3, "#70492a", 2);
+}
+function miscSpeech(left, y, w, message, alpha = 1) {
+  const x = left ? 25 : 455 - w, color = left ? paper : "#ffcb91";
+  c.save();
+  c.globalAlpha = alpha;
+  c.translate(x, y + (1 - alpha) * 10);
+  box(0, 0, w, 46, color, 16);
+  path(left ? [30, 44, 30, 60, 49, 44] : [w - 54, 44, w - 31, 59, w - 34, 44], color);
+  text(message, w / 2, 24, 20, ink);
+  c.restore();
+}
 P.lead = [
   2.13,
   (t, on) => {
-    grid();
-    const scroll = 107 * ease(t, 2.64, 4.03);
-    box(47, 21, 386, 258, paper, 12);
-    text("출시 일정 보고", 238, 54, 24, ink);
+    const scroll = 72 * ease(t, 2.64, 4.03);
+    miscMeeting(t, 0, 5 * Math.sin(Math.PI * ease(t, on ? 0.4 : 3.7, on ? 1 : 4.3)));
+    box(94, 13, 292, 187, ink, 10);
+    box(99, 18, 282, 177, paper, 6);
+    box(113, 33, 23, 16, "#446d69", 3);
+    path([114, 35, 124, 42, 135, 35], paper, 1.5);
+    text("출시 일정 보고", 236, 42, 20, ink);
+    box(111, 62, 258, 1, "#c7c3b3");
     c.save();
     c.beginPath();
-    c.rect(53, 81, 373, 157);
+    c.rect(106, 73, 257, 108);
     c.clip();
-    const lines = ["지난주부터 부하 시험을", "세 차례 진행했습니다.", "마지막 시험에서 응답이", "늦어졌습니다."];
+    const lines = ["부하 시험을 세 번 했습니다.", "마지막 시험에서 응답이", "평소보다 느려졌습니다.", "서버 증설에 7일이 걸립니다."];
     lines.splice(on ? 0 : 4, 0, "출시를 일주일 미룹시다.");
     lines.forEach((str, i) => {
-      const y = 110 + 50 * i - scroll;
-      if (i === (on ? 0 : 4)) box(66, y - 19, 348, 40, orange, 6);
-      text(str, 240, y, 22, ink);
+      const y = 91 + 36 * i - scroll;
+      if (i === (on ? 0 : 4)) box(110, y - 17, 252, 33, light, 5);
+      text(str, 236, y, 19, ink);
     });
     c.restore();
-    box(420, 80 + scroll * 0.75, 6, 91, grey, 4);
+    box(368, 73, 4, 108, "#dad7c8", 2);
+    box(368, 73 + scroll * 0.6, 4, 64, "#759c92", 2);
     return scroll ? "아래로 읽기" : "첫 화면";
   }
 ];
@@ -121,26 +154,18 @@ P.partition = [
 P.premortem = [
   3.11,
   (t, on) => {
-    grid();
-    pill(on ? "6개월 뒤, 왜 실패했을까?" : "일정에 문제없을까?", 240, 46, ink, orange, 22);
-    const rows = [
-      ["결제 연동 지연", "시험 서버 확보"],
-      ["담당자 부재", "인수인계"],
-      ["일정 초과", "범위 조정"]
-    ];
-    if (!on && t < 3.62) text("“일정이 좀 빠듯해요.”", 240, 154, 24, paper);
-    else
-      rows.forEach(([cause, fix], i) => {
-        const y = 114 + i * 53;
-        if (t < (on ? 0.57 + i * 0.68 : 3.62 + i * 0.27)) return;
-        box(25, y - 22, 430, 45, ink, 8);
-        text(cause, 138, y, 20, paper);
-        if (on) {
-          arrow(222, y, 258, y, orange);
-          text(fix, 349, y, 20, light);
-        } else text("출시 후 발견", 347, y, 20, light);
-      });
-    return on ? "시작 전 대비" : t < 3.62 ? "계획 회의" : "출시 후";
+    const late = !on && t > 3.62;
+    miscMeeting(t, t < 0.8 ? 1 : t < 2 ? -1 : 0);
+    miscSpeech(true, 14, 308, on ? "6개월 뒤, 왜 실패했을까요?" : "일정에 문제없을까요?");
+    miscSpeech(false, 76, 295, on ? "결제 연동이 늦어졌어요." : "일정이 좀 빠듯해요.", ease(t, 0.76, 1.04));
+    const note = ease(t, late ? 3.62 : 1.6, late ? 3.9 : 1.94);
+    c.save();
+    c.globalAlpha = note;
+    box(115, 137, 250, 65, ink, 14);
+    text(late ? "출시 뒤 발견" : "지금 할 일", 240, 157, 18, paper);
+    text(on ? "결제 시험 서버 확보" : late ? "결제 연동 지연" : "일정 재검토", 240, 183, 20, light);
+    c.restore();
+    return on ? "시작 전 대비" : late ? "출시 후" : "계획 회의";
   }
 ];
 P.vacuous = [
@@ -161,22 +186,24 @@ P.vacuous = [
 P.xy = [
   3.82,
   (t, on) => {
-    grid();
-    const answer = t > 2.28;
-    pill("파일명 끝 세 글자를 잘라 줘", 240, 45);
-    if (t > 0.81) text(on ? "왜 필요해요?  →  확장자를 찾으려고요." : "뒤에서 세 글자만 남길게요.", 240, 108, 21, paper);
+    const reply = ease(t, 0.8, 1.08), answer = ease(t, 2.45, 2.76);
+    miscMeeting(t, t < 0.8 || (on && t > 1.68 && t < 2.45) ? 1 : t < 1.68 ? -1 : 0);
+    miscSpeech(true, 14, 312, "파일명 끝 세 글자만 줘요.");
+    miscSpeech(false, 76, on ? 156 : 296, on ? "왜 필요해요?" : "끝에서 세 글자만 남길게요.", reply);
+    if (on) miscSpeech(true, 76, 238, "확장자를 찾으려고요.", ease(t, 1.68, 1.94));
+    box(115, 137, 250, 65, ink, 14);
+    c.save();
+    c.globalAlpha = answer;
+    box(on ? 222 : 260, 148, on ? 95 : 57, 42, light, 5);
+    c.restore();
     for (const [i, ch] of [..."photo.jpeg"].entries()) {
-      const x = 78 + i * 36,
-        active = answer && i >= (on ? 5 : 7);
-      box(x - 16, 148, 32, 52, active ? orange : ink, 5);
-      text(ch, x, 174, 26, active ? ink : paper);
+      text(ch, 136 + 19 * i, 169, 25, answer > 0.5 && i >= (on ? 5 : 7) ? ink : paper);
     }
     if (answer) {
-      text(on ? "확장자  .jpeg" : "끝 세 글자  peg", 224, 249, 24, paper);
-      if (on) check(354, 249);
-      else cross(354, 249);
+      if (on) check(340, 169, light);
+      else cross(340, 169);
     }
-    return answer ? "결과" : "요청";
+    return answer ? (on ? "확장자 .jpeg" : "끝 세 글자 peg") : "요청";
   }
 ];
 function steelmanSpeaker(x, flip, speaking, agree) {

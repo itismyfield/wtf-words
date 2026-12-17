@@ -1481,57 +1481,183 @@ function linelessSoft(x, y, r, sx, sy, color, alpha) {
   c.fillRect(-r, -r, 2 * r, 2 * r);
   c.restore();
 }
-function linelessHead(lx, on) {
-  box(214, 228, 52, 60, linelessSkin);
-  if (on) linelessSoft(240 - 6 * lx, 234, 34, 1.2, 0.5, linelessShadow, 0.7);
-  oval(240, 150, 80, 98, linelessHair);
-  c.save();
-  c.beginPath();
-  c.ellipse(240, 160, 74, 90, 0, 0, Math.PI * 2);
-  c.clip();
-  box(150, 60, 180, 200, linelessSkin);
-  if (on) {
-    const side = c.createLinearGradient(166, 0, 314, 0);
-    const a = Math.abs(lx) * 0.55;
-    const dark = linelessShadow + Math.round(a * 255).toString(16).padStart(2, "0");
-    side.addColorStop(0, lx > 0 ? dark : linelessShadow + "00");
-    side.addColorStop(0.5, linelessShadow + "00");
-    side.addColorStop(1, lx < 0 ? dark : linelessShadow + "00");
-    c.fillStyle = side;
-    c.fillRect(150, 60, 180, 200);
-    linelessSoft(240 + 40 * lx, 168, 40, 1, 1, "#fff3e4", 0.35);
-    linelessSoft(198, 190, 26, 1.2, 0.8, "#f07c70", 0.45);
-    linelessSoft(282, 190, 26, 1.2, 0.8, "#f07c70", 0.45);
-    linelessSoft(240 - 12 * lx, 174, 28, 0.34, 1, linelessShadow, 0.55 + 0.45 * Math.abs(lx));
-    linelessSoft(240 - 5 * lx, 199, 13, 1.4, 0.45, linelessShadow, 0.85);
-    linelessSoft(240 + 3 * lx, 190, 7, 1, 1, "#ffffff", 0.75);
-    linelessSoft(240, 216, 13, 1.5, 0.5, "#b8524c", 0.9);
-    linelessSoft(240 - 3 * lx, 229, 12, 1.4, 0.4, linelessShadow, 0.6);
-  }
-  c.restore();
-  path([158, 120, 186, 84, 214, 112, 240, 80, 264, 114, 292, 84, 322, 120, 318, 70, 162, 70], linelessHair);
-  for (const s of [-1, 1]) {
-    path([240 + s * 22, 128, 240 + s * 34, 124, 240 + s * 46, 128], linelessHair, 4);
-    oval(240 + s * 34, 152, 9, 13, "#2a1d1a");
-    oval(240 + s * 34 - 3, 147, 3, 3.5, paper);
-  }
-  if (!on) {
-    c.lineCap = "round";
-    path([246, 166, 236, 192, 248, 194], "#8a4a3c", 3);
-    path([224, 214, 240, 219, 256, 214], "#8a4a3c", 3);
+let artBackdrop, artPortrait;
+function artStudio() {
+  artBackdrop ??= screentoneLayer((g) => {
+    g.fillStyle = studyGradient(g, 0, 0, 400, 300, "#ffdfa8", "#e4ad8d", "#a37679");
+    g.fillRect(0, 0, 480, 300);
+    studyOval(g, 240, 151, 132, 132, "#ffedc27a");
+    const rnd = sssRand(73);
+    for (let i = 0; i < 4800; i++) {
+      const x = rnd() * 480, y = rnd() * 300;
+      studyOval(g, x, y, rnd() * 19, rnd() * 2, i % 2 ? "#ffefb909" : "#74365306", -0.8);
+    }
+  });
+  studyDraw(artBackdrop);
+}
+function artSoft(g, x, y, w, h, color, tilt = 0) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(tilt);
+  g.scale(w, h);
+  studyOval(g, 0, 0, 1, 1, studyGlow(g, 0, 0, 1, color, color.slice(0, 7) + "00"));
+  g.restore();
+}
+function artBust(g) {
+  studyPaint(g, "M218 206H262L269 254L307 279H171L211 254Z", studyGradient(g, 0, 223, 0, 264, "#803642", "#ee9569", "#ffc898"));
+  studyPaint(g, "M87 303Q92 279 154 267L197 248L201 239Q240 263 279 239L283 248L326 267Q388 279 393 303Z", studyGradient(g, 100, 266, 384, 294, "#61786a", "#315255", "#182839"));
+  studyPaint(g, "M197 248Q240 277 283 248 M189 253Q240 288 291 253", "#f1c482", 1.7);
+  studyPaint(g, "M240 263L250 275L240 290L230 275Z", "#ffc780");
+  studyPaint(g, "M240 267L246 275L240 285L234 275Z", "#287b75");
+  studyPaint(g, "M234 275L240 267L242 273Z", "#9fdbad");
+}
+const artCheeks = "M156 124C153 66 324 59 324 124L317 181C314 211 263 240 245 242Q240 243 235 242C217 240 166 211 163 181Z";
+function artFace(g, soft, lx) {
+  g.save();
+  g.clip(new Path2D(artCheeks));
+  g.fillStyle = "#ffca9e";
+  g.fillRect(146, 60, 190, 190);
+  if (soft) {
+    g.fillStyle = studyGlow(g, 240 + lx * 40, 172, 119, "#ffe8bd", "#ffcf9e", "#e78971", "#8e4654");
+    g.fillRect(146, 60, 190, 190);
+    g.fillStyle = studyGradient(g, 0, 104, 0, 147, "#6922389e", "#b23e3400");
+    g.fillRect(148, 63, 185, 84);
+    for (const s of [-1, 1]) {
+      artSoft(g, 240 + s * 52, 182, 39, 24, "#f35350b0");
+      artSoft(g, 240 + s * 47, 176, 26, 11, "#fff6be65");
+      artSoft(g, 240 + s * 37, 150, 39, 27, "#9b36498a");
+    }
+    artSoft(g, 240 - lx * 9, 173, 11, 22, "#b15043a8", lx * 0.21);
+    artSoft(g, 240 - lx * 4, 189, 14, 5, "#a04040cf");
+    artSoft(g, 240, 182, 13, 9, "#ff966be0");
+    artSoft(g, 240 + lx * 3, 181, 6, 3.6, "#fff9d6");
+    artSoft(g, 240, 216, 13, 4, "#b2554690");
+    studyPaint(g, "M222 202Q231 203 236 202L240 204L244 202Q249 203 258 202Q240 219 222 202", studyGradient(g, 0, 202, 0, 211, "#a93f4c", "#ed8270", "#ffc08c"));
+    artSoft(g, 240, 208, 8, 1.8, "#ffe9b9");
+  } else {
+    g.lineCap = "round";
+    studyPaint(g, "M242 165L234 186L246 188 M223 203Q240 213 257 203", "#8a413a", 2.8);
     for (const s of [-1, 1])
-      for (let i = 0; i < 3; i++) path([240 + s * (36 + i * 9) - 4, 196, 240 + s * (36 + i * 9) + 4, 186], "#d0685c", 2.5);
-    c.lineCap = "butt";
+      for (let i = 0; i < 3; i++) studyPaint(g, `M${235 + s * (42 + i * 8)} 188l6 -9`, "#db6959", 2.5);
+  }
+  g.restore();
+}
+function artEyes(g) {
+  for (const s of [-1, 1]) {
+    g.save();
+    g.translate(240 + 37 * s, 156);
+    g.scale(s, 1);
+    studyPaint(g, "M-19 -24Q2 -38 22 -27Q3 -32 -18 -20Z", "#592b32");
+    const eye = new Path2D("M-19 3C-12 -16 7 -17 20 -7Q17 16 -3 14Q-15 13 -19 3Z");
+    studyPaint(g, eye, studyGradient(g, 0, -12, 0, 13, "#bf827b", "#fff4d9", "#fff2cf"));
+    g.save();
+    g.clip(eye);
+    studyOval(g, -1, 0, 13, 15, "#251529");
+    studyOval(g, -1, 0, 11, 13, studyGradient(g, 0, -4, 0, 13, "#25202e", "#357265", "#e9bc62"));
+    studyOval(g, -1, -2, 6, 9, "#211725");
+    studyOval(g, -1 - s * 5, -5, 3.6, 3.2, "#fff4df");
+    studyOval(g, -1 + s * 6, 5, 1.6, 1.6, "#ffedba");
+    g.restore();
+    studyPaint(g, "M-20 5Q-12 -17 11 -13Q22 -10 26 -15Q23 -6 17 -4Q-2 -20 -20 5", "#32182a");
+    studyPaint(g, "M7 13Q16 10 18 4", "#743744", 1.2);
+    g.restore();
+  }
+}
+function artLocks(g, grouped) {
+  const rnd = sssRand(23);
+  if (!grouped) {
+    for (let i = 0; i < 1450; i++) {
+      const a = rnd() * 2 - 1, s = Math.sign(a), side = Math.abs(a) > 0.69;
+      const x = 240 + (side ? s * (68 + rnd() * 53) : a * 123);
+      const y = side ? 202 + rnd() * 55 : 108 + rnd() * 29;
+      const color = ["#281629", "#482030", "#6b3233", "#9e4c3e", "#e28a53"][i % 5];
+      studyPaint(g, `M${231 + a * 16} ${19 + rnd() * 13} C${231 + a * 129} ${20 + rnd() * 27} ${x - s * rnd() * 19} ${y - 65} ${x} ${y}`, color, 0.4 + rnd() * 1.15);
+    }
+    return;
+  }
+  const locks = [
+    ["M227 23C106 23 154 180 109 224C173 204 172 86 227 23", 143, 71],
+    ["M241 22C356 14 328 164 372 221C306 209 307 83 241 22", 317, 74],
+    ["M220 27C128 54 135 216 181 248Q165 196 182 127Z", 154, 104],
+    ["M259 27C353 55 344 205 299 245Q316 202 296 111Z", 310, 94],
+    ["M226 23Q138 46 160 151Q175 117 201 105Z", 173, 78],
+    ["M237 22C187 25 173 98 188 134Q197 109 224 94Z", 199, 76],
+    ["M234 21C285 14 333 63 312 144Q306 114 275 101Z", 296, 69],
+    ["M230 21C280 20 297 88 277 129Q274 112 241 93Z", 264, 70],
+    ["M240 20C213 19 191 102 226 140C217 113 274 82 240 20", 228, 67]
+  ];
+  for (const [d, x, y] of locks) {
+    g.save();
+    g.clip(new Path2D(d));
+    g.fillStyle = studyGlow(g, x, y, 79, "#cc7050", "#893d38", "#4d2330", "#251526");
+    g.fillRect(100, 10, 280, 250);
+    studyPaint(g, d, "#29132468", 5);
+    if (Math.abs(x - 240) > 80) {
+      artSoft(g, x, 186, 31, 88, "#99474980");
+      const side = Math.sign(x - 240);
+      for (let i = 0; i < 12; i++) {
+        const u = x + rnd() * 31 - 14;
+        studyPaint(g, `M${u} 105Q${u - 4 * side} 196 ${u + side * 28} 241`, "#ed916426", 0.7);
+      }
+    }
+    const bend = (x - 240) * 0.22;
+    for (let i = 0; i < 17; i++) {
+      const u = x + rnd() * 36 - 18, h = rnd() * 13;
+      studyPaint(g, `M${u} ${y - h}l${bend * 0.21} ${h + 4}l-3 5Z`, "#ffc07855");
+      studyPaint(g, `M${u - bend} ${y - 42}Q${u + 5} ${y} ${u - 8} ${y + 76 + rnd() * 53}`, i % 2 ? "#ffd17622" : "#30132330", 0.8);
+    }
+    g.restore();
+  }
+  studyPaint(g, "M230 24Q152 9 134 126 M252 22Q337 26 342 150 M212 66Q196 113 232 145", "#6e3433", 1.1);
+}
+function artPortraitLayers() {
+  const base = screentoneLayer((g) => {
+    studyPaint(g, "M240 19C120 15 145 145 117 222Q233 274 360 219C332 173 364 17 240 19", studyGradient(g, 0, 20, 0, 244, "#582638", "#341628", "#201422"));
+    artBust(g);
+  });
+  const eyes = screentoneLayer(artEyes);
+  const locks = [false, true].map((grouped) => {
+    const hair = screentoneLayer((g) => artLocks(g, grouped));
+    const silhouette = screentoneLayer((g) => {
+      g.drawImage(hair, 0, 0, 480, 300);
+      g.globalCompositeOperation = "source-in";
+      g.fillStyle = "#170f1f";
+      g.fillRect(0, 0, 480, 300);
+    });
+    return { hair, silhouette };
+  });
+  return { base, eyes, locks };
+}
+function artSitter(grouped, soft, lx, silhouette = 0) {
+  const { base, eyes, locks } = (artPortrait ??= artPortraitLayers());
+  const layers = locks[+grouped];
+  studyDraw(base);
+  artFace(c, soft, lx);
+  studyDraw(eyes);
+  studyDraw(layers.hair);
+  for (const y of [109, 118]) {
+    studyPaint(c, `M310 ${y}l25 -8`, "#ffc674", 3);
+    studyOval(c, 310, y, 2.4, 2.4, "#fff2bc");
+  }
+  if (silhouette) {
+    c.save();
+    c.globalAlpha = silhouette;
+    studyPaint(c, artCheeks, "#ffe6b6");
+    studyDraw(layers.silhouette);
+    c.restore();
   }
 }
 P.lineless = [
-  3.4,
+  3.9,
   (t, on) => {
-    grid();
+    artStudio();
     const lx = -1 + 2 * ease(t, 0.4, 4.4);
-    path([60, 36, 420, 36], "#ffffff18", 2);
-    oval(240 + lx * 180, 36, 10, 10, orange);
-    linelessHead(lx, on);
+    c.save();
+    c.translate(240, 151);
+    c.scale(1.54, 1.54);
+    c.translate(-240, -165);
+    artSitter(true, on, lx);
+    c.restore();
     return lx < -0.3 ? "빛 왼쪽" : lx > 0.3 ? "빛 오른쪽" : "빛 정면";
   }
 ];
@@ -1611,216 +1737,13 @@ P.iris = [
   }
 ];
 
-let hairclumpCache;
-function hairclumpRng(seed) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-function hairclumpLayer(draw) {
-  const cv = document.createElement("canvas");
-  cv.width = 960;
-  cv.height = 600;
-  const g = cv.getContext("2d");
-  g.scale(2, 2);
-  draw(g);
-  return cv;
-}
-function hairclumpSil(src, color) {
-  const cv = document.createElement("canvas");
-  cv.width = src.width;
-  cv.height = src.height;
-  const g = cv.getContext("2d");
-  g.drawImage(src, 0, 0);
-  g.globalCompositeOperation = "source-in";
-  g.fillStyle = color;
-  g.fillRect(0, 0, cv.width, cv.height);
-  return cv;
-}
-function hairclumpLock(g, x0, y0, cx, cy, x1, y1, w, hiA = 0.9) {
-  const dx = cx - x0,
-    dy = cy - y0,
-    l = Math.hypot(dx, dy);
-  const nx = (-dy / l) * (w / 2),
-    ny = (dx / l) * (w / 2);
-  g.beginPath();
-  g.moveTo(x0 + nx, y0 + ny);
-  g.quadraticCurveTo(cx + nx * 0.85, cy + ny * 0.85, x1, y1);
-  g.quadraticCurveTo(cx - nx * 0.85, cy - ny * 0.85, x0 - nx, y0 - ny);
-  g.closePath();
-  const gr = g.createLinearGradient(cx + nx, cy + ny, cx - nx, cy - ny);
-  gr.addColorStop(0, "#22160f");
-  gr.addColorStop(0.45, "#6e4c3a");
-  gr.addColorStop(0.6, "#8a6450");
-  gr.addColorStop(1, "#2a1c15");
-  g.fillStyle = gr;
-  g.fill();
-  g.strokeStyle = "#160e0a";
-  g.lineWidth = 1.4;
-  g.stroke();
-  const mx = mix(x0, cx, 0.6),
-    my = mix(y0, cy, 0.6);
-  g.beginPath();
-  g.ellipse(mx + nx * 0.15, my + ny * 0.15, w * 0.12, w * 0.32, Math.atan2(dy, dx) + Math.PI / 2, 0, Math.PI * 2);
-  g.fillStyle = `rgba(214,170,140,${0.35 * hiA})`;
-  g.fill();
-}
-const hairclumpBack = [150, 118, 140, 210, 154, 262, 176, 232, 198, 256, 240, 240, 282, 256, 304, 232, 326, 262, 340, 210, 330, 118];
-const hairclumpFront = [
-  [208, 66, 184, 98, 176, 142, 34],
-  [230, 60, 218, 100, 212, 134, 34],
-  [252, 60, 256, 100, 246, 138, 34],
-  [274, 64, 290, 100, 290, 130, 32],
-  [292, 74, 314, 104, 320, 146, 28]
-];
-const hairclumpSide = [
-  [172, 92, 150, 160, 162, 236, 30],
-  [186, 110, 176, 170, 186, 222, 20],
-  [308, 92, 330, 160, 318, 236, 30],
-  [294, 110, 304, 170, 294, 222, 20]
-];
-function hairclumpFace(g) {
-  g.fillStyle = linelessSkin;
-  g.fillRect(222, 228, 36, 60);
-  g.beginPath();
-  g.ellipse(240, 170, 62, 76, 0, 0, Math.PI * 2);
-  g.fill();
-  g.fillStyle = "#2a1d1a";
-  for (const s of [-1, 1]) {
-    g.beginPath();
-    g.ellipse(240 + s * 24, 182, 7, 10, 0, 0, Math.PI * 2);
-    g.fill();
-  }
-  g.fillStyle = "#b8524c";
-  g.beginPath();
-  g.ellipse(240, 214, 7, 2.6, 0, 0, Math.PI * 2);
-  g.fill();
-}
-function hairclumpPoly(g, pts, color) {
-  g.beginPath();
-  for (let i = 0; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
-  g.closePath();
-  g.fillStyle = color;
-  g.fill();
-}
-function hairclumpBuild() {
-  const out = [];
-  for (const on of [0, 1]) {
-    const back = hairclumpLayer((g) => {
-      hairclumpPoly(g, hairclumpBack, "#2a1c16");
-      g.beginPath();
-      g.ellipse(240, 118, 88, 72, 0, 0, Math.PI * 2);
-      g.fillStyle = "#3b2a22";
-      g.fill();
-      if (on) {
-        for (const [x0, y0, cx, cy, x1, y1, w] of [
-          [168, 120, 148, 200, 154, 262, 34],
-          [190, 130, 186, 200, 198, 256, 30],
-          [290, 130, 294, 200, 282, 256, 30],
-          [312, 120, 332, 200, 326, 262, 34]
-        ])
-          hairclumpLock(g, x0, y0, cx, cy, x1, y1, w, 0.5);
-        for (const [x1, y1, w] of [[168, 96, 44], [200, 70, 44], [240, 62, 46], [280, 70, 44], [312, 96, 44]])
-          hairclumpLock(g, 240, 46, mix(240, x1, 0.55), mix(46, y1, 0.3), x1, y1 + 20, w, 0.7);
-      } else {
-        const r = hairclumpRng(11);
-        g.lineCap = "round";
-        for (let i = 0; i < 320; i++) {
-          const a = Math.PI * (0.05 + 0.9 * r());
-          const ex = 240 - Math.cos(a) * (88 + 8 * r()),
-            ey = 118 + Math.sin(a) * 30 + 60 * r() + (Math.abs(Math.cos(a)) > 0.7 ? 100 * r() : 0);
-          g.beginPath();
-          g.moveTo(240 + (r() - 0.5) * 20, 48 + r() * 8);
-          g.quadraticCurveTo(240 - Math.cos(a) * 96, 80 + r() * 30, ex + (r() - 0.5) * 16, ey);
-          g.strokeStyle = r() < 0.5 ? "#6b4a3a99" : "#17100c99";
-          g.lineWidth = 0.6 + r() * 0.6;
-          g.stroke();
-        }
-        for (let i = 0; i < 160; i++) {
-          const side = r() < 0.5 ? -1 : 1;
-          const y = 120 + r() * 140,
-            x = 240 + side * (92 + (y > 200 ? 0 : 0) + r() * 4);
-          g.beginPath();
-          g.moveTo(x - side * 6, y - 10);
-          g.quadraticCurveTo(x + side * 4, y, x + side * (2 + r() * 10), y + 6 + r() * 14);
-          g.strokeStyle = "#3b2a22cc";
-          g.lineWidth = 0.7;
-          g.stroke();
-        }
-      }
-    });
-    const face = hairclumpLayer(hairclumpFace);
-    const front = hairclumpLayer((g) => {
-      if (on) {
-        for (const l of hairclumpSide) hairclumpLock(g, ...l);
-        for (const l of hairclumpFront) hairclumpLock(g, ...l);
-      } else {
-        hairclumpPoly(g, [170, 100, 166, 140, 186, 128, 214, 134, 240, 128, 268, 134, 296, 126, 314, 140, 310, 100, 240, 56], "#3b2a22");
-        hairclumpPoly(g, [160, 96, 148, 170, 160, 232, 186, 226, 184, 120], "#33241c");
-        hairclumpPoly(g, [320, 96, 332, 170, 320, 232, 294, 226, 296, 120], "#33241c");
-        const r = hairclumpRng(29);
-        g.lineCap = "round";
-        for (let i = 0; i < 260; i++) {
-          const x0 = 182 + r() * 116,
-            ex = x0 + (r() - 0.5) * 30,
-            ey = 112 + r() * 40;
-          g.beginPath();
-          g.moveTo(240 + (x0 - 240) * 0.4, 56 + r() * 10);
-          g.quadraticCurveTo(x0, 84, ex, ey);
-          g.strokeStyle = r() < 0.5 ? "#7a5644aa" : "#140d0aaa";
-          g.lineWidth = 0.5 + r() * 0.7;
-          g.stroke();
-        }
-        for (const s of [-1, 1])
-          for (let i = 0; i < 120; i++) {
-            const x0 = 240 + s * (66 + r() * 26),
-              ex = x0 + s * (r() * 18 - 6),
-              ey = 170 + r() * 76;
-            g.beginPath();
-            g.moveTo(240 + s * (60 + r() * 20), 80 + r() * 20);
-            g.quadraticCurveTo(x0 + s * 8, 140, ex, ey);
-            g.strokeStyle = r() < 0.5 ? "#7a5644aa" : "#140d0aaa";
-            g.lineWidth = 0.5 + r() * 0.7;
-            g.stroke();
-          }
-      }
-    });
-    out.push({ back, face, front, backSil: hairclumpSil(back, paper), faceSil: hairclumpSil(face, grey), frontSil: hairclumpSil(front, paper) });
-  }
-  return out;
-}
 P.hairclump = [
   2.8,
   (t, on) => {
-    grid();
-    hairclumpCache ??= hairclumpBuild();
-    const L = hairclumpCache[on ? 1 : 0];
-    const reveal = 40 + 240 * ease(t, 0.2, 2.4);
+    artStudio();
     const sil = ease(t, 3.2, 3.6) - ease(t, 4.5, 4.9);
-    const draw = (img, clip) => {
-      c.save();
-      if (clip) {
-        c.beginPath();
-        c.rect(0, 0, 480, reveal);
-        c.clip();
-      }
-      c.drawImage(img, 0, 0, 480, 300);
-      c.restore();
-    };
-    for (const [k, clip] of [["back", 1], ["face", 0], ["front", 1]]) {
-      c.globalAlpha = 1 - sil;
-      draw(L[k], clip);
-      if (sil > 0) {
-        c.globalAlpha = sil;
-        draw(L[k + "Sil"], clip);
-      }
-    }
-    c.globalAlpha = 1;
-    if (reveal > 100) box(300, 92, 22, 9, orange, 4);
-    return t < 2.4 ? "그리는 중" : sil > 0.5 ? "실루엣" : "완성";
+    artSitter(on, true, -0.7 + 1.4 * ease(t, 0.2, 2.9), sil);
+    return sil > 0.5 ? "실루엣" : "머리 모양";
   }
 ];
 
@@ -2364,177 +2287,106 @@ P.handpaint = [
   }
 ];
 
-let nprCache;
-function nprGeom() {
-  const W = 560,
-    H = 520,
-    N = W * H;
-  const type = new Uint8Array(N),
-    nx = new Float32Array(N),
-    ny = new Float32Array(N),
-    nz = new Float32Array(N),
-    n1 = new Float32Array(N),
-    n2 = new Float32Array(N);
-  const spots = [
-    [200, 90, 13],
-    [262, 76, 10],
-    [300, 110, 9],
-    [168, 120, 8],
-    [238, 116, 8],
-    [228, 72, 6]
-  ];
-  for (let j = 0; j < H; j++)
-    for (let i = 0; i < W; i++) {
-      const x = 100 + (i + 0.5) / 2,
-        y = 30 + (j + 0.5) / 2,
-        k = j * W + i;
-      n1[k] = impastoNoise((x * 0.8 + y * 0.6) / 16, (-x * 0.6 + y * 0.8) / 3.5, 50);
-      n2[k] = impastoNoise(x * 0.9, y * 0.9, 51);
-      const dx = (x - 240) / 112,
-        dy = (y - 134) / 76,
-        r2 = dx * dx + dy * dy;
-      const hw = 30 + 0.12 * (y - 134);
-      const gd = ((x - 240) / 130) ** 2 + ((y - 252) / 30) ** 2;
-      let a, b, cz;
-      if (y <= 134 && r2 < 1) {
-        const dz = Math.sqrt(1 - r2);
-        a = dx / 112;
-        b = dy / 76;
-        cz = dz / 90;
-        type[k] = spots.some(([sx, sy, sr]) => (x - sx) ** 2 + (y - sy) ** 2 < sr * sr) ? 2 : 1;
-      } else if (y > 134 && y < 240 && Math.abs(x - 240) < hw) {
-        a = (x - 240) / hw;
-        cz = Math.sqrt(Math.max(0, 1 - a * a));
-        b = 0.05;
-        type[k] = 4;
-      } else if (y > 134 && dx * dx + ((y - 134) / 16) ** 2 < 1) {
-        a = 0;
-        b = 1;
-        cz = 0.4;
-        type[k] = 3;
-      } else if (gd < 1) {
-        a = 0;
-        b = -0.8;
-        cz = 0.6;
-        type[k] = 5;
-      } else continue;
-      const L = Math.hypot(a, b, cz);
-      nx[k] = a / L;
-      ny[k] = b / L;
-      nz[k] = cz / L;
-    }
-  return { W, H, type, nx, ny, nz, n1, n2, frames: [new Map(), new Map()] };
+let artMushrooms;
+function artMoss(g, front) {
+  const rnd = sssRand(front ? 92 : 63);
+  if (!front) {
+    g.fillStyle = studyGradient(g, 0, 211, 0, 300, "#97a47e", "#587268", "#243747");
+    studyPaint(g, "M0 228Q109 194 221 214Q337 198 480 226V300H0Z", g.fillStyle);
+  }
+  for (let i = 0; i < 790; i++) {
+    const x = rnd() * 480, y = 212 + rnd() * 97;
+    if (front && y < 269 - Math.abs(x - 219) * 0.17) continue;
+    const len = rnd() * (front ? 29 : 10), dx = rnd() * 20 - 10;
+    const colors = front ? ["#162f3e", "#395455", "#486c5c", "#91955c"] : ["#f0d48966", "#ffdb891c", "#213d4544"];
+    studyPaint(g, `M${x} ${y}q0 -6 ${dx} ${-len}l${4 - dx} ${len}Z`, colors[i % colors.length]);
+    if (i % 13 === 0) studyOval(g, x + dx, y - len, 2.7, 1.5, i % 2 ? "#ffd484" : "#f79859", -0.7);
+  }
 }
-const nprSteps = 24;
-function nprLight(s) {
-  const lx = mix(0.8, -0.68, s / (nprSteps - 1)),
-    ly = -0.5,
-    lz = Math.sqrt(Math.max(0.06, 1 - lx * lx - ly * ly)),
-    L = Math.hypot(lx, ly, lz);
-  return [lx / L, ly / L, lz / L];
-}
-function nprFrame(on, s) {
-  const G = (nprCache ??= nprGeom());
-  const hit = G.frames[on].get(s);
-  if (hit) return hit;
-  const { W, H, type, nx, ny, nz, n1, n2 } = G;
-  const [lx, ly, lz] = nprLight(s);
-  let hx = lx,
-    hy = ly,
-    hz = lz + 1;
-  const hn = Math.hypot(hx, hy, hz);
-  hx /= hn;
-  hy /= hn;
-  hz /= hn;
-  const cv = document.createElement("canvas");
-  cv.width = W;
-  cv.height = H;
-  const g = cv.getContext("2d");
-  const img = g.createImageData(W, H),
-    d = img.data;
-  const sx = 240 - lx * 95;
-  const alb = [null, [150, 42, 32], [226, 216, 200], [170, 138, 110], [214, 198, 172], [78, 96, 58]];
-  const pal = [
-    null,
-    [[96, 50, 100], [198, 80, 60], [248, 152, 98]],
-    [[150, 138, 182], [226, 214, 196], [255, 246, 222]],
-    [[104, 74, 108], [168, 118, 108], [204, 152, 120]],
-    [[126, 106, 152], [214, 188, 158], [250, 234, 200]],
-    [[70, 80, 122], [100, 140, 86], [172, 192, 106]]
-  ];
-  for (let j = 0; j < H; j++)
-    for (let i = 0; i < W; i++) {
-      const k = j * W + i,
-        ty = type[k];
-      if (!ty) continue;
-      const x = 100 + (i + 0.5) / 2,
-        y = 30 + (j + 0.5) / 2;
-      const Nx = nx[k],
-        Ny = ny[k],
-        Nz = nz[k];
-      const ndl = Nx * lx + Ny * ly + Nz * lz,
-        ndh = Nx * hx + Ny * hy + Nz * hz;
-      let sh = 0;
-      if (ty === 5) {
-        const q = ((x - sx) / 74) ** 2 + ((y - 250) / 13) ** 2;
-        sh = on ? clamp((1.3 - q + 0.5 * (n1[k] - 0.5)) / 0.6) : q < 1 ? 1 : 0;
-      } else if (ty === 4) sh = on ? clamp((166 - y + 10 * (n1[k] - 0.5)) / 14) : y < 156 ? 1 : 0;
-      else if (ty === 3) sh = on ? 0.7 : 1;
-      let r, gr, b;
-      const o = k * 4;
-      if (!on) {
-        const A = alb[ty],
-          m = 1 + (ty === 5 ? 0.35 : 0.08) * (n2[k] - 0.5);
-        const diff = Math.max(0, ndl) * (1 - 0.92 * sh);
-        const amb = 0.1 + 0.08 * (1 - Ny) * 0.5;
-        const gloss = ty <= 2 ? 1.3 : ty === 4 ? 0.22 : ty === 5 ? 0.04 : 0;
-        const spec = Math.pow(Math.max(0, ndh), ty <= 2 ? 90 : 24) * gloss * (1 - sh);
-        const fres = ty <= 2 ? 0.3 * (1 - Nz) ** 5 : 0;
-        r = A[0] * m * (amb + diff) + 255 * (spec + fres);
-        gr = A[1] * m * (amb + diff) + 255 * (spec + fres);
-        b = A[2] * m * (amb + diff) + 255 * (spec + fres * 1.1);
-      } else {
-        const p = pal[ty];
-        let v = ndl + 0.26 * (n1[k] - 0.5);
-        v = v * (1 - sh) - 0.4 * sh;
-        const s1 = clamp((v + 0.02) / 0.1),
-          s2 = clamp((v - 0.48) / 0.1);
-        const tone = (q) => mix(mix(p[0][q], p[1][q], s1), p[2][q], s2);
-        const grain = 1 + 0.08 * (n1[k] - 0.5) + 0.05 * (n2[k] - 0.5);
-        r = tone(0) * grain;
-        gr = tone(1) * grain;
-        b = tone(2) * grain;
-        if (ty <= 2) {
-          const hl = clamp((ndh - 0.955 + 0.06 * (n1[k] - 0.5)) / 0.02) * (1 - sh);
-          r = mix(r, 255, hl * 0.85);
-          gr = mix(gr, 238, hl * 0.85);
-          b = mix(b, 208, hl * 0.85);
-        }
-        if (ty !== 5) {
-          const rim = clamp((0.24 - Nz) / 0.14) * 0.75;
-          r = mix(r, 74, rim);
-          gr = mix(gr, 36, rim);
-          b = mix(b, 64, rim);
-        }
+function artCap(on) {
+  const rnd = sssRand(55);
+  return screentoneLayer((g) => {
+    artMoss(g, false);
+    if (on) {
+      artSoft(g, 288, 245, 160, 31, "#462654f0");
+      for (let i = 0; i < 165; i++) {
+        const x = rnd() * 119, y = (rnd() - 0.5) * 34 * Math.sqrt(1 - (x / 119) ** 2);
+        studyOval(g, 250 + x, 245 + y, 6 + rnd() * 35, 1 + rnd() * 6, i % 2 ? "#51305d2d" : "#90568925", -0.1);
       }
-      d[o] = r;
-      d[o + 1] = gr;
-      d[o + 2] = b;
-      d[o + 3] = 255;
+    } else studyOval(g, 309, 244, 113, 15, "#171629de", -0.035);
+    artSoft(g, 238, 246, 78, 12, "#251223");
+    const stem = new Path2D("M206 128Q211 163 186 217C167 263 299 263 283 219Q258 164 264 129Z");
+    studyPaint(g, stem, on ? "#ffd293" : studyGradient(g, 185, 205, 282, 213, "#ba7958", "#ffe5bc", "#f8d9ab", "#996349", "#643b38", "#a16f59"));
+    g.save();
+    g.clip(stem);
+    if (on) {
+      studyPaint(g, "M175 130H295V253H243L257 242L245 246L257 228L248 233L250 212L241 217L247 202L231 177L198 169Z", "#ad6571");
+      studyPaint(g, "M185 128H292V236L273 218L278 229L261 206L262 192L248 183L250 178L212 170Z", "#674163");
+      studyPaint(g, "M198 184L218 177L207 210L223 195L208 230L195 236L189 227Z", "#ffe8b0");
+    } else {
+      g.fillStyle = studyGradient(g, 0, 141, 0, 211, "#351423f7", "#68282965", "#a2533400");
+      g.fillRect(170, 130, 130, 100);
     }
-  g.putImageData(img, 0, 0);
-  G.frames[on].set(s, cv);
-  return cv;
+    for (let i = 0; i < 80; i++) {
+      const x = 186 + rnd() * 100, y = 174 + rnd() * 80;
+      studyPaint(g, `M${x} ${y}q${(x - 235) * 0.24} 20 ${(x - 235) * 0.27} 34`, i % 2 ? "#fff2b636" : "#68233c22", on ? 1 + rnd() * 4 : 0.6);
+    }
+    g.restore();
+    g.save();
+    g.translate(233, 136);
+    g.rotate(-0.095);
+    studyOval(g, 0, 0, 131, 29, studyGradient(g, 0, -5, 0, 30, "#441b32", "#8b3e43", "#ea9365"));
+    for (let i = -30; i <= 30; i++) {
+      const a = i * 0.05, x = Math.sin(a);
+      studyPaint(g, `M${x * 41} 10Q${x * 91} 17 ${129 * x} ${Math.cos(a) * 28}`, on ? "#ffbe7866" : "#ffbb7f47", on ? 2.4 : 1);
+    }
+    const dome = new Path2D("M-131 1C-127 -41 -78 -106 -7 -106C57 -108 110 -59 131 -1C138 25 31 5 -19 14C-78 24 -139 23 -131 1Z");
+    studyPaint(g, dome, on ? "#783251" : studyGlow(g, -53, -67, 162, "#ff993f", "#e55429", "#ac2118", "#60112a", "#3e1024"));
+    g.clip(dome);
+    if (on) {
+      studyPaint(g, "M-146 31V-120H71L104 -53L93 -59L112 -29L97 -34L106 -12L83 -18L95 0L69 -6L75 16Z", "#b6353e");
+      studyPaint(g, "M-149 3V-118H18L61 -86L51 -87L74 -59L61 -61L76 -37L58 -42L62 -29L28 -36L2 -13L-2 -19L-34 -6L-38 -14L-98 8Z", "#eb5630");
+      studyPaint(g, "M-125 -19L-87 -89L-21 -118L15 -83L6 -84L18 -65L-11 -72L-1 -61L-42 -34L-41 -46L-85 -24L-81 -33Z", "#ff9341");
+      for (let i = 0; i < 550; i++) {
+        const x = rnd() * 260 - 130, y = rnd() * 130 - 108;
+        studyOval(g, x, y, 4 + rnd() * 15, 0.4 + rnd() * 3, ["#ffbe6429", "#ff914028", "#8b194023"][i % 3], Math.atan(x / 55) + 0.18);
+      }
+    } else {
+      g.fillStyle = studyGradient(g, 0, -24, 0, 19, "#30082100", "#46081799", "#ff93688a");
+      g.fillRect(-140, -24, 280, 50);
+    }
+    for (const [x, y, w, h] of [[-97,-39,10,6],[-62,-85,13,6],[-26,-34,16,13],[9,-89,9,6],[45,-64,18,12],[81,-24,9,9],[-76,1,8,6],[17,-10,6,5],[100,-46,7,4],[-7,-68,5,4]]) {
+      const a = x * 0.008;
+      studyOval(g, x, y + 2, w, h, "#7e1d3190", a);
+      const fill = on ? (x > 65 ? "#dc9992" : "#ffdf91") : studyGradient(g, x, y - h, x + 3, y + h, "#fff5d2", x > 40 ? "#b97e6d" : "#f6b680");
+      studyOval(g, x, y, w, h, fill, a);
+      if (on) studyOval(g, x - 2, y - 1, w * 0.9, h * 0.73, "#fff8cc78", a - 0.22);
+    }
+    if (on) {
+      studyPaint(g, "M-94 -48Q-78 -76 -44 -75L-52 -72L-37 -71L-66 -60L-59 -59L-89 -43L-82 -54Z", "#fff2be");
+      studyPaint(g, "M-91 -59Q-77 -76 -48 -78 M-99 -47L-89 -58", "#ffefb1", 2);
+    } else {
+      artSoft(g, -69, -62, 44, 23, "#fff2caf5", -0.52);
+      studyOval(g, -70, -62, 20, 7, "#fffef3", -0.52);
+      studyOval(g, -96, -43, 4, 3, "#fffdeb");
+      studyPaint(g, dome, "#ffd594ab", 3);
+    }
+    g.restore();
+    artMoss(g, true);
+  });
 }
 P.npr = [
-  4.0,
+  4,
   (t, on) => {
-    grid();
-    const s = Math.round(ease(t, 0.3, 3.2) * (nprSteps - 1));
-    c.drawImage(nprFrame(on ? 1 : 0, s), 100, 30, 280, 260);
-    const [lx] = nprLight(s);
-    oval(240 + lx * 210, 36, 9, 9, orange);
-    if (t > 0.3 && t < 3.2) return "빛이 도는 중";
+    artStudio();
+    artMushrooms ??= [artCap(false), artCap(true)];
+    c.save();
+    c.translate(240, 150);
+    const scale = 1 + 0.09 * Math.sin(Math.PI * ease(t, 0, 4.8));
+    c.scale(scale, scale);
+    c.translate(-240, -150);
+    studyDraw(artMushrooms[+on]);
+    c.restore();
     return on ? "붓 결 명암" : "번들거리는 PBR";
   }
 ];
