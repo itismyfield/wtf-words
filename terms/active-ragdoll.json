@@ -1,27 +1,27 @@
 {
-  "id": "active-ragdoll",
-  "term": "Active ragdoll",
-  "ko": "액티브 래그돌",
-  "field": "game-direction",
-  "summary": "물리로 움직이는 래그돌의 관절에 모터를 달아 애니메이션 자세를 따라가게 하는 기술. 맞으면 물리대로 흔들리면서도 균형을 잡으려 한다.",
-  "without": "피격되는 순간 애니메이션을 끄고 래그돌로 바꾼다. 몸에 힘이 빠져 가벼운 공 하나에도 인형처럼 쓰러진다.",
-  "with": "관절 모터가 서 있는 자세를 계속 목표로 삼아 힘을 준다. 맞으면 한 발 물러나며 비틀거리다 균형을 되찾고, 충격이 크면 그때 쓰러진다.",
-  "prompt": "캐릭터 피격 반응을 Active ragdoll로 바꿔 관절 모터가 애니메이션 자세를 따라가게 하고, 충격이 일정 값을 넘을 때만 힘을 풀어 쓰러지게 해 줘.",
-  "source": "lauren",
-  "added": "2026-12-13",
-  "related": [
-    "weight-transfer",
-    "follow-through"
-  ],
-  "anim": {
-    "preset": "ragdoll",
-    "params": {},
-    "without": {
-      "caption": "맞으면 힘이 빠져 쓰러진다"
-    },
-    "with": {
-      "caption": "비틀거리다 자세를 되찾는다",
-      "active": true
-    }
+ "id": "active-ragdoll",
+ "term": "Active ragdoll",
+ "ko": "액티브 래그돌",
+ "field": "game-direction",
+ "summary": "물리로 움직이는 래그돌 관절에 모터를 달아 애니메이션 자세를 따라가게 하는 기술이에요. 맞으면 물리대로 흔들리면서도 균형을 잡으려고 버티죠.",
+ "without": "맞는 순간 애니메이션을 끄고 래그돌로 바꿔요. 몸에 힘이 쭉 빠져서 가벼운 공 하나에도 인형처럼 쓰러지고요.",
+ "with": "관절 모터가 서 있는 자세를 목표로 계속 힘을 줘요. 맞으면 한 발 물러나 비틀거리다 균형을 되찾고 충격이 클 때만 쓰러져요.",
+ "prompt": "캐릭터 피격 반응을 Active ragdoll로 바꿔 관절 모터가 애니메이션 자세를 따라가게 하고, 충격이 일정 값을 넘을 때만 힘을 풀어 쓰러지게 해 줘.",
+ "source": "lauren",
+ "added": "2026-12-13",
+ "related": [
+  "weight-transfer",
+  "follow-through"
+ ],
+ "anim": {
+  "preset": "ragdoll",
+  "params": {},
+  "without": {
+   "caption": "맞으면 힘이 빠져 쓰러진다"
+  },
+  "with": {
+   "caption": "비틀거리다 자세를 되찾는다",
+   "active": true
   }
+ }
 }

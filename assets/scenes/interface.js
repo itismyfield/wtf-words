@@ -19,51 +19,45 @@ import {
   ring,
   pill,
   meter,
-  arrow,
   star,
   grid,
   cursor,
-  check,
-  cross,
   gem
 } from "../illustrations.js";
 
 export const P = {};
 
-function windowFrame(title) {
-  box(0, 0, 480, 300, shade(0, 300, "#303934", "#596159"));
-  box(43, 22, 396, 270, "#131b1755", 16);
-  box(42, 15, 396, 270, paper, 16);
-  for (let i = 0; i < 3; i++) oval(68 + i * 16, 42, 5, 5, i ? muted : orange);
-  text(title, 253, 43, 21, ink);
-  box(42, 67, 396, 2, "#d9dacb");
+function feButton(label, y, x = 48, w = 384, primary = true) {
+  box(x, y - 21, w, 42, primary ? feIris : "#eff0f8", 10);
+  text(label, x + w / 2, y, 19, primary ? "#fff" : feInk);
 }
-function action(label, y, active = true) {
-  box(81, y - 21, 318, 43, active ? ink : "#dbddcf", 9);
-  text(label, 240, y, 21, active ? paper : ink);
+
+function feApproach(t, at, x, y) {
+  const k = ease(t, at - 1.15, at - 0.1);
+  fePointer(mix(397, x, k), mix(244, y, k), t - at);
 }
-function pointer(t, at, x, y) {
-  const k = ease(t, at - 1.12, at);
-  cursor(mix(407, x, k), mix(235, y, k), t >= at && t <= at + 0.36);
-}
+
 P.affordance = [
   1.87,
   (t, on) => {
-    windowFrame("배송 정보");
-    const hover = t > 1.32,
-      open = on && t > 2.05;
-    for (let i = 0; i < 3; i++) {
-      const y = 106 + i * 60;
-      const chosen = i === 1 && on;
-      if (chosen) box(76, y - 17, 328, 46, "#b3b5ab", 8);
-      box(76, y - 22, 328, 44, chosen && hover ? orange : "#e2e2d6", 8);
-      text(["일반 배송", open ? "서울 성동구" : "주소 확인", "도착 예정일"][i], 183, y, 21, ink);
-      if (chosen) arrow(347, y, 375, y, ink);
-    }
-    pointer(t, 1.8, 295, 165);
-    return open ? "주소 열림" : on && hover ? "강조" : "탐색";
+    feWorkspace("배송 정보");
+    const hover = on && t > 1.39, open = on && t > 2.05;
+    ["일반 배송", open ? "서울 성동구" : "주소 확인", "내일 도착 예정"].forEach((label, i) => {
+      const y = 137 + 53 * i, active = on && i === 1;
+      if (active) box(48, y - 17, 384, 43, "#c8c1fa", 10);
+      box(48, y - 22, 384, 43, active ? hover ? feIris : "#ebe8ff" : "#f4f5fb", 10);
+      const color = active && hover ? "#fff" : feInk;
+      text(label, 145, y, 19, color);
+      if (active) {
+        const h = open ? -4 : 4;
+        path([388, y - h, 396, y + h, 404, y - h], color, 3);
+      }
+    });
+    feApproach(t, 1.8, 328, 194);
+    return open ? "주소 열림" : hover ? "강조" : "탐색";
   }
 ];
+
 const feInk = "#20213b", feIris = "#6248e7", feSlate = "#68708a", feRule = "#e8e9f2";
 
 function feAvatar(x, y, r, i) {
@@ -169,114 +163,157 @@ P.debounce = [
 P.empty = [
   2.31,
   (t, on) => {
-    windowFrame("내 노트");
+    feWorkspace("내 노트");
     if (!on) return "0개";
     if (t < 2.76) {
-      box(209, 107, 63, 37, "#ba7138", 6);
-      box(212, 98, 32, 24, "#ba7138", 4);
-      box(211, 111, 65, 35, orange, 5);
-      text("아직 만든 노트가 없어요", 240, 175, 21, ink);
-      action("＋  첫 노트 만들기", 229);
-      pointer(t, 2.5, 312, 226);
-    } else {
-      box(77, 98, 326, 60, "#dedfd1", 9);
-      text("첫 번째 노트", 190, 128, 23, ink);
-      check(361, 128, ink);
-      action("＋  새 노트", 229, false);
+      box(210, 122, 29, 23, feIris, 5);
+      box(210, 129, 60, 34, feIris, 6);
+      box(216, 134, 48, 22, "#fff", 4);
+      path([208, 141, 274, 141, 269, 163, 211, 163], "#a99bff");
+      text("아직 만든 노트가 없어요", 240, 191, 19, feSlate);
+      feButton("＋ 첫 노트 만들기", 240, 120, 240);
+      feApproach(t, 2.5, 326, 246);
+      return "0개";
     }
-    return t < 2.76 ? "0개" : "1개";
+    box(48, 120, 384, 54, "#f4f5fb", 10);
+    feAvatar(79, 147, 17, 0);
+    text("첫 번째 노트", 166, 147, 19, feInk);
+    text("방금", 390, 147, 16, feSlate);
+    feButton("＋ 새 노트", 240, 120, 240, false);
+    return "1개";
   }
 ];
+
 P.scent = [
   2.32,
   (t, on, p) => {
-    windowFrame("장비 강화 확률 찾기");
-    const pos = on ? 0 : Math.floor(t * 1.4) % 3;
-    for (const [i, name] of p.labels.entries()) {
-      const y = 111 + i * 61;
-      box(75, y - 22, 330, 45, i === pos && t > 1.38 ? orange : "#dedfd2", 9);
-      text(name, 208, y, 21, ink);
-      arrow(352, y, 377, y, ink);
+    feWorkspace("장비 강화 확률 찾기");
+    const pos = on ? p.target : 2 * ease(t, 0.5, 1.4) - ease(t, 1.65, 2.2);
+    if (t > 2.81) {
+      text(on ? "장비 강화 확률표" : "환불 규정", 240, 143, 22, feInk);
+      if (on) {
+        [100, 75, 50].forEach((v, i) => {
+          const x = 110 + 130 * i;
+          box(x - 60, 173, 120, 86, "#f1efff", 10);
+          text("+" + (i + 1), x, 196, 16, feSlate);
+          text(v + "%", x, 231, 24, feIris);
+        });
+      } else feButton("메뉴로 돌아가기", 225, 120, 240, false);
+      return on ? "도착" : "다른 메뉴";
     }
-    cursor(295, 117 + pos * 61, t > 2 && on);
-    if (on && t > 2.81) {
-      box(67, 77, 344, 194, paper);
-      text("장비 강화 확률표", 239, 112, 23, ink);
-      for (let i = 0; i < 3; i++) {
-        const y = 154 + i * 42;
-        text("+" + (i + 1), 125, y, 20, ink);
-        meter(156, y - 6, 147, 1 - i * 0.25, orange, 12, muted);
-        text(100 - i * 25 + "%", 351, y, 20, ink);
-      }
-    }
-    return on && t > 2.81 ? "도착" : "메뉴 선택";
+    p.labels.forEach((label, i) => {
+      const y = 137 + i * 53, active = t > 1.38 && Math.round(pos) === i;
+      box(48, y - 22, 384, 44, active ? "#ebe8ff" : "#f4f5fb", 10);
+      text(label, 163, y, 19, active ? feIris : feInk);
+      path([393, y - 6, 399, y, 393, y + 6], active ? feIris : feSlate, 2.5);
+    });
+    fePointer(322, 140 + pos * 53, t - 2.4);
+    return "메뉴 선택";
   }
 ];
+
 P.reveal = [
   1.61,
   (t, on) => {
-    windowFrame("알림 설정");
+    feWorkspace("알림 설정");
     const expand = on && t > 2.65 && t < 4.4;
     if (!on || expand) {
       for (let j = 0; j < (on ? 25 : 28); j++) {
-        const i = j % 4,
-          k = Math.floor(j / 4),
-          x = 65 + i * 89,
-          y = 87 + k * 28;
-        box(x, y, 16, 16, j % 3 ? muted : orange, 4);
-        box(x + 22, y + 5, 37 + (j % 4) * 5, 6, grey, 3);
+        const x = 53 + (j % 4) * 96, y = 117 + Math.floor(j / 4) * 23;
+        box(x, y, 16, 16, j % 3 ? feRule : feIris, 4);
+        if (!(j % 3)) path([x + 4, y + 8, x + 7, y + 11, x + 12, y + 5], "#fff", 2);
+        box(x + 23, y + 5, 36 + ((j * 7) % 19), 6, "#b4b9cf", 3);
       }
-      if (!on) cursor(182 + 95 * Math.sin(t * 3), 152 + 40 * Math.cos(t * 3), false);
+      if (!on) fePointer(185 + 95 * Math.sin(t * 3), 176 + 40 * Math.cos(t * 3), -1);
     } else {
-      for (const [i, name] of ["메시지", "댓글", "새 소식"].entries()) {
-        const y = 100 + i * 45;
-        text(name, 143, y, 21, ink);
-        box(307, y - 13, 52, 26, i === 2 ? muted : ink, 15);
-        oval(i === 2 ? 321 : 345, y, 10, 10, paper);
-      }
-      action("고급 설정  25개  ▾", 240, false);
-      pointer(t, 2.43, 326, 238);
+      ["메시지", "댓글", "새 소식"].forEach((label, i) => {
+        const y = 127 + i * 38;
+        text(label, 96, y, 18, feInk);
+        box(374, y - 12, 47, 24, i === 2 ? "#c7ccdc" : feIris, 13);
+        oval(i === 2 ? 386 : 409, y, 9, 9, "#fff");
+      });
+      feButton("고급 설정  25개", 248, 48, 384, false);
+      path([386, 245, 393, 252, 400, 245], feSlate, 2.5);
+      feApproach(t, 2.43, 340, 245);
     }
     return !on ? "28개" : expand ? "고급 설정" : "필수 3개";
   }
 ];
+
+function feMug(x, y, scale) {
+  local(x, y, () => {
+    oval(2, 23, 41, 5, "#5245b339");
+    ring(24, 1, 12, "#fff", 6);
+    box(-25, -17, 50, 40, "#fff", 9);
+    oval(0, -16, 25, 6, "#fff");
+    oval(0, -16, 21, 4, "#794331");
+    path([-8, 10, -8, 0, 0, 7, 8, 0, 8, 10], feIris, 3.5);
+  }, 0, scale);
+}
+
+export function feShop(t, on) {
+  feWorkspace("팀 스토어");
+  const loaded = t >= 2.32, hit = t >= 3.08, offset = loaded || on ? 78 : 0;
+  if (offset) {
+    box(48, 115, 384, 70, loaded ? "#d5cfff" : feRule, 10);
+    if (loaded) {
+      feMug(330, 149, 1);
+      feButton("상세 보기", 158, 63, 142, hit && !on);
+    } else text("이미지 불러오는 중", 240, 150, 16, feSlate);
+  }
+  text("팀 머그컵", 106, 132 + offset, 19, feInk);
+  text("12,000원", 380, 132 + offset, 18, feSlate);
+  feButton(hit && on ? "담기 완료" : "담기", 170 + offset, 48, 384, !(hit && on));
+  const aim = ease(t, 0.75, 2.18);
+  fePointer(mix(396, 177, aim), mix(245, on ? 251 : 173, aim), t - 3.08);
+  return hit ? (on ? "담기 완료" : "상세 보기 클릭") : loaded ? "이미지 도착" : "불러오는 중";
+}
+
 P.degrade = [
   3.22,
   (t, on) => {
-    windowFrame("장바구니");
-    const fail = t > 1.23,
-      done = on && t > 3.64;
+    feWorkspace("장바구니");
+    const fail = t > 1.23, done = on && t > 3.64;
     if (fail && !on) {
-      cross(240, 128);
-      text("페이지를 불러올 수 없어요", 240, 176, 22, ink);
-      action("다시 시도", 232);
+      ring(240, 143, 19, "#d44561", 3);
+      path([240, 134, 240, 145], "#d44561", 3);
+      oval(240, 151, 2, 2, "#d44561");
+      text("페이지를 불러올 수 없어요", 240, 190, 20, feInk);
+      feButton("다시 시도", 244, 48, 384, false);
       return "전체 중단";
     }
-    gem(119, 115, 25);
-    text("유리 펜던트", 234, 115, 21, ink);
-    text("₩ 9,000", 354, 115, 20, ink);
-    if (!fail) action("함께 본 상품", 174, false);
-    action(done ? "결제 완료" : "결제하기", 234);
-    if (!done) pointer(t, 3.38, 311, 231);
-    return fail ? "추천 중단" : "정상";
+    box(48, 116, 69, 54, "#d5cfff", 10);
+    feMug(80, 142, 0.73);
+    text("팀 머그컵", 179, 143, 20, feInk);
+    text("12,000원", 380, 143, 18, feSlate);
+    if (!fail) feButton("함께 본 상품", 196, 48, 384, false);
+    feButton(done ? "결제 완료" : "결제하기", 244);
+    if (!done) feApproach(t, 3.38, 322, 245);
+    return done ? "결제 완료" : fail ? "추천 중단" : "정상";
   }
 ];
+
 P.latency = [
   1.94,
   (t, on) => {
-    const request = t > 1,
-      done = t > 3.51;
-    windowFrame("파일 내보내기");
-    text("사진 12장", 240, 115, 25, ink);
-    action(done ? "다운로드" : request && on ? "압축 중…" : "저장", 179);
-    if (request) {
-      text("서버 처리 시간", 160, 240, 19, ink);
-      meter(249, 234, 141, (t - 1) / 2.51, orange, 12, muted);
+    feWorkspace("파일 내보내기");
+    const request = t >= 1, done = t >= 3.51, busy = request && on && !done;
+    box(48, 120, 384, 65, "#f4f5fb", 11);
+    box(65, 133, 48, 39, "#a89aff", 7);
+    oval(78, 144, 4, 4, "#fff");
+    path([69, 167, 82, 153, 89, 160, 98, 149, 110, 167], "#fff");
+    text("사진 12장", 177, 153, 20, feInk);
+    text("24 MB", 386, 153, 16, feSlate);
+    feButton(done ? "다운로드" : busy ? "압축 중…" : "저장", 231, 48, 384, !busy);
+    if (busy) {
+      local(171, 231, () => ring(0, 0, 9, feIris, 3, 0.7), t * 7);
+      box(56, 249, 368 * clamp((t - 1) / 2.51), 4, feIris, 2);
     }
-    pointer(t, 1, 308, 174);
+    feApproach(t, 1, 322, 236);
     return done ? "응답 도착" : request ? "처리 중" : "요청 전";
   }
 ];
+
 P.optimistic = [
   2.46,
   (t, on) => {
@@ -307,140 +344,87 @@ P.optimistic = [
     return reject ? (on ? "되돌림" : "저장 거절") : waiting ? "처리 중" : "대기";
   }
 ];
-P.hold = [
-  1.82,
-  (t, on, p) => {
-    grid();
-    const short = t >= 0.64 && t < 1.02,
-      long = t >= 2.52 && t < 3.52;
-    const sold = t >= (on ? 3.52 : 0.64);
-    box(70, 30, 340, 240, ink, 15);
-    if (!sold) {
-      gem(239, 101, 41);
-      star(194, 71, 9, light);
-      text("전설 보석", 240, 160, 22, paper);
-      const f = short ? t - 0.64 : long ? t - 2.52 : 0;
-      box(119, 195, 242, 50, panel, 10);
-      meter(119, 195, 242, f, orange, 50, panel);
-      text(on ? "1초 눌러 " + p.act : p.act, 240, 220, 22, paper);
-      if (short || long) ring(339, 220, 13, paper, 4);
-      cursor(341, short || long ? 221 : 246, short || long);
-    } else {
-      text("판매 완료", 240, 116, 31, paper);
-      pill("+ 800 G", 240, 182, ink, orange, 24);
-    }
-    return sold ? "판매 완료" : short ? "짧은 입력" : long ? "누르는 중" : t > 1 ? "취소" : "대기";
-  }
-];
 P.focustrap = [
   2.48,
   (t, on) => {
+    feWorkspace("내 파일");
     const keys = [0.78, 1.78, 2.82, 3.84];
-    const count = keys.filter((at) => t >= at).length;
-    const step = t - (keys[count - 1] ?? -1);
-    const focus = on ? count % 2 : count % 4;
-    const keyDown = step < 0.22;
+    const count = keys.filter(at => t >= at).length;
+    const step = t - (keys[count - 1] ?? -1), focus = count % (on ? 2 : 4);
     const outline = (x, y, w, h) => {
       const pad = 5 + 4 * (1 - ease(step, 0, 0.26));
       c.beginPath();
       c.roundRect(x - pad, y - pad, w + 2 * pad, h + 2 * pad, 12);
-      c.strokeStyle = ink;
+      c.strokeStyle = "#fff";
       c.lineWidth = 7;
       c.stroke();
-      c.strokeStyle = orange;
+      c.strokeStyle = feIris;
       c.lineWidth = 4;
       c.stroke();
     };
-    box(0, 0, 480, 300, shade(0, 300, "#4a5755", "#242c2a"));
-    box(21, 19, 438, 267, ink, 17);
-    box(21, 14, 438, 267, paper, 17);
-    text("내 파일", 99, 49, 21, ink);
-    box(328, 32, 106, 35, "#d4d4c4", 7);
-    text("전체 공유", 381, 50, 18, ink);
     for (let i = 0; i < 3; i++) {
-      const y = 102 + i * 64;
-      box(37, y - 28, 406, 1, "#c9cabc");
-      box(46, y - 13, 30, 27, ["#71998f", "#aa8261", "#738598"][i], 4);
-      path([49, y + 9, 57, y - 2, 62, y + 3, 67, y - 4, 74, y + 9], paper);
-      oval(54, y - 6, 3, 3, paper);
-      box(91, y - 7, 123 - i * 16, 6, grey, 3);
-      box(91, y + 5, 53, 4, muted, 2);
-      for (let j = 0; j < 3; j++) oval(408 + j * 8, y, 2.5, 2.5, grey);
+      const y = 137 + i * 57;
+      box(48, y - 18, 36, 36, ["#b9acff", "#ffcda7", "#a9e8e1"][i], 8);
+      box(99, y - 8, 109, 7, feRule, 4);
+      box(99, y + 6, 63, 5, feRule, 3);
+      feAvatar(410, y, 16, i);
     }
-    box(21, 14, 438, 267, "#111c1ac4", 17);
-    if (focus > 1) {
-      const share = focus === 2, x = share ? 328 : 46;
-      box(x, 32, 106, 35, paper, 7);
-      text(share ? "전체 공유" : "내 파일", x + 53, 50, 18, ink);
-      outline(x, 32, 106, 35);
+    const share = () => {
+      box(232, 61, 104, 32, "#eeebff", 8);
+      text("전체 공유", 284, 77, 17, feIris);
+    };
+    share();
+    box(26, 50, 428, 236, "#20213b88", [0, 0, 15, 15]);
+    if (focus === 2) {
+      share();
+      outline(232, 61, 104, 32);
+    } else if (focus === 3) {
+      feAvatar(415, 77, 16, 0);
+      outline(399, 61, 32, 32);
     }
-    box(93, 89, 294, 144, "#0b100f70", 16);
-    box(93, 82, 294, 144, paper, 16);
-    box(126, 116, 21, 23, ink, 4);
-    box(123, 110, 27, 4, ink, 2);
-    box(131, 106, 11, 5, ink, 2);
-    for (const x of [132, 139]) box(x, 120, 2, 14, paper);
-    text("파일을 삭제할까요?", 260, 125, 22, ink);
-    for (const [i, label] of ["취소", "삭제"].entries()) {
-      const x = 116 + i * 132;
-      box(x, 162, 116, 40, i ? ink : "#dcdece", 8);
-      text(label, x + 58, 183, 19, i ? paper : ink);
-      if (focus === i) outline(x, 162, 116, 40);
-    }
-    box(197, 239, 86, 36, ink, 8);
-    const y = keyDown ? 243 : 237;
-    box(197, y, 86, 32, keyDown ? orange : paper, 8);
-    text("Tab", 229, y + 17, 18, ink);
-    path([250, y + 16, 267, y + 16, 261, y + 10], ink, 2);
-    path([261, y + 22, 267, y + 16], ink, 2);
-    box(270, y + 9, 2, 14, ink);
+    box(93, 113, 294, 118, "#20213b44", 14);
+    box(93, 108, 294, 118, "#fff", 14);
+    text("파일을 삭제할까요?", 240, 139, 21, feInk);
+    ["취소", "삭제"].forEach((label, i) => {
+      const x = 113 + i * 136;
+      feButton(label, 187, x, 118, i === 1);
+      if (focus === i) outline(x, 166, 118, 42);
+    });
+    const y = step < 0.22 ? 243 : 238;
+    box(196, 244, 88, 31, feInk, 8);
+    box(196, y, 88, 31, step < 0.22 ? "#c7bcff" : "#fff", 8);
+    text("Tab", 228, y + 16, 17, feInk);
+    path([250, y + 16, 265, y + 16, 259, y + 10], feInk, 2);
+    path([259, y + 22, 265, y + 16], feInk, 2);
+    box(268, y + 9, 2, 14, feInk);
     return "Tab " + count + "회 · " + (focus > 1 ? "창 밖" : "창 안");
   }
 ];
+
 P.virtualize = [
-  2.9,
+  3.2,
   (t, on) => {
-    windowFrame("주문 10,000건");
+    feWorkspace("주문 10,000건");
     const run = Math.max(0, t - 0.7);
-    const at = on ? run * 3.2 : Math.floor(run * 1.6) * 0.8;
-    const first = Math.floor(at),
-      shift = (at - first) * 38;
+    const at = on ? run * 3.2 : Math.floor(run * 1.6);
+    const first = Math.floor(at), shift = (at - first) * 40;
     c.save();
     c.beginPath();
-    c.rect(42, 75, 396, 152);
+    c.rect(48, 108, 384, 120);
     c.clip();
-    for (let i = 0; i < 5; i++) {
-      const y = 94 + i * 38 - shift;
-      box(75, y - 15, 330, 31, "#dedfd2", 7);
-      text("주문 #" + (1001 + first + i), 190, y, 18, ink);
-      box(312, y - 3, 70, 6, grey, 3);
+    for (let i = 0; i < 4; i++) {
+      const y = 128 + i * 40 - shift, n = first + i;
+      feAvatar(69, y, 15, n % 3);
+      text("주문 #" + (1001 + n), 156, y, 17, feInk);
+      text((1 + n % 4) * 12 + ",000원", 302, y, 16, feSlate);
+      box(360, y - 13, 71, 26, "#eeebff", 8);
+      text("접수", 395, y, 15, feIris);
     }
     c.restore();
-    box(75, 234, 330, 43, ink, 9);
-    text("DOM에 있는 행", 185, 256, 18, paper);
-    text(on ? "12개" : "10,000개", 334, 256, 21, orange);
+    box(48, 232, 384, 41, "#f4f5fb", 10);
+    text("DOM에 있는 행", 132, 253, 17, feSlate);
+    text(on ? "12개" : "10,000개", 368, 253, 21, feIris, 750);
     return run ? (on ? "부드럽게 이동" : "끊김") : "스크롤 전";
-  }
-];
-P.inputprompt = [
-  3.1,
-  (t, on) => {
-    grid();
-    const pad = t > 1.8,
-      swapped = on && pad;
-    box(182, 104, 116, 70, muted, 8);
-    box(182, 104, 116, 22, grey, 8);
-    box(230, 122, 20, 24, ink, 4);
-    box(150, 38, 180, 46, paper, 10);
-    if (swapped) oval(194, 61, 15, 15, orange);
-    else box(179, 46, 30, 30, ink, 6);
-    text(swapped ? "X" : "E", 194, 61, 19, swapped ? ink : paper);
-    text("상자 열기", 264, 61, 21, ink);
-    box(48, 202, 160, 70, pad ? panel : orange, 10);
-    text("키보드", 128, 237, 21, pad ? paper : ink);
-    box(272, 202, 160, 70, pad ? orange : panel, 10);
-    text("게임패드", 352, 237, 21, pad ? ink : paper);
-    return pad ? (on ? "패드 안내" : "키보드 안내 남음") : "키보드 사용";
   }
 ];
 P.skeleton = [
@@ -476,18 +460,20 @@ P.skeleton = [
 P.throttle = [
   2.4,
   (t, on, p) => {
-    windowFrame("스크롤 추적");
-    const n = Math.max(0, Math.min(28, Math.floor((t - 0.4) / 0.1) + 1));
-    let runs = 0;
-    for (let i = 0; i < n; i++) {
-      const run = i % p.every === 0;
-      if (run) runs++;
-      const x = 78 + i * 12;
-      box(x, run ? 96 : 118, 6, run ? 62 : 40, run ? orange : "#bfc1b2", 2);
+    feWorkspace("스크롤 추적");
+    const n = Math.max(0, Math.min(28, Math.floor((t - 0.4) * 10) + 1));
+    const runs = Math.ceil(n / p.every);
+    text("스크롤 이벤트", 105, 133, 18, feSlate);
+    text(n + "개", 404, 133, 21, feInk);
+    for (let i = 0; i < 28; i++) {
+      const x = 49 + (i % 14) * 27.5, y = i < 14 ? 155 : 188;
+      const run = i < n && i % p.every === 0;
+      box(x, y, 23, 27, run ? feIris : i < n ? "#d7d9ea" : "#f3f4fa", 6);
+      if (run) path([x + 7, y + 11, x + 11.5, y + 16, x + 16, y + 11], "#fff", 2.5);
     }
-    text("이벤트 " + n + "개", 160, 196, 22, ink);
-    box(81, 218, 318, 43, ink, 9);
-    text("핸들러 실행  " + runs + "회", 240, 240, 22, paper);
+    box(48, 231, 384, 42, "#f4f5fb", 10);
+    text("핸들러 실행", 113, 252, 18, feSlate);
+    text(runs + "회", 394, 252, 22, feIris, 750);
     return n ? runs + "회 실행" : "대기";
   }
 ];

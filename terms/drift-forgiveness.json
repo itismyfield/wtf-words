@@ -1,27 +1,27 @@
 {
-  "id": "drift-forgiveness",
-  "term": "Drift forgiveness",
-  "ko": "드리프트 관용",
-  "field": "game-design",
-  "summary": "레이싱 게임에서 차가 미끄러지는 각도의 허용 폭을 넓히고 역조향을 일부 대신 넣어, 드리프트가 쉽게 스핀으로 끝나지 않게 하는 보정. 아케이드 레이싱에서 패드 사용자를 위해 쓴다.",
-  "without": "코너에서 차 뒤가 30도 넘게 돌아가면 바로 스핀한다. 패드 스틱으로 역조향을 잘게 넣지 못하면 코너마다 벽에 박힌다.",
-  "with": "미끄럼각 55도까지는 차가 버티고, 각이 커지면 게임이 역조향을 살짝 넣어 각도를 되돌린다. 플레이어는 진입 타이밍과 가속만 맞추면 된다.",
-  "prompt": "아케이드 차량 조작에 Drift forgiveness를 넣어 미끄럼각 50도까지는 스핀하지 않게 하고, 각이 커지면 자동 역조향을 조금 넣어 줘.",
-  "source": "lauren",
-  "added": "2026-12-13",
-  "related": [
-    "rubber-banding",
-    "aim-assist"
-  ],
-  "anim": {
-    "preset": "drift",
-    "params": {},
-    "without": {
-      "caption": "한계각을 넘자 바로 스핀한다"
-    },
-    "with": {
-      "forgive": true,
-      "caption": "넓은 허용각 안에서 버틴다"
-    }
+ "id": "drift-forgiveness",
+ "term": "Drift forgiveness",
+ "ko": "드리프트 관용",
+ "field": "game-design",
+ "summary": "레이싱 게임에서 미끄러지는 각도의 허용 폭을 넓히고 역조향 일부를 대신 넣어 주는 보정이에요. 덕분에 드리프트가 쉽게 스핀으로 안 끝나요. 아케이드 레이싱에서 패드로 하는 사람을 위해 넣죠.",
+ "without": "코너에서 차 뒤가 30도 넘게 돌면 바로 스핀해요. 스틱으로 역조향을 잘게 못 넣으면 코너마다 벽에 박히죠.",
+ "with": "미끄럼각 55도까지는 차가 버텨요. 각이 더 커지면 게임이 역조향을 살짝 넣어 되돌려 주니까 진입 타이밍과 가속만 맞추면 돼요.",
+ "prompt": "아케이드 차량 조작에 Drift forgiveness를 넣어 미끄럼각 50도까지는 스핀하지 않게 하고, 각이 커지면 자동 역조향을 조금 넣어 줘.",
+ "source": "lauren",
+ "added": "2026-12-13",
+ "related": [
+  "rubber-banding",
+  "aim-assist"
+ ],
+ "anim": {
+  "preset": "drift",
+  "params": {},
+  "without": {
+   "caption": "한계각을 넘자 바로 스핀한다"
+  },
+  "with": {
+   "forgive": true,
+   "caption": "넓은 허용각 안에서 버틴다"
   }
+ }
 }

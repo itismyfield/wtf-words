@@ -5,7 +5,6 @@ import {
   orange,
   light,
   muted,
-  panel,
   grey,
   clamp,
   mix,
@@ -17,13 +16,10 @@ import {
   local,
   ring,
   pill,
-  meter,
   arrow,
   grid,
   check,
-  cross,
-  badge,
-  dial
+  cross
 } from "../illustrations.js";
 
 export const P = {};
@@ -48,54 +44,49 @@ function packet(x, y, u, v, f) {
     oval(a, b, 8, 8, orange);
   }
 }
-function logRow(x, y, w, label, value, active = false) {
-  box(x, y - 23, w, 46, active ? "#59412f" : ink, 7);
-  text(label, x + w * 0.25, y, 20, muted);
-  text(value, x + w * 0.71, y, 21, active ? light : paper);
-}
 P.signal = [
-  3.94,
+  4.12,
   (t, on) => {
-    grid();
-    const f = clamp((t - 0.2) / 4.1);
-    const Y = (i) => 210 - 8 * Math.sin(i * 2) - 101 * clamp(1 - Math.abs(i - 8) / 3) - 135 * ease(i, 18, 24);
-    for (const y of [80, 145, 210]) box(34, y, 410, 1, grey);
-    if (on) {
-      box(109, 73, 108, 162, "#aab8a332");
-      text("배포", 163, 55, 21, paper);
-      c.setLineDash([7, 5]);
-      path([32, 146, 444, 146], orange, 2);
-      c.setLineDash([]);
+    beBoard();
+    const alarm = on && t >= 3.6;
+    beNode(62, "API 서버");
+    beNode(418, "알림 서버", false, alarm);
+    text(on ? "응답 지연  ·  500ms 초과 감지" : "응답 시간 기록", 240, 34, 20, beWhite);
+    for (const [i, value] of ["평소   90ms", "배포  720ms", "이후  830ms"].entries()) {
+      const f = t - 0.2 - i * 1.2, y = 82 + 50 * i;
+      if (f < 0) continue;
+      beFlow(104, 157, y, f * 2);
+      if (f < 0.5) continue;
+      beRecord(240, y, 154, value, i === 2 && on ? beAmber : beBlue);
+      if (i === 2 && on) beFlow(323, 376, y, (f - 0.5) * 2, beAmber);
+      else if (i === 1 && on) text("제외", 348, y, 17, beWhite);
     }
-    const points = [];
-    for (let i = 0; i <= 26 * f; i++) points.push(40 + 15 * i, Y(i));
-    path(points, paper, 4);
-    oval(...points.slice(-2), 7, 7, orange);
-    if (f > 0.82 && on) pill("지연 경보", 363, 42, ink, orange);
-    text("월", 54, 262, 21, muted);
-    text("화", 240, 262, 21, muted);
-    text("수", 424, 262, 21, muted);
-    return f > 0.82 && on ? "알림 발송" : "응답 시간";
+    beResult(alarm ? "지연 경보 발송" : "알림 없음", alarm ? beAmber : beBlue);
+    return alarm ? "경보 발송" : "지연 측정";
   }
 ];
 P.ledger = [
   4.15,
   (t, on) => {
-    grid();
-    const n = Number(t > 0.85) + Number(t > 2.18) + Number(t > 3.36);
-    const values = [10, 12, 15, 11];
-    text("재고", 81, 54, 24, muted);
-    text(values[n] + "개", 358, 54, 37, light);
-    box(35, 90, 410, 2, grey);
-    if (!on) text("변경 기록 없음", 240, 176, 23, muted);
-    else
-      for (let i = 0; i < n; i++) {
-        const y = 127 + i * 56;
-        box(39, y - 22, 402, 44, ink, 7);
-        text(["09:15", "11:24", "15:07"][i], 105, y, 19, muted);
-        text(["민서", "지호", "민서"][i], 215, y, 20, paper);
-        text(values[i] + " → " + values[i + 1], 357, y, 22, i === n - 1 ? orange : paper);
-      }
+    beBoard();
+    const n = Math.min(3, Math.floor(t)), plans = ["무료", "기본", "고급", "기본"];
+    beNode(62, "요금 서버");
+    beNode(418, "저장소", true);
+    text("요금제 변경 기록", 240, 34, 20, beWhite);
+    for (let i = 0; i < 3; i++) {
+      const y = 82 + i * 50;
+      if (i === n) beFlow(104, 130, y, t - i);
+      if (i >= n) continue;
+      if (on) {
+        const who = ["09:15 민서", "11:24 지호", "15:07 민서"][i];
+        beRecord(240, y, 212, who + "  " + plans[i] + "→" + plans[i+1]);
+        beFlow(351, 376, y, (t - i - 1) * 3);
+      } else if (i === n - 1) {
+        beRecord(240, y, 136, plans[n]);
+        beFlow(314, 376, y, (t - i - 1) * 3);
+      } else text("덮어씀", 240, y, 17, "#91b4d4");
+    }
+    beResult("현재 요금제  ·  " + plans[n], beBlue);
     return n + "번 변경";
   }
 ];
@@ -211,25 +202,26 @@ P.events = [
   }
 ];
 P.gate = [
-  3.37,
+  3.64,
   (t, on) => {
-    grid();
-    const login = t > 0.8,
-      ask = t > 1.72,
-      done = t > 2.67;
-    badge(81, 64, "A", login);
-    text("A로 로그인", 215, 64, 23, paper);
-    if (login) check(391, 64);
+    beBoard();
+    const login = t >= 1, ask = t >= 1.6, done = t >= 3;
+    beNode(62, "사용자 A");
+    beNode(418, "문서 서버", false, on && done);
+    text("B의 청구서 요청", 240, 34, 20, beWhite);
+    beFlow(104, 161, 90, t - 0.1);
+    beRecord(240, 90, 146, login ? "A 인증 완료" : "로그인");
+    beFlow(319, 376, 90, (t - 1) / 0.6);
     if (ask) {
-      arrow(81, 95, 81, 131);
-      box(57, 149, 51, 43, paper, 5);
-      box(57, 141, 28, 13, paper, 4);
-      text("B의 문서 요청", 227, 168, 23, paper);
-      if (on) cross(391, 168);
-      else check(391, 168);
+      beFlow(104, 161, 174, (t - 1.6) / 0.7);
+      beRecord(240, 174, 146, on ? "소유자 불일치" : "권한 검사 생략", on ? beAmber : beBlue);
+      if (on) {
+        path([326, 163, 348, 185], beAmber, 3);
+        path([326, 185, 348, 163], beAmber, 3);
+      } else beFlow(319, 376, 174, (t - 2.3) / 0.7);
     }
-    if (done) pill(on ? "403  ·  소유자 불일치" : "200  ·  문서 열림", 240, 249, ink, orange, 23);
-    return done ? "접근 결과" : ask ? "권한 확인" : "신원 확인";
+    beResult(done ? (on ? "403  ·  접근 거부" : "200  ·  청구서 열림") : login ? "로그인 성공" : "신원 확인 중", done && !on ? beAmber : beBlue);
+    return done ? "접근 결과" : ask ? "문서 요청" : "신원 확인";
   }
 ];
 P.queue = [
@@ -271,161 +263,204 @@ P.queue = [
 ];
 P.liveness = [
   4.21,
-  (t, on) => {
-    grid();
-    for (let i = 0; i < 5; i++) {
-      const y = 42 + i * 54,
-        stuck = i === 1;
-      const v = clamp((t - i * 0.16) / (1.2 + i * 0.43));
-      const finished = v === 1 && (!stuck || (on && t > 3.45));
-      text("작업 " + (i + 1), 72, y, 20, paper);
-      meter(133, y - 6, 199, stuck ? Math.min(0.42, v) : v, stuck ? orange : muted);
-      if (finished && !stuck) check(397, y);
-      else if (finished) text("실패", 397, y, 21, light);
-      else local(397, y, () => ring(0, 0, 12, paper, 3, 0.66), t * 5);
+  (t, on, p) => {
+    beBoard();
+    const failed = on && t >= 3.45;
+    let done = 0;
+    text("작업 대기열", 240, 34, 20, beWhite);
+    beNode(62, "요청 서버");
+    beNode(418, "처리 서버");
+    for (let i = 0; i < p.count; i++) {
+      const y = 72 + i * 34, f = (t - i * 0.38) / 1.35;
+      const stuck = i === 1 && f >= 0.5, waiting = stuck && !failed;
+      const color = stuck ? beAmber : beBlue;
+      if (f >= 1 && !stuck) done++;
+      beFlow(104, 172, y, f * 2);
+      if (!waiting) beFlow(308, 376, y, stuck ? (t - 3.45) * 2 : f * 2 - 1, color);
+      const status = waiting ? "대기" : stuck ? "실패" : f >= 1 ? "완료" : f >= 0 ? "처리 중" : "";
+      text("#" + (i + 1), 199, y, 18, beWhite);
+      text(status, 263, y, 18, color);
+      if (waiting) local(300, y, () => ring(0, 0, 8, beAmber, 3, 0.7), t * 5);
     }
-    return t < 3.5 ? "실행 중" : on ? "5건 종료" : "1건 대기";
+    const left = p.count - done - Number(failed);
+    beResult("완료 " + done + "건  ·  " + (failed ? "실패 1건" : "남은 작업 " + left + "건"), left ? beAmber : beBlue);
+    return left ? "처리 중" : "모두 종료";
   }
 ];
 P.chaos = [
-  3.38,
+  3.6,
   (t, on) => {
-    grid();
-    const fail = t > 1.54,
-      stop = on && t > 2.56;
-    const fraction = fail ? (stop ? 0.998 : on ? 0.983 : 0.918) : 1;
-    text(on ? "실험군 5%" : "전체 서비스", 141, 42, 22, paper);
-    for (let i = 0; i < 100; i++) {
-      const x = 52 + (i % 10) * 19,
-        y = 80 + Math.floor(i / 10) * 19;
-      oval(x, y, 6, 6, !fail || stop ? muted : i < (on ? 5 : 100) ? orange : muted);
+    beBoard();
+    const failed = t >= 1.4, stopped = on && t >= 2.8;
+    const affected = failed && !stopped ? (on ? 1 : 20) : 0;
+    beNode(62, "결제 서버");
+    beNode(418, "외부 서비스", false, affected > 0);
+    text(on ? "지연 실험  ·  요청의 5%" : "실제 장애  ·  전체 요청", 240, 34, 20, beWhite);
+    beFlow(104, 149, 132, (t * 2) % 1);
+    beFlow(331, 376, 132, affected === 20 ? -1 : (t * 2) % 1);
+    for (let i = 0; i < 20; i++) {
+      const x = 172 + (i % 5) * 34, y = 84 + Math.floor(i / 5) * 32;
+      const color = i < affected ? beAmber : beBlue;
+      box(x-13, y-13, 26, 26, beNavy, 3);
+      c.strokeStyle = color;
+      c.lineWidth = 1.5;
+      c.stroke();
+      if (i < affected) for (const dx of [-5, 2]) box(x+dx, y-6, 3, 12, color);
+      else oval(x, y, 5, 5, color);
     }
-    dial(343, 135, 53, fraction, fail ? orange : muted);
-    text((fraction * 100).toFixed(1) + "%", 343, 222, 31, paper);
-    text("결제 성공률", 343, 261, 20, muted);
-    return stop ? "99% 미달로 중단" : fail ? "지연 발생" : "정상";
+    if (stopped) text("99% 미달로 실험 중단", 240, 210, 17, beAmber);
+    const rate = stopped ? "99.8" : failed ? (on ? "98.3" : "91.8") : "100";
+    beResult("결제 성공률  " + rate + "%", affected ? beAmber : beBlue);
+    return stopped ? "실험 중단" : failed ? "지연 발생" : "정상";
   }
 ];
 P.edge = [
-  2.13,
+  1.74,
   (t, on) => {
-    grid();
-    const x = 74,
-      edge = 236,
-      remote = 407;
-    box(44, 105, 60, 93, paper, 10);
-    box(49, 112, 50, 71, panel, 6);
-    oval(74, 190, 4, 4, ink);
-    text("요청", x, 239, 20, paper);
-    database(edge, 150, "엣지", on);
-    database(remote, 150, "원본");
-    const miss = t >= 2.63,
-      u = miss ? t - 2.63 : t;
-    const distance = on && !miss ? 1 : 2,
-      pos = distance - Math.abs(distance - Math.min(2 * distance, u * 1.85));
-    packet(105, 149, 193, 149, u * 1.85 < 2 * distance ? pos : -1);
-    if (!on || miss) packet(279, 149, 364, 149, pos - 1);
-    if (u * 1.85 >= 2 * distance) check(74, 146);
-    pill(miss ? "두 번째 요청 · 새 파일" : "첫 요청 · 캐시된 파일", 240, 46);
-    return u * 1.85 >= 2 * distance ? "응답 완료" : "왕복 중";
+    beBoard();
+    const miss = t >= 2.5, remote = !on || miss, step = (t % 2.5) / 0.55;
+    const done = step >= (remote ? 4 : 2);
+    text(miss ? "두 번째 요청  ·  새 파일" : "첫 요청  ·  캐시된 파일", 240, 34, 20, beWhite);
+    box(36, 87, 52, 92, beNavy, 9);
+    c.strokeStyle = beWhite;
+    c.lineWidth = 2;
+    c.stroke();
+    path([55, 96, 69, 96], beBlue, 3);
+    oval(62, 169, 3, 3, beBlue);
+    if (done) path([48, 133, 59, 144, 77, 120], beBlue, 4);
+    text("사용자", 62, 208, 18, beWhite);
+    beNode(214, on ? "엣지" : "중계 서버");
+    beNode(418, "오리진");
+    beFlow(96, 172, 116, step);
+    beFlow(172, 96, 150, step - (remote ? 3 : 1));
+    if (remote) {
+      beFlow(256, 376, 116, step - 1, beAmber);
+      beFlow(376, 256, 150, step - 2, beAmber);
+    } else {
+      c.setLineDash([4, 6]);
+      path([256, 132, 376, 132], "#88a7cb", 1.5);
+      c.setLineDash([]);
+      text("호출 없음", 316, 107, 17, beBlue);
+    }
+    beResult(done ? (remote ? "오리진 응답 완료" : "엣지 응답 완료") : remote ? "오리진 왕복 중" : "엣지 처리 중", remote ? beAmber : beBlue);
+    return done ? "응답 완료" : "왕복 중";
   }
 ];
-P.filter = [
-  3.62,
+P.contextLayer = [
+  3.85,
   (t, on, p) => {
-    grid();
-    text("입력", 100, 43, 22, paper);
-    text(on ? p.gate : "그대로", 241, 43, 19, light);
-    text(p.sink, 384, 43, 22, paper);
-    box(234, 71, 12, 196, on ? orange : grey, 5);
-    p.items.forEach(({ t: name, s }, i) => {
-      const y = 96 + 51 * i,
-        q = ease(t, 0.34 + i * 0.48, 2.05 + i * 0.48);
-      const stop = on && s && p.action === "drop";
-      const masked = on && s && q > 0.5;
-      const value = masked ? (stop ? "제외" : i === 1 ? "a•••@•••" : "••••••") : name;
-      const x = stop ? mix(93, 182, Math.min(q * 2, 1)) : mix(93, 383, q);
-      pill(value, x, y, s ? light : paper, ink, 19);
-      if (stop && q > 0.5) cross(240, y, ink);
+    beBoard();
+    beNode(62, "입력 자료", true);
+    beNode(418, p.sink);
+    text(on ? "컨텍스트 레이어" : "입력 그대로 전달", 240, 32, 20, beWhite);
+    let count = 0;
+    p.items.forEach(({ t: label, s }, i) => {
+      const y = 70 + i * 46, f = t - 0.5 * i;
+      beRecord(240, y, 128, label, s ? beAmber : beBlue);
+      beFlow(104, 170, y, f);
+      if (on && s) {
+        if (f >= 1) text("제외", 344, y, 18, beAmber);
+      } else {
+        beFlow(310, 376, y, f - 1, s ? beAmber : beBlue);
+        if (f >= 2) count++;
+      }
     });
-    return t < 3.5 ? "분류 중" : p.sink + " 전달";
+    beResult("모델에 전달  " + count + "건", !on && count > 2 ? beAmber : beBlue);
+    return t < 3.5 ? "전달 중" : "전달 완료";
   }
 ];
 P.lock = [
-  2.8,
+  3.92,
   (t, on) => {
-    grid();
-    const second = on && t >= 2.53,
-      finished = on && t > 4.04;
-    const conflict = !on && t > 1.68;
-    const owner = second ? "B" : "A";
-    for (const [i, label] of ["R1", "R2"].entries()) {
-      const x = 147 + i * 186;
-      ring(x, 142, 32, muted, 8);
-      box(x - 47, 141, 94, 59, ink, 9);
-      text(label, x, 170, 23, paper);
-      if (!finished && t > (second ? 2.53 : 0.53) + i * 0.34) badge(x, 76, on ? owner : i ? "B" : "A", true);
-      if (finished) check(x, 75);
+    beBoard();
+    const conflict = !on && t >= 1.5, second = on && t >= 2.4, done = on && t >= 4.2;
+    beNode(62, "작업 A", false, conflict);
+    beNode(418, "작업 B", false, conflict);
+    text(on ? "같은 순서로 잠금" : "서로 다른 순서로 잠금", 240, 34, 20, beWhite);
+    for (let i = 0; i < 2; i++) {
+      const y = 94 + i * 76, f = (t - (second ? 2.4 : 0.3) - (on ? i * 0.7 : 0)) / 0.6;
+      const ownerB = on ? second : i === 1;
+      const held = !done && f >= 1;
+      beRecord(240, y, 140, "R" + (i + 1) + "  ·  " + (held ? (ownerB ? "B 보유" : "A 보유") : "비어 있음"));
+      if (done) continue;
+      if (f >= 0) beFlow(ownerB ? 376 : 104, ownerB ? 316 : 164, y, f);
+      if (conflict || (on && !second && !i && held)) {
+        const x = ownerB ? 136 : 344;
+        text("대기", x, y, 18, beAmber);
+        path([x-19, y+14, x+19, y+14], beAmber, 2);
+      }
     }
-    if (conflict) {
-      arrow(170, 67, 289, 135, orange);
-      arrow(310, 67, 192, 135, orange);
-    }
-    if (on) arrow(206, 164, 272, 164);
-    pill(conflict ? "A ↔ B  서로 대기" : finished ? "A, B 완료" : on ? owner + "  R1 → R2" : "각자 하나씩 획득", 240, 249);
-    return conflict ? "교착" : finished ? "해제" : "자원 잠금";
+    beResult(conflict ? "A와 B가 서로 대기" : done ? "두 작업 완료" : second ? "A 완료  ·  B 진행 중" : on ? "R1 → R2 순서" : "각자 하나씩 잠금", conflict ? beAmber : beBlue);
+    return conflict ? "교착" : done ? "해제" : "자원 잠금";
   }
 ];
 P.race = [
-  4.29,
+  4.12,
   (t, on) => {
-    grid();
-    const a = t > 1.59,
-      b = t > 3.06;
-    for (const [i, y] of [94, 207].entries()) {
-      const start = i === 1 && on ? 1.86 : 0.3;
-      const q = clamp((t - start) / (i ? 3.06 - start : 1.29));
-      badge(62, y, i ? "B" : "A", q > 0);
-      packet(86, y, 320, 149, q);
-      if (q > 0) pill(i && on ? "1 + 1" : "0 + 1", 189, y);
-      if (q === 1) check(64, y + 36);
+    beBoard();
+    const first = t >= 1.8, both = t >= 3.6;
+    beNode(62, "접속 요청");
+    beNode(418, on ? "방 객체" : "공유 DB", true);
+    text("채팅방 7  ·  두 명 접속", 240, 34, 20, beWhite);
+    for (let i = 0; i < 2; i++) {
+      const y = 90 + 84 * i, start = i && on ? 1.8 : 0;
+      const read = start + 0.8, end = (i + 1) * 1.8;
+      const value = i && on ? 1 : 0, lost = i && !on && both;
+      beFlow(104, 165, y, (t - start) / 0.8);
+      const label = t < read ? "대기" : value + " + 1 = " + (value + 1);
+      beRecord(240, y, 138, (i ? "B   " : "A   ") + label, lost ? beAmber : beBlue);
+      if (t >= read) beFlow(315, 376, y, (t - read) / (end - read), lost ? beAmber : beBlue);
     }
-    database(365, 150, on ? "방 객체" : "공유 값", on);
-    pill("접속자  " + (b && on ? 2 : a ? 1 : 0) + "명", 240, 42, ink, orange);
-    return b ? (on ? "2명 반영" : "1명 누락") : on ? "순서대로" : "동시 읽기";
+    if (both && !on) text("같은 값으로 덮어씀", 240, 211, 17, beAmber);
+    beResult("접속자  " + (both && on ? 2 : first ? 1 : 0) + "명", both && !on ? beAmber : beBlue);
+    return both ? (on ? "2명 반영" : "1명 누락") : on ? "순서대로" : "동시 읽기";
   }
 ];
 P.signature = [
   3.51,
   (t, on) => {
-    grid();
-    pill(on ? "Effect〈User, Error, DB〉" : "Promise〈User〉", 240, 46);
-    for (const [i, name] of ["성공", "오류", "의존성"].entries()) {
-      const y = 110 + i * 54;
-      if (t > 0.48 + i * 0.45) logRow(43, y, 394, name, !i ? "User" : on ? (i === 1 ? "Timeout" : "DB") : "?", on && i === 1);
+    beBoard();
+    const timeout = t >= 2.6;
+    text(on ? "Effect<User, Timeout, DB>" : "Promise<User>", 240, 34, 20, beWhite);
+    beNode(62, "호출부");
+    beNode(418, "사용자 DB", true, timeout);
+    for (const [i, label] of ["성공", "오류", "의존성"].entries()) {
+      const y = 82 + 50 * i, f = (t - 0.45 * i) * 2;
+      const known = on || i === 0, color = known ? beBlue : beAmber;
+      beFlow(104, 151, y, f);
+      if (f < 1) continue;
+      text(label, 188, y, 18, beWhite);
+      beRecord(294, y, 124, known ? ["User", "Timeout", "DB"][i] : "?", color);
     }
-    if (t > 2.6) text(on ? "Timeout → 재시도" : "예상 밖 오류 → 중단", 240, 270, 22, light);
-    return t > 2.6 ? "시간 초과" : "반환 타입";
+    if (timeout) beFlow(376, 362, 132, (t - 2.6) * 2, beAmber);
+    beResult(!timeout ? "반환 타입 확인" : on ? "Timeout 처리  ·  재시도" : "예상 밖의 오류  ·  중단", timeout && !on ? beAmber : beBlue);
+    return timeout ? "시간 초과" : "호출 준비";
   }
 ];
 P.rollout = [
   2.34,
   (t, on, p) => {
-    grid();
-    const released = t > 0.8,
-      off = on && t > 3.17;
+    beBoard();
+    const released = t >= 0.8, off = on && t >= 3.17;
     const n = off || !released ? 0 : on ? Math.round(100 * p.percent) : 100;
-    text("새 기능", 101, 45, 22, paper);
-    box(320, 24, 102, 43, n ? orange : grey, 26);
-    oval(n ? 397 : 345, 45, 15, 15, paper);
+    text(!released ? "배포 전" : t >= 3.17 ? "오류 발생" : "새 기능 배포", 240, 34, 20, t >= 3.17 ? beAmber : beWhite);
+    beNode(62, "배포 서버");
+    beFlow(104, 155, 132, (t - 0.2) / 0.6);
+    if (on) {
+      box(162, 115, 68, 34, n ? beBlue : "#527493", 17);
+      oval(n ? 213 : 179, 132, 12, 12, beNavy);
+      text(n ? "켜짐" : "꺼짐", 196, 177, 18, beWhite);
+    } else beRecord(196, 132, 70, "전체");
+    beFlow(237, 269, 132, n ? t * 2 % 1 : -1, n ? beBlue : "#678aab");
     for (let i = 0; i < 100; i++) {
-      const x = 39 + (i % 20) * 21,
-        y = 95 + Math.floor(i / 20) * 28;
-      const color = i < n ? orange : muted;
-      oval(x, y, 5, 5, color);
-      box(x - 7, y + 6, 14, 9, color, 4);
+      const x = 287 + i % 10 * 17, y = 64 + Math.floor(i / 10) * 16;
+      const active = i < n;
+      oval(x, y, 5, 5, active ? beBlue : beNavy);
+      c.strokeStyle = active ? beWhite : "#678aab";
+      c.lineWidth = 1.2;
+      c.stroke();
     }
-    text("공개  " + n + " / 100명", 240, 262, 23, paper);
+    beResult("공개  " + n + " / 100명", n === 100 && t >= 3.17 ? beAmber : beBlue);
     return off ? "즉시 끄기" : released ? "배포 후" : "배포 전";
   }
 ];
@@ -462,84 +497,111 @@ P.retry = [
 P.stale = [
   3.28,
   (t, on) => {
-    grid();
-    const write = t > 1.14,
-      read = t > 2.08;
-    const sync = t > 4.17;
-    database(111, 143, "원본 " + (write ? 9 : 10), on && read);
-    database(373, 143, "복제본 " + (sync ? 9 : 10), !on && read);
-    packet(157, 143, 327, 143, clamp((t - 1.14) / 3.03));
-    pill(write ? "재고 9개 쓰기 완료" : "재고 10개", 240, 44);
+    beBoard();
+    const write = t >= 1.14, read = t >= 2.08, sync = t >= 4.17;
+    const color = on ? beBlue : beAmber;
+    text(write ? "재고 9개 쓰기 완료" : "재고 10개", 240, 34, 20, beWhite);
+    beNode(62, "원본 " + (write ? 9 : 10) + "개", true);
+    beNode(418, "복제본 " + (sync ? 9 : 10) + "개", true);
+    text(sync ? "복제 완료" : write ? "복제 중" : "쓰기 요청", 240, 75, 18, beWhite);
+    if (write) beFlow(104, 376, 102, (t - 1.14) / 3.03);
+    else beFlow(240, 104, 102, t / 1.14);
     if (read) {
-      const x = on ? 111 : 373;
-      arrow(x, 228, 240, 251, orange);
-      pill("읽은 값  " + (on ? 9 : 10) + "개", 240, 264, ink, orange);
+      beFlow(on ? 104 : 376, on ? 171 : 309, 161, (t - 2.08) / 0.6, color);
+      beRecord(240, 161, 124, on ? "원본 읽기" : "복제본 읽기", color);
     }
+    beResult(read ? "읽은 재고  " + (on ? 9 : 10) + "개" : "재고 차감", read ? color : beBlue);
     return read ? "읽기" : write ? "복제 대기" : "쓰기";
   }
 ];
 P.local = [
   2.56,
   (t, on) => {
-    grid();
-    const offline = t < 3.4,
-      typed = t > 1.04;
-    box(37, 69, 175, 159, paper, 9);
-    box(56, 91, 95, 7, grey);
-    box(56, 112, 133, 7, muted);
-    if (typed) text("회의는 3시", 122, 155, 23, ink);
-    if (typed && on) check(175, 198, ink);
-    database(374, 147, "서버", on && !offline);
-    packet(215, 146, 327, 146, on ? (t - 3.4) / 0.8 : -1);
-    if (offline) cross(269, 146);
-    pill(offline ? "오프라인" : "다시 연결됨", 240, 39);
-    text(!typed ? "편집 시작" : !on ? "저장 실패" : t < 4.21 ? "기기에 저장" : "동기화 완료", 240, 264, 23, light);
+    beBoard();
+    const offline = t < 3.4, typed = t >= 1.04, saved = typed && on, synced = saved && t >= 4.2;
+    text(offline ? "오프라인" : "다시 연결됨", 240, 34, 20, offline ? beAmber : beWhite);
+    local(62, 132, () => {
+      box(-37, -45, 74, 98, beNavy, 8);
+      c.strokeStyle = beWhite;
+      c.lineWidth = 2;
+      c.stroke();
+      box(-12, -38, 24, 3, beBlue, 2);
+      for (const y of [-19, -9, 1]) box(-25, y, y === 1 ? 30 : 50, 3, beBlue);
+      if (saved) path([-12, 26, -4, 34, 13, 17], beBlue, 4);
+      else if (typed) {
+        path([-9, 17, 9, 35], beAmber, 3);
+        path([-9, 35, 9, 17], beAmber, 3);
+      }
+    });
+    text("내 기기", 62, 208, 18, beWhite);
+    beNode(418, "서버 DB", true);
+    beRecord(240, 132, 136, typed ? "회의는 3시" : "메모", typed && !on ? beAmber : beBlue);
+    beFlow(166, 106, 132, saved ? (t - 1.04) * 2 : -1, saved ? beBlue : "#678aab");
+    if (offline) {
+      path([314, 132, 328, 132], beAmber, 2);
+      path([358, 132, 376, 132], beAmber, 2);
+      path([334, 123, 352, 141], beAmber, 3);
+      path([334, 141, 352, 123], beAmber, 3);
+    } else beFlow(314, 376, 132, saved ? (t - 3.4) / 0.8 : -1);
+    beResult(!typed ? "편집 시작" : !saved ? "저장 실패" : synced ? "동기화 완료" : "기기에 저장", typed && !on ? beAmber : beBlue);
     return offline ? "연결 끊김" : "온라인";
   }
 ];
 P.branch = [
   3.48,
   (t, on) => {
-    grid();
-    const spread = on ? ease(t, 0.6, 1.56) : 0,
-      change = t >= 2.15;
-    database(85, 137, "main");
+    beBoard();
+    const change = t >= 2.15, conflict = change && !on;
+    const spread = on ? ease(t, 0.6, 1.56) : 0;
+    text(on ? "PR별 DB 브랜치" : "공유 스테이징 DB", 240, 34, 20, beWhite);
+    beNode(62, "main", true);
     for (let i = 0; i < 2; i++) {
-      const y = 135 + (i ? 68 : -60) * spread;
-      path([130, 137, 167, 137, 222, y, 258, y], i ? muted : orange, 3);
-      if (on || !i) database(271, y, on ? "" : "공유 DB", !i);
-      const a = 71 + i * 138;
-      text("PR " + (i ? "B" : "A"), 397, a, 21, paper);
-      pill(!change ? "원본" : i ? (on ? "격리됨" : "충돌") : "열 삭제", 396, a + 38);
+      const y = 136 + (i ? 48 : -48), dbY = mix(136, y, spread);
+      const color = i && conflict ? beAmber : beBlue;
+      path([104, 136, 133, 136, 170, dbY], beBlue, 2);
+      if (i === 0 || spread) local(203, dbY - 132 * 0.75, () => beNode(0, "", true, i && conflict), 0, 0.75);
+      path([236, dbY, 255, dbY, 286, y], color, 2);
+      beFlow(286, 327, y, (t - 2.15 - i * 0.6) / 0.6, color);
+      beRecord(391, y, 112, i ? "PR B" : "PR A", color);
+      text(!change ? "준비" : !i ? "열 삭제" : conflict ? "테스트 실패" : "테스트 통과", 391, y + 35, 17, color);
     }
+    beResult(!change ? "테스트 준비" : conflict ? "B에서도 열이 사라짐" : "A에서만 열 삭제", conflict ? beAmber : beBlue);
     return change ? "스키마 변경" : "분기";
   }
 ];
 P.trace = [
   3.91,
   (t, on) => {
-    grid();
+    beBoard();
     const ms = Math.min(1000, Math.round(t * 281));
-    text("요청  #27", 116, 43, 23, paper);
-    text(ms + " ms", 368, 43, 26, light);
-    meter(37, 77, 406, ms / 1000);
-    if (on) {
-      for (const [i, [label, start, len]] of [
-        ["인증", 0, 80],
-        ["조회", 80, 840],
-        ["전송", 920, 80]
-      ].entries()) {
-        const y = 129 + i * 58;
-        text(label, 66, y, 20, paper);
-        const x = 117 + start * 0.31;
-        box(117, y - 8, 310, 16, ink, 5);
-        if (ms >= start) box(x, y - 8, Math.min(ms - start, len) * 0.31, 16, i === 1 ? orange : muted, 5);
-        if (ms >= start + len) text(len + " ms", i === 2 ? 358 : 225, y + 22, 18, paper);
-      }
-    } else {
-      text("어느 구간이 느릴까?", 240, 154, 24, paper);
-      for (let i = 0; i < 3; i++) pill(["인증 ?", "조회 ?", "전송 ?"][i], 106 + 134 * i, 218);
+    text("요청 #27  ·  " + ms + " ms", 240, 34, 20, beWhite);
+    for (const [i, [name, start, duration]] of [["인증", 0, 80], ["조회", 80, 840], ["전송", 920, 80]].entries()) {
+      const x = 72 + i * 168, slow = on && i === 1 && ms > 300;
+      beNode(x, name, i === 1, slow);
+      if (i < 2) beFlow(x + 43, x + 125, 132, on ? (ms - start - duration) / 50 : -1, slow ? beAmber : beBlue);
+      const elapsed = Math.max(0, Math.min(ms - start, duration));
+      text(on ? elapsed + " ms" : "?", x, 67, 20, slow ? beAmber : beBlue);
     }
-    return ms === 1000 ? "응답 완료" : "추적 중";
+    beResult(ms < 1000 ? "응답 대기" : on ? "DB 조회에 840 ms" : "지연 구간 알 수 없음", on ? beBlue : beAmber);
+    return ms === 1000 ? "응답 완료" : "요청 중";
+  }
+];
+P.redaction = [
+  3.6,
+  (t, on, p) => {
+    beBoard();
+    text(on ? "민감정보를 가린 로그" : "원문 로그", 240, 34, 20, beWhite);
+    beNode(62, "API 서버");
+    beNode(418, "로그", true);
+    for (const [i, item] of p.items.entries()) {
+      const y = 69 + i * 46, f = (t - i * 0.78) / 0.7;
+      const color = item.mask && !on ? beAmber : beBlue;
+      beFlow(104, 153, y, f);
+      if (f < 1) continue;
+      beRecord(240, y, 162, on ? item.mask ?? item.t : item.t, color);
+      beFlow(327, 376, y, f - 1, color);
+    }
+    beResult(t < 1.48 ? "로그 기록 중" : on ? "이메일과 토큰 가림" : "이메일과 토큰 노출", on ? beBlue : beAmber);
+    return t < 3.74 ? "기록 중" : "기록 완료";
   }
 ];

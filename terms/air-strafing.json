@@ -1,27 +1,27 @@
 {
-  "id": "air-strafing",
-  "term": "Air strafing",
-  "ko": "에어 스트레이핑",
-  "field": "game-design",
-  "summary": "공중에서 좌우 이동 키를 누른 채 시점을 같은 방향으로 돌려 궤적을 휘고 속도를 붙이는 이동 기술. 퀘이크와 소스 엔진 계열의 공중 가속 처리에서 나왔다.",
-  "without": "점프하는 순간 방향과 속도가 정해지고 공중에서는 키 입력이 먹지 않는다. 구덩이 건너편에서 옆으로 비켜 있는 발판에는 닿을 수 없다.",
-  "with": "공중에서 A를 누른 채 마우스를 왼쪽으로 돌리면 궤적이 왼쪽으로 휘고 속도가 조금씩 붙는다. 숙련자는 점프 한 번으로 모퉁이를 돌아 착지한다.",
-  "prompt": "1인칭 이동에 Air strafing을 넣어 공중에서 좌우 이동 키와 시점 회전 방향이 같으면 그쪽으로 궤적을 휘고 속도를 조금씩 올려 줘.",
-  "source": "lauren",
-  "added": "2026-12-13",
-  "related": [
-    "momentum-preservation",
-    "coyote-time"
-  ],
-  "anim": {
-    "preset": "strafe",
-    "params": {},
-    "without": {
-      "caption": "점프 순간 방향이 굳어 떨어진다"
-    },
-    "with": {
-      "strafe": true,
-      "caption": "공중에서 휘며 속도가 붙는다"
-    }
+ "id": "air-strafing",
+ "term": "Air strafing",
+ "ko": "에어 스트레이핑",
+ "field": "game-design",
+ "summary": "공중에서 좌우 이동 키를 누른 채 시점을 같은 쪽으로 돌려 궤적을 휘고 속도를 붙이는 이동 기술이에요. 퀘이크와 소스 엔진 계열의 공중 가속 처리에서 나왔어요.",
+ "without": "점프하는 순간 방향과 속도가 정해져서 공중에선 키가 안 먹어요. 구덩이 건너편에 옆으로 비켜 있는 발판엔 못 닿죠.",
+ "with": "공중에서 A를 누른 채 마우스를 왼쪽으로 돌리면 궤적이 왼쪽으로 휘고 속도가 조금씩 붙어요. 익숙한 사람은 점프 한 번에 모퉁이를 돌아 착지하거든요.",
+ "prompt": "1인칭 이동에 Air strafing을 넣어 공중에서 좌우 이동 키와 시점 회전 방향이 같으면 그쪽으로 궤적을 휘고 속도를 조금씩 올려 줘.",
+ "source": "lauren",
+ "added": "2026-12-13",
+ "related": [
+  "momentum-preservation",
+  "coyote-time"
+ ],
+ "anim": {
+  "preset": "strafe",
+  "params": {},
+  "without": {
+   "caption": "점프 순간 방향이 굳어 떨어진다"
+  },
+  "with": {
+   "strafe": true,
+   "caption": "공중에서 휘며 속도가 붙는다"
   }
+ }
 }

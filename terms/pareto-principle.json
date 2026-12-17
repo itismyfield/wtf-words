@@ -1,24 +1,24 @@
 {
-  "id": "pareto-principle",
-  "term": "Pareto principle",
-  "ko": "파레토 법칙",
-  "field": "misc",
-  "summary": "결과의 약 80%가 원인의 약 20%에서 나온다는 경험칙이다. 무엇부터 할지 정할 때 쓴다.",
-  "without": "버그 10종을 접수된 순서대로 고친다. 두 종을 고쳐도 크래시는 4%밖에 줄지 않는다.",
-  "with": "건수가 많은 순으로 줄을 세우고 위에서부터 고친다. 10종 중 2종으로 크래시의 80%가 사라진다.",
-  "prompt": "크래시 로그를 Pareto principle로 분석해서 건수가 많은 원인부터 순서대로 정리해 줘.",
-  "source": "wtfw",
-  "added": "2026-12-17",
-  "related": [],
-  "anim": {
-    "preset": "pareto",
-    "without": {
-      "sorted": false,
-      "caption": "접수된 순서대로 고친다"
-    },
-    "with": {
-      "sorted": true,
-      "caption": "건수가 많은 순으로 고친다"
-    }
+ "id": "pareto-principle",
+ "term": "Pareto principle",
+ "ko": "파레토 법칙",
+ "field": "misc",
+ "summary": "결과의 80% 정도가 원인의 20% 정도에서 나온다는 경험칙이에요. 뭐부터 할지 정할 때 써요.",
+ "without": "버그 10종을 들어온 순서대로 고쳐요. 두 종을 고쳤는데 크래시는 4%밖에 안 줄죠.",
+ "with": "건수 많은 순으로 줄을 세우고 위에서부터 고쳐요. 10종 중 2종만 고쳐도 크래시의 80%가 사라지거든요.",
+ "prompt": "크래시 로그를 Pareto principle로 분석해서 건수가 많은 원인부터 순서대로 정리해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-17",
+ "related": [],
+ "anim": {
+  "preset": "pareto",
+  "without": {
+   "sorted": false,
+   "caption": "접수된 순서대로 고친다"
+  },
+  "with": {
+   "sorted": true,
+   "caption": "건수가 많은 순으로 고친다"
   }
+ }
 }
