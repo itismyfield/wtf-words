@@ -1,0 +1,26 @@
+{
+ "id": "itano-circus",
+ "term": "Itano circus",
+ "ko": "이타노 서커스",
+ "field": "film-direction",
+ "summary": "여러 발의 미사일이 각자 다른 곡선을 그리며 한 대상을 쫓는 애니메이션 연출이에요. 카메라도 궤적 사이를 파고들죠.",
+ "without": "빛줄기가 나란히 뻗어서 어디까지가 앞이고 뒤인지 잘 안 보여요.",
+ "with": "가느다란 꼬리는 멀리 돌아가고 굵은 꼬리는 눈앞을 스쳐요. 흩어졌던 빛줄기가 비행체 뒤로 모여들죠.",
+ "prompt": "공중 추격 콘티는 이타노 서커스처럼 빛줄기가 사방으로 휘었다가 비행체 뒤에 모이게 해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "smear-frame",
+  "impact-frame"
+ ],
+ "anim": {
+  "preset": "itano-circus",
+  "params": {},
+  "without": {
+   "caption": "평행한 궤적이 이어진다"
+  },
+  "with": {
+   "caption": "앞뒤로 휘감으며 한곳으로 모인다"
+  }
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "id": "eyeline-match",
+ "term": "Eyeline match",
+ "ko": "시선 일치",
+ "field": "film-direction",
+ "summary": "인물이 화면 밖을 보면 다음 컷에 그 방향에 있는 대상을 보여 주는 거예요.",
+ "without": "고개를 들어 올려다봤는데 다음 컷은 바닥을 내려다본 각도예요. 저걸 본 게 맞나 싶죠.",
+ "with": "인물이 올려다본 각도 그대로 하늘에 뜬 종이비행기가 보여요.",
+ "prompt": "주인공이 고개를 들면 Eyeline match로 그 눈높이에서 올려다본 종이비행기를 보여 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "180-degree-rule",
+  "kuleshov-effect"
+ ],
+ "clips": [
+  {
+   "title": "인터스텔라 – 쿠퍼와 머피의 시선 끝에 드러나는 로켓 엔진",
+   "youtube": "zSWdZVtXT7E",
+   "start": 63,
+   "channel": "Warner Bros. UK & Ireland"
+  }
+ ],
+ "anim": {
+  "preset": "eyeline-match",
+  "params": {},
+  "without": {
+   "caption": "올려다본 뒤 바닥이 보인다"
+  },
+  "with": {
+   "caption": "시선을 따라 하늘이 보인다"
+  }
+ }
+}

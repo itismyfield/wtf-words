@@ -1,0 +1,34 @@
+{
+ "id": "establishing-shot",
+ "term": "Establishing shot",
+ "ko": "설정 숏",
+ "field": "film-direction",
+ "summary": "장면 첫머리에 주변을 넓게 보여 줘서 여기가 어딘지 짚어 주는 컷이에요.",
+ "without": "시계 다음에 기차를 기다리는 얼굴이 나와요. 어느 역인지 통 감이 안 오죠.",
+ "with": "바다와 선로 사이에 작은 역이 보여요. 다음 컷에서 주인공이 어디 서 있는지 알겠죠.",
+ "prompt": "첫 컷은 바닷가 간이역 전경을 담은 Establishing shot으로 잡고 승강장에 선 주인공 얼굴로 넘어가게 해 줘.",
+ "source": "가붕이",
+ "added": "2026-12-17",
+ "related": [
+  "pillow-shot",
+  "eyeline-match"
+ ],
+ "clips": [
+  {
+   "title": "인터스텔라 – 옥수수밭 사이에 멈춘 트럭과 부녀",
+   "youtube": "zSWdZVtXT7E",
+   "start": 31,
+   "channel": "Warner Bros. UK & Ireland"
+  }
+ ],
+ "anim": {
+  "preset": "establishing-shot",
+  "params": {},
+  "without": {
+   "caption": "시계부터 보여 준다"
+  },
+  "with": {
+   "caption": "바다와 역을 한눈에 담는다"
+  }
+ }
+}
