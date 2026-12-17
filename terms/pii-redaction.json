@@ -15,22 +15,19 @@
     "observability"
   ],
   "anim": {
-    "preset": "filter",
+    "preset": "redaction",
     "params": {
-      "sink": "로그",
-      "action": "mask",
-      "gate": "가림",
       "items": [
         {
           "t": "GET /me"
         },
         {
           "t": "a@b.com",
-          "s": 1
+          "mask": "a••••••"
         },
         {
           "t": "Bearer eyJ",
-          "s": 1
+          "mask": "Bearer •••"
         },
         {
           "t": "200 OK"
