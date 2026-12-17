@@ -17,12 +17,59 @@ import * as viz from "./viz.js";
     try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { s = {}; }
     s.cards = Object.assign({ known: [], again: [], kf: {}, field: "all", dir: "term", onlyNew: true }, s.cards);
     s.quiz = Object.assign({ field: "all", kind: "mix", played: 0, answered: 0, correct: 0, best: 0, miss: {} }, s.quiz);
+    if (typeof s.shortcuts !== "boolean") s.shortcuts = true;
     return s;
   })();
   const known = new Set(store.cards.known), again = new Set(store.cards.again);
   function save() {
     store.cards.known = [...known]; store.cards.again = [...again];
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
+  }
+  function syncShortcuts() {
+    const btn = $("#shortcutsToggle");
+    if (btn) btn.setAttribute("aria-pressed", String(store.shortcuts));
+    document.documentElement.dataset.shortcuts = store.shortcuts ? "on" : "off";
+  }
+  syncShortcuts();
+
+  const INTERACTIVE = 'a,button,input,textarea,select,summary,[contenteditable],[role="button"],[role="link"],[role="checkbox"],[role="tab"],.viz-controls';
+  const isInteractive = (el) => Boolean(el && el.closest(INTERACTIVE));
+  function focusEl(el, opts) {
+    if (!el || !el.isConnected) return false;
+    if (!el.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|TEXTAREA|SELECT|SUMMARY)$/.test(el.tagName)) el.setAttribute("tabindex", "-1");
+    el.focus(opts || { preventScroll: false });
+    return document.activeElement === el;
+  }
+  function focusViewHeading(viewEl) {
+    const h1 = viewEl && $("h1", viewEl);
+    if (h1) focusEl(h1, { preventScroll: false });
+  }
+  function focusSelectorOf(el, root) {
+    if (!el || !root || !root.contains(el)) return null;
+    for (const attr of ["data-cf", "data-dir", "data-qf", "data-kind", "data-pick", "data-act"]) {
+      if (el.hasAttribute(attr)) {
+        const val = el.getAttribute(attr);
+        const sel = "[" + attr + '="' + val + '"]';
+        if (el.closest(".study-bar")) return ".study-bar " + sel;
+        if (el.closest(".actions")) return ".actions " + sel;
+        if (el.closest(".feedback")) return ".feedback " + sel;
+        if (el.closest(".done")) return ".done " + sel;
+        return sel;
+      }
+    }
+    if (el.classList.contains("flash-card")) return ".flash-card";
+    if (el.tagName === "H1") return "h1";
+    if (el.tagName === "A" && el.getAttribute("href")) return 'a[href="' + el.getAttribute("href") + '"]';
+    return null;
+  }
+  function restoreFocus(root, targets) {
+    const list = Array.isArray(targets) ? targets : [targets];
+    for (const sel of list) {
+      if (!sel) continue;
+      const el = $(sel, root);
+      if (el && !el.disabled && focusEl(el, { preventScroll: false })) return true;
+    }
+    return false;
   }
 
   let M = null;
@@ -324,7 +371,7 @@ import * as viz from "./viz.js";
     recs.forEach((r, i) => { if (r) store.cards.kf[miss[i]] = r.field; else if (r === null) known.delete(miss[i]); });
     save();
   }
-  async function cardsStart() {
+  async function cardsStart(focusTargets) {
     const c = store.cards, seq = ++fc.seq;
     cardsEl.innerHTML = '<div class="study"><h1>플래시카드</h1><p class="lead">카드를 섞는 중…</p></div>';
     await resolveKnownFields();
@@ -337,7 +384,7 @@ import * as viz from "./viz.js";
     if (c.onlyNew) known.forEach((id) => { if (c.field === "all" || c.kf[id] === c.field) kn++; });
     Object.assign(fc, { order, p: 0, list: [], tail: [], i: 0, flipped: false, total: Math.max(0, n - kn) });
     await fcEnsure(1);
-    if (seq === fc.seq) renderCards();
+    if (seq === fc.seq) renderCards(focusTargets);
   }
   function mask(text, t) {
     let out = text;
@@ -347,8 +394,9 @@ import * as viz from "./viz.js";
     });
     return esc(out).replace(/\u0000/g, '<span class="blank" aria-label="빈칸"></span>');
   }
-  function renderCards() {
+  function renderCards(focusTargets) {
     const c = store.cards;
+    const prev = focusTargets === undefined ? focusSelectorOf(document.activeElement, cardsEl) : null;
     viz.unmountAll(cardsEl);
     const total = fc.total, cur = fcAt(fc.i), t = cur && BYID.get(cur);
     const knownN = known.size;
@@ -366,7 +414,7 @@ import * as viz from "./viz.js";
         ? '<p class="k">' + esc(t.term) + (t.ko ? " · " + esc(t.ko) : "") + '</p><p class="def">' + esc(t.summary) + "</p>"
         : '<p class="k">' + esc(f.ko) + '</p><p class="big back-term">' + esc(t.term) + (t.ko ? "<small>" + esc(t.ko) + "</small>" : "") + "</p>";
       stage =
-        '<div class="flash"><div class="flash-card' + (fc.flipped ? " is-flipped" : "") + '" data-act="flip" role="button" tabindex="0" aria-label="카드 뒤집기">' +
+        '<div class="flash"><div class="flash-card' + (fc.flipped ? " is-flipped" : "") + '" data-act="flip" role="button" tabindex="0" aria-label="카드 뒤집기" aria-pressed="' + fc.flipped + '">' +
         '<div class="face face-front"><div class="face-pad">' + front + "</div></div>" +
         '<div class="face face-back"><div class="face-pad">' + backHead + '<p class="more"><a href="#' + esc(t.id) + '">자세히 보기 →</a></p></div><div class="card-viz"></div></div>' +
         "</div></div>" +
@@ -385,10 +433,25 @@ import * as viz from "./viz.js";
     fieldChips($("#cardChips"), c.field, "data-cf");
     const host = $(".card-viz", cardsEl);
     if (host && t) viz.mount(host, t.anim);
+    if (focusTargets) restoreFocus(cardsEl, focusTargets);
+    else if (prev) restoreFocus(cardsEl, prev);
   }
-  async function cardsAct(act) {
+  cardsEl.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key !== " " && e.key !== "Enter") return;
+    if (e.target.classList && e.target.classList.contains("flash-card")) {
+      e.preventDefault();
+      cardsAct("flip");
+    }
+  });
+  async function cardsAct(act, focusTargets) {
     const c = store.cards, id = fcAt(fc.i);
-    if (act === "flip" && id) { fc.flipped = !fc.flipped; const el = $(".flash-card", cardsEl); if (el) el.classList.toggle("is-flipped", fc.flipped); return; }
+    if (act === "flip" && id) {
+      fc.flipped = !fc.flipped;
+      const el = $(".flash-card", cardsEl);
+      if (el) { el.classList.toggle("is-flipped", fc.flipped); el.setAttribute("aria-pressed", String(fc.flipped)); }
+      return;
+    }
     if ((act === "known" || act === "again") && id && !fc.busy) {
       known.delete(id); again.delete(id);
       if (act === "known") { known.add(id); c.kf[id] = BYID.get(id).field; }
@@ -399,10 +462,10 @@ import * as viz from "./viz.js";
       save(); fc.i += 1; fc.flipped = false;
       fc.busy = true;
       try { await fcEnsure(fc.i + 1); } finally { fc.busy = false; }
-      renderCards(); return;
+      renderCards([".flash-card", '.done [data-act="restart"]', ".done h2", "h1"]); return;
     }
-    if (act === "restart") { cardsStart(); return; }
-    if (act === "reset") { known.clear(); again.clear(); c.kf = {}; save(); cardsStart(); }
+    if (act === "restart") { cardsStart(focusTargets || [".flash-card", '.study-bar [data-act="restart"]', "h1"]); return; }
+    if (act === "reset") { known.clear(); again.clear(); c.kf = {}; save(); cardsStart(focusTargets || '[data-act="reset"]'); }
   }
 
   const quizEl = $("#view-quiz");
@@ -432,7 +495,7 @@ import * as viz from "./viz.js";
       });
       Object.assign(qz, { i: 0, score: 0, picked: -1, wrong: [], running: true });
       z.played += 1; save();
-      if (state.view === "quiz") renderQuiz();
+      if (state.view === "quiz") renderQuiz(['.opt[data-pick="0"]', "h1"]);
     } catch (e) { console.error(e); } finally { qz.starting = false; }
   }
   const missTried = new Set();
@@ -453,7 +516,8 @@ import * as viz from "./viz.js";
       '<div class="quiz-stats"><div><b>' + z.played + "</b><span>푼 판</span></div><div><b>" + acc + "%</b><span>누적 정답률</span></div><div><b>" + z.best + "%</b><span>최고 점수</span></div></div>" +
       (misses ? '<h2 class="block-h" style="margin-top:32px">자주 틀린 용어</h2><ul class="review">' + misses + "</ul>" : "");
   }
-  function renderQuiz() {
+  function renderQuiz(focusTargets) {
+    const prev = focusTargets === undefined ? focusSelectorOf(document.activeElement, quizEl) : null;
     viz.unmountAll(quizEl);
     let body, demo = null;
     if (!qz.running) body = quizSetup();
@@ -482,6 +546,8 @@ import * as viz from "./viz.js";
     quizEl.innerHTML = '<div class="study"><h1>퀴즈</h1><p class="lead">뜻이나 그림을 보고 보기 네 개 중에서 맞는 용어를 골라요. 점수와 오답 기록은 이 브라우저에만 저장돼요.</p>' + body + "</div>";
     if (!qz.running) fieldChips($("#quizChips"), store.quiz.field, "data-qf");
     if (demo) viz.mount($(".quiz-viz", quizEl), demo.anim, { controls: true });
+    if (focusTargets) restoreFocus(quizEl, focusTargets);
+    else if (prev) restoreFocus(quizEl, prev);
   }
   function quizPick(k) {
     if (!qz.running || qz.i >= qz.qs.length || qz.picked >= 0) return;
@@ -490,7 +556,7 @@ import * as viz from "./viz.js";
     if (q.opts[k] === q.id) { qz.score += 1; z.correct += 1; }
     else { qz.wrong.push(q.id); z.miss[q.id] = (z.miss[q.id] || 0) + 1; }
     if (qz.i + 1 === qz.qs.length) z.best = Math.max(z.best, Math.round(100 * qz.score / qz.qs.length));
-    save(); renderQuiz();
+    save(); renderQuiz(['.feedback [data-act="qnext"]', "h1"]);
   }
 
   const views = { list: $("#view-list"), term: termEl, cards: cardsEl, quiz: quizEl };
@@ -514,13 +580,18 @@ import * as viz from "./viz.js";
     document.querySelectorAll("[data-nav]").forEach((a) => {
       if (a.dataset.nav === (name === "term" ? "list" : name)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    const was = state.view; state.view = name;
-    if (name === "list") { document.title = "WTF Words"; if (was && was !== "list") window.scrollTo(0, state.listY); update(); }
-    else {
+    const was = state.view, isInitial = !was; state.view = name;
+    if (name === "list") {
+      document.title = "WTF Words";
+      if (was && was !== "list") window.scrollTo(0, state.listY);
+      if (!isInitial) focusViewHeading(views[name]);
+      update();
+    } else {
       if (name === "term") renderTerm(rec);
-      if (name === "cards") { document.title = "플래시카드 · WTF Words"; cardsStart(); }
-      if (name === "quiz") { document.title = "퀴즈 · WTF Words"; qz.running = false; renderQuiz(); }
+      if (name === "cards") { document.title = "플래시카드 · WTF Words"; await cardsStart(null); if (seq !== routeSeq) return; }
+      if (name === "quiz") { document.title = "퀴즈 · WTF Words"; qz.running = false; renderQuiz(null); }
       window.scrollTo(0, 0);
+      if (!isInitial) focusViewHeading(views[name]);
     }
   }
 
@@ -529,6 +600,15 @@ import * as viz from "./viz.js";
     const a = document.createElement("textarea"); a.value = text; a.style.position = "fixed"; a.style.left = "-9999px";
     document.body.appendChild(a); a.select(); const ok = document.execCommand("copy"); a.remove();
     if (!ok) throw new Error("copy failed");
+  }
+  const skipLink = $(".skip-link");
+  if (skipLink) {
+    skipLink.addEventListener("click", (e) => {
+      const target = $("#main-content");
+      if (!target) return;
+      e.preventDefault();
+      focusEl(target, { preventScroll: false });
+    });
   }
   document.addEventListener("click", (e) => {
     const el = e.target.closest("[data-copy],[data-lf],[data-sort],[data-cf],[data-dir],[data-qf],[data-kind],[data-pick],[data-act]");
@@ -540,36 +620,39 @@ import * as viz from "./viz.js";
         .finally(() => setTimeout(() => { if (el.isConnected) el.textContent = "복사"; }, 1400));
     } else if (d.lf) { state.field = d.lf; syncListControls(); buildModel(); }
     else if (d.sort) { state.sort = d.sort; syncListControls(); buildModel(); }
-    else if (d.cf) { store.cards.field = d.cf; save(); cardsStart(); }
-    else if (d.dir) { store.cards.dir = d.dir; save(); fc.flipped = false; renderCards(); }
-    else if (d.qf) { store.quiz.field = d.qf; save(); renderQuiz(); }
-    else if (d.kind) { store.quiz.kind = d.kind; save(); renderQuiz(); }
+    else if (d.cf) { store.cards.field = d.cf; save(); cardsStart('[data-cf="' + d.cf + '"]'); }
+    else if (d.dir) { store.cards.dir = d.dir; save(); fc.flipped = false; renderCards('[data-dir="' + d.dir + '"]'); }
+    else if (d.qf) { store.quiz.field = d.qf; save(); renderQuiz('[data-qf="' + d.qf + '"]'); }
+    else if (d.kind) { store.quiz.kind = d.kind; save(); renderQuiz('[data-kind="' + d.kind + '"]'); }
     else if (d.pick) quizPick(Number(d.pick));
-    else if (d.act === "onlynew") { store.cards.onlyNew = el.checked; save(); cardsStart(); }
+    else if (d.act === "shortcuts") { store.shortcuts = !store.shortcuts; save(); syncShortcuts(); }
+    else if (d.act === "onlynew") { store.cards.onlyNew = el.checked; save(); cardsStart('[data-act="onlynew"]'); }
     else if (d.act === "qstart") quizStart();
-    else if (d.act === "qnext") { qz.i += 1; qz.picked = -1; renderQuiz(); }
-    else if (d.act === "qhome") { qz.running = false; renderQuiz(); }
+    else if (d.act === "qnext") { qz.i += 1; qz.picked = -1; renderQuiz(['.opt[data-pick="0"]', '.done [data-act="qstart"]', "h1"]); }
+    else if (d.act === "qhome") { qz.running = false; renderQuiz(['[data-act="qstart"]', "h1"]); }
     else if (e.target.closest("a")) return;
+    else if (d.act === "restart") cardsAct("restart", el.closest(".study-bar") ? '.study-bar [data-act="restart"]' : [".flash-card", '.study-bar [data-act="restart"]', "h1"]);
     else cardsAct(d.act);
   });
   let qTimer = 0;
   qEl.addEventListener("input", () => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = qEl.value; buildModel(); }, 120); });
   document.addEventListener("keydown", (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const tag = document.activeElement && document.activeElement.tagName;
-    if (document.activeElement?.closest(".viz-controls") || tag === "INPUT" || tag === "TEXTAREA") return;
-    if (state.view === "list" && e.key === "/") { e.preventDefault(); qEl.focus(); return; }
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    const active = document.activeElement;
+    const tag = active && active.tagName;
+    if (active?.closest(".viz-controls") || /^(INPUT|TEXTAREA|SELECT)$/.test(tag) || active?.isContentEditable) return;
+    if (state.view === "list" && e.key === "/" && store.shortcuts) { e.preventDefault(); qEl.focus(); return; }
     if (state.view === "cards") {
-      if (e.key === " " || e.key === "Enter") { e.preventDefault(); cardsAct(fc.order && fc.i >= fc.total ? "restart" : "flip"); }
+      if ((e.key === " " || e.key === "Enter") && !isInteractive(active)) { e.preventDefault(); cardsAct(fc.order && fc.i >= fc.total ? "restart" : "flip"); }
       else if (e.key === "ArrowRight") cardsAct("known");
       else if (e.key === "ArrowLeft") cardsAct("again");
     }
     if (state.view === "quiz") {
-      if (/^[1-4]$/.test(e.key)) quizPick(Number(e.key) - 1);
-      else if (e.key === "Enter") {
+      if (/^[1-4]$/.test(e.key) && store.shortcuts) quizPick(Number(e.key) - 1);
+      else if (e.key === "Enter" && !isInteractive(active)) {
         e.preventDefault();
         if (!qz.running || qz.i >= qz.qs.length) quizStart();
-        else if (qz.picked >= 0) { qz.i += 1; qz.picked = -1; renderQuiz(); }
+        else if (qz.picked >= 0) { qz.i += 1; qz.picked = -1; renderQuiz(['.opt[data-pick="0"]', '.done [data-act="qstart"]', "h1"]); }
       }
     }
   });
