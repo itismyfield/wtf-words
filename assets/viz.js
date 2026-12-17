@@ -32,7 +32,6 @@ const P = { ...game, ...world, ...motion, ...ui, ...systems, ...ideas, ...art };
 P.sightline = [2.4, room];
 P.weight = [2.32, step];
 P.silhouette = [3.2, party];
-P.nudge = [2.32, jump];
 P.occlusion = [2.6, sound];
 P["layout-shift"] = [3.18, shop];
 

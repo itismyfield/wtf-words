@@ -41,22 +41,6 @@ import {
   gdPawn,
   gdNote
 } from "./game.js";
-function car(x, y, a, color) {
-  local(
-    x,
-    y,
-    () => {
-      oval(3, 5, 36, 21, "#19181788");
-      for (const dx of [-22, 12]) for (const dy of [-20, 12]) box(dx, dy, 14, 8, ink, 3);
-      box(-33, -16, 66, 32, color, 10);
-      box(-16, -14, 31, 28, ink, 6);
-      box(-10, -12, 14, 24, color, 3);
-      box(-32, -19, 6, 38, ink, 2);
-      for (const dy of [-11, 6]) box(23, dy, 8, 5, light, 2);
-    },
-    a
-  );
-}
 P.catchup = [
   4.18,
   (t, on) => {
@@ -94,45 +78,45 @@ P.catchup = [
     return "선두와 거리";
   }
 ];
+function gdKart(x, y, angle, spin) {
+  local(x, y, () => {
+    oval(4, 5, 39, 22, "#233f5933");
+    for (const a of [-24, 14]) for (const b of [-21, 12]) box(a, b, 14, 9, gdInk, 3);
+    box(-35, -17, 70, 34, gdInk, 10);
+    box(-32, -14, 64, 28, spin ? gdRed : gdSea, 8);
+    box(-16, -13, 31, 26, gdInk, 6);
+    box(-11, -10, 15, 20, spin ? "#ff9163" : "#54cbbf", 4);
+    path([15, -5, 23, 0, 15, 5], gdPaper, 3);
+    for (const v of [-10, 5]) box(26, v, 4, 5, gdPaper, 2);
+    box(-35, -20, 8, 40, gdInk, 3);
+    box(-33, -17, 3, 34, gdPaper);
+  }, angle);
+}
 P.drift = [
-  3.24,
+  2.76,
   (t, on) => {
-    const u = clamp((t - 0.2) / 4.25);
-    const angle = -tau / 4 + u * 1.75;
-    const x = 113 + 224 * Math.cos(angle),
-      y = 301 + 208 * Math.sin(angle);
-    grid();
-    local(113, 301, () => {
-      for (const [w, color] of [
-        [144, muted],
-        [131, "#323835"],
-        [4, paper]
-      ]) {
-        c.beginPath();
-        c.arc(0, 0, 216, -2.4, 0.5);
-        if (w === 4) c.setLineDash([18, 18]);
-        c.lineWidth = w;
-        c.strokeStyle = color;
-        c.stroke();
+    const q = clamp((t - 0.24) / 4.08), slip = 42 * ease(q, 0.13, 0.5) * (1 - ease(q, 0.62, 0.99));
+    const spin = on ? 0 : ease(q, 0.375, 0.92), yaw = q * 1.48;
+    const turn = (u) => [133 + 191 * Math.sin(u), 281 - 191 * Math.cos(u)];
+    const [x, y] = turn(yaw);
+    gdPlan();
+    for (const r of [138, 242]) {
+      gdWall(35, 281 - r - 5, 96, 10);
+      for (let i = 0; i < 13; i++) {
+        const a = (i + 0.5) * 0.112;
+        local(133 + r * Math.sin(a), 281 - r * Math.cos(a), () => gdWall(-0.053 * r, -5, 0.106 * r, 10), a);
       }
-    });
-    const slip = 42 * ease(u, 0.14, 0.5) * (1 - ease(u, 0.61, 0.96));
-    const spin = on ? 0 : ease(u, 0.39, 0.89) * tau * 1.25;
-    const yaw = angle + tau / 4;
-    local(
-      x,
-      y,
-      () => {
-        arrow(-52, 0, 71, 0, light);
-        path([-56, -8, -102, -27, -133, -29], ink, 6);
-        path([-60, 15, -108, 3, -135, 3], ink, 6);
-      },
-      yaw
-    );
-    car(x, y, yaw + (slip * tau) / 360 + spin, orange);
-    pill("한계 " + (on ? 55 : 30) + "°", 96, 170);
-    pill(!on && spin > 0 ? "스핀" : Math.round(slip) + "°", 96, 217, ink, orange, 27);
-    return spin > 0 ? "제어 상실" : u > 0.61 ? "방향 회복" : "코너 진입";
+    }
+    gdRoute(36, 90, 119);
+    for (let i = 0; i < 26; i++) {
+      const a = i * 0.057;
+      path([...turn(a), ...turn(a + 0.034)], a < yaw ? gdSea : "#53778677", 3);
+    }
+    local(x, y, () => gdRoute(0, 0, 59), yaw);
+    gdKart(x, y, yaw + (slip / 360 + spin * 1.5) * tau, spin > 0);
+    gdNote("허용각 " + (on ? 55 : 30) + "°", 107, 185);
+    gdNote(spin > 0 ? "스핀" : Math.round(slip) + "°", 107, 220, spin > 0 ? gdRed : gdSea);
+    return spin > 0 ? "제어 상실" : q > 0.62 ? "방향 회복" : "코너 진입";
   }
 ];
 function tower(x, y, k) {
@@ -221,26 +205,28 @@ P.gradient = [
   }
 ];
 P.director = [
-  3.41,
+  3.64,
   (t, on) => {
-    const rest = on && t > 2.14 && t < 4.29;
-    const pressure = on
-      ? Math.min(1, 0.19 + 0.38 * t) - 0.73 * ease(t, 2.1, 4.1) + 0.36 * ease(t, 4.2, 5)
-      : Math.min(1, 0.19 + 0.38 * t);
-    landscape();
-    ledge(0, 233, 480);
-    bot(90, 233, Math.sin(t * 7) * !rest);
-    for (let i = 0; i < 12; i++) {
-      const a = t - 0.41 * i;
-      if (a < 0 || a > 1.3 || (on && i >= 5 && i <= 10)) continue;
-      drone(480 - a * 284, 154 + 33 * Math.cos(3 * a + i));
+    const rest = on && t >= 2.1 && t < 4.2;
+    const tension = Math.min(1, 0.16 + 0.4 * t) - on * (0.76 * ease(t, 2.1, 4.2) - 0.41 * ease(t, 4.2, 5));
+    gdPlan();
+    for (const y of [42, 222]) {
+      gdWall(36, y, 130, 12);
+      gdWall(209, y, 235, 12);
     }
-    meter(132, 36, 300, pressure);
-    pill("긴장도", 69, 42);
-    for (let i = 0; i <= t * 10; i++) {
-      const h = on && i > 21 && i < 43 ? 5 : 24;
-      box(40 + i * 8, 282 - h, 5, h, h === 5 ? muted : orange);
+    gdWall(36, 60, 13, 157);
+    for (const y of [97, 151, 205]) gdRoute(425, y - 10, 177, "#53778655");
+    for (let i = 0; i < 15; i++) {
+      const u = (t - i * 0.35) / 1.44;
+      if (u < 0 || u > 1 || (on && i >= 6 && i < 12)) continue;
+      const x = 419 - u * 276, y = 157 + ((i * 2) % 3 - 1) * 54 * (1 - u * u);
+      if (x > 175) gdRoute(x - 19, y - 9, x - 53, gdRed);
+      gdPawn(x, y, true, 0.78);
     }
+    gdPawn(92, 163);
+    gdNote("긴장도", 77, 266);
+    for (let i = 0; i < 16; i++) box(121 + i * 13, 258, 10, 15, i < tension * 16 ? tension > 0.72 ? gdRed : gdSea : "#233f5933", 2);
+    gdNote(rest ? "휴식" : "적 출현", 390, 266, rest ? gdSea : gdRed);
     return rest ? "휴식 구간" : "출현 중";
   }
 ];
@@ -294,45 +280,61 @@ P.paths = [
 P.stack = [
   4.47,
   (t, on, p) => {
-    grid();
     const n = Math.min(p.n, Math.floor(t * 1.97));
-    const chance = (i) => (on ? 1 - (1 - p.per) ** i : p.per * i);
-    text(p.stat + " 확률", 110, 46, 24, paper);
-    text(Math.round(chance(n) * 100) + "%", 375, 46, 37, orange);
-    c.setLineDash([5, 5]);
-    path([32, 100, 446, 100], muted, 2);
-    c.setLineDash([]);
+    const chance = (i) => on ? 1 - (1 - p.per) ** i : p.per * i;
+    const end = (i) => 51 + 310 * chance(i);
+    gdPlan();
+    gdWall(35, 39, 410, 12);
+    gdWall(35, 221, 410, 12);
     for (let i = 1; i <= p.n; i++) {
-      const x = 5 + i * 52,
-        y = 241 - 141 * chance(i);
-      if (i <= n) {
-        box(x - 16, y, 32, 241 - y, grey, 4);
-        box(x - 16, y, 32, 141 * (chance(i) - chance(i - 1)), orange, 2);
-      }
-      gem(x, 268, 13, i <= n ? orange : muted);
+      const x = 51 + (i - 1) * 54, color = i <= n ? gdRed : "#96a6a5";
+      local(x, 87, () => {
+        path([-19, -4, -10, -14, 10, -14, 19, -4, 0, 16], gdInk);
+        path([-15, -4, -9, -11, 9, -11, 15, -4, 0, 12], color);
+        path([-15, -4, -9, -11, 0, -11, -6, -4, 0, 12], i <= n ? "#ffbc56" : gdPaper);
+        path([-15, -4, 15, -4], gdInk, 1.5);
+      });
     }
+    path([361, 136, 361, 198], gdRed, 2);
+    gdNote("100%", 361, 209, gdRed);
+    gdRoute(42, 186, 445, "#53778677");
+    for (let i = 1; i <= n; i++) {
+      const x = end(i - 1), w = end(i) - x;
+      box(x, 176, w - 2, 21, gdInk, 2);
+      box(x + 1, 177, w - 4, 16, i === n ? gdRed : gdSea, 2);
+      box(x + 2, 178, w - 6, 3, gdPaper);
+    }
+    gdPawn(end(n), 163, false, 0.85);
+    gdNote(n + "개 장착", 102, 267);
+    gdNote(p.stat + "  " + Math.round(chance(n) * 100) + "%", 339, 267, chance(n) >= 1 ? gdRed : gdSea);
     return n + "개 장착";
   }
 ];
+function gdCoin(x, y) {
+  oval(x, y + 3, 15, 8, gdInk);
+  oval(x, y + 1, 13, 8, gdRed);
+  oval(x, y - 2, 13, 6, "#ffba55");
+  oval(x, y - 2, 8, 4, gdPaper);
+  oval(x, y - 2, 6, 3, "#ffba55");
+}
 P.sink = [
   4.4,
   (t, on) => {
-    grid();
-    const n = Math.floor(t * 1.49),
-      total = 30 + (on ? 0 : n * 10);
-    pill("유입 +10", 111, 42);
-    pill(on ? "수리비 −10" : "소모 0", 355, 42, on ? light : muted);
-    const phase = (t * 1.49) % 1;
-    for (let i = 0; i < total / 2; i++) {
-      const x = 112 + (i % 8) * 36,
-        y = 226 - 13 * Math.floor(i / 8);
-      oval(x, y, 16, 7, "#ba5e2b");
-      oval(x, y - 4, 16, 6, light);
-    }
-    oval(111, 70 + 122 * phase, 14, 7, orange);
-    if (on) oval(363 + 88 * phase, 200 - 111 * Math.sin(phase * Math.PI), 14, 7, orange);
-    box(55, 232, 369, 4, muted);
-    text("시중 골드  " + total, 240, 266, 26, paper);
+    const n = Math.floor(t * 1.49), phase = t * 1.49 - n, total = 30 + (on ? 0 : n * 10);
+    gdPlan();
+    gdWall(132, 46, 216, 13);
+    gdWall(132, 220, 216, 13);
+    for (const x of [132, 335]) for (const y of [64, 174]) gdWall(x, y, 13, 40);
+    gdPawn(65, 153);
+    gdRoute(94, 141, 166);
+    gdNote("보상 +10", 72, 86, gdSea);
+    gdNote(on ? "수리 −10" : "수리 0", 405, 86, on ? gdRed : gdInk);
+    if (on) gdRoute(314, 141, 412, gdRed);
+    else gdWall(335, 110, 13, 58);
+    for (let i = 0; i < total / 2; i++) gdCoin(168 + (i % 5) * 36, 193 - 12 * Math.floor(i / 5));
+    gdCoin(98 + 77 * phase, 140 - 17 * Math.sin(phase * Math.PI));
+    if (on) gdCoin(313 + 114 * phase, 140 - 17 * Math.sin(phase * Math.PI));
+    gdNote("시중 골드  " + total, 240, 268, on ? gdSea : gdInk);
     return "거래 " + n + "회";
   }
 ];

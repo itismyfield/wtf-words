@@ -88,68 +88,90 @@ export function chest(x, y, level = 1) {
     }
   });
 }
+function gdTrail(f, point, color = gdSea) {
+  const points = [];
+  for (let i = 0; i < 40 * f; i++) points.push(...point(i / 40));
+  c.setLineDash([7, 5]);
+  path([...points, ...point(f)], color, 3);
+  c.setLineDash([]);
+}
+function gdMiss(x, y) {
+  for (const d of [-1, 1]) path([x - 10, y - d * 10, x + 10, y + d * 10], gdRed, 4);
+}
 P.jump = [
-  2.52,
+  3.33,
   (t, on, p) => {
-    const edge = 1.4,
-      press = 2.05,
-      age = Math.max(0, t - press),
-      jumped = p.grace >= 5;
-    const x = Math.min(403, 50 + 79 * t);
-    const q = clamp(age / 1.88);
-    const y =
-      jumped && age > 0
-        ? 205 - 95 * 4 * q * (1 - q) + 6 * (1 - q)
-        : 205 + Math.min(190, 15 * Math.max(0, t - edge) ** 2 + age * age * 86);
-    landscape();
-    ledge(0, 205, 146);
-    ledge(334, 205, 150);
-    box(146, 205, 188, 95, "#141d1b");
-    if (on) {
-      path([161, 205, 243, 205], orange, 4);
-      text("8 F", 204, 228, 19, light);
+    const run = clamp(t / 1.4), late = clamp((t - 1.4) / 0.65), q = clamp((t - 2.05) / 1.85);
+    const jump = p.grace >= 5;
+    const flight = (u) => jump ? [198 + 177 * u, 163 - 360 * u * (1 - u) - 8 * u] : [198 + 68 * u, 163 + 175 * u * u];
+    gdPlan();
+    gdWall(35, 173, 113, 23);
+    gdWall(335, 173, 110, 23);
+    gdRoute(38, 145, 140);
+    if (p.grace) {
+      box(148, 170, p.grace * 10, 8, "#107e8444");
+      for (let i = 0; i <= p.grace; i++) box(148 + i * 10, 169, 2, 11, gdSea);
+      gdNote(p.grace + " F", 186, 208, gdSea);
     }
-    if (t >= edge) {
-      c.setLineDash([4, 5]);
-      path([161, 86, 161, 206], paper, 2);
-      c.setLineDash([]);
-      pill("발판 끝", 93, 84);
+    if (t >= 2.05) {
+      path([94, 65, 165, 65, 198, 103, 198, 152], gdInk, 1.5);
+      gdNote("점프 +5 F", 96, 49);
+      oval(198, 163, 5, 5, gdInk);
+      gdTrail(q, flight, jump ? gdSea : gdRed);
     }
-    if (t >= press) {
-      path([212, 116, 212, 195], "#f6f1df88", 2);
-      pill("+5 F  점프", 93, 132, ink, orange);
-      if (jumped)
-        for (let i = 0; i < q * 20; i++) {
-          const a = i / 20;
-          oval(212 + 148 * a, 205 - 380 * a * (1 - a) + 6 * (1 - a), 3, 3, light);
-        }
+    const [x, y] = t < 2.05 ? [52 + run * 96 + late * 50, 155 + late * late * 8] : flight(q);
+    gdPawn(x, y, false, 1, !jump ? q * 1.5 : 0);
+    if (!jump && q > 0.81) gdMiss(244, 230);
+    const label = t < 1.4 ? "달리기" : t < 2.05 ? "발판 이탈" : jump ? "점프 허용" : "입력 무시";
+    gdNote(label, 103, 267, t < 2.05 ? gdInk : jump ? gdSea : gdRed);
+    return label;
+  }
+];
+P.nudge = [
+  2.85,
+  (t, on, p) => {
+    const up = ease(t, 0.45, 1.9), shift = ease(t, 1.9, 2.11), after = ease(t, 2.11, 3.4);
+    const clear = p.nudge >= 2;
+    gdPlan();
+    gdWall(39, 99, 184, 25);
+    gdWall(297, 99, 144, 25);
+    gdWall(39, 239, 402, 11);
+    const x = 235 + (clear ? 16 * shift : 0), y = 222 - 47 * up + (clear ? -108 : 47) * after;
+    gdTrail(up, (a) => [235, 223 - 47 * a]);
+    if (clear && shift > 0) gdTrail(after, (a) => [251, 175 - 108 * a]);
+    if (t >= 1.9) {
+      ring(223, 129, 14, gdRed, 2);
+      path([209, 137, 161, 171, 95, 171], gdInk, 1.6);
+      gdNote("2 px", 118, 155, gdRed);
+      if (clear) gdRoute(231, 141, 263);
+      else if (after > 0.56) gdMiss(235, 141);
     }
-    bot(x, y, t < edge || t > 3.95 ? Math.sin(t * 17) : 0.7);
-    return t < edge ? "달리기" : t < press ? "공중" : jumped ? "점프 허용" : "입력 무시";
+    gdPawn(x, y, false, 1, !clear ? -0.4 * after : 0);
+    const label = t < 1.9 ? "점프" : clear ? "옆으로 밀어 통과" : "모서리에 충돌";
+    gdNote(label, 240, 276, t < 1.9 ? gdInk : clear ? gdSea : gdRed);
+    return label;
   }
 ];
 P.strafe = [
-  3.66,
+  3.98,
   (t, on) => {
-    grid();
-    const f = ease(t, 0.5, 4),
-      q = clamp((f - 0.18) / 0.82);
-    box(180, 215, 145, 85, grey, 9);
-    box(21, 24, 137, 100, grey, 9);
-    box(35, 38, 109, 72, panel, 5);
-    text("착지", 89, 74, 22, paper);
-    box(284, 28, 170, 90, ink, 9);
-    text("←  왼쪽 입력", 369, 54, 19, f > 0.18 ? orange : muted);
-    text((on ? 12 + Math.round(q * 4) : 12) + " m/s", 369, 91, 26, paper);
-    const X = (a) => 252 - (on ? 165 * a * a : 0);
-    const Y = (a) => 219 - 142 * a;
-    for (let i = 0; i <= 20 * q; i++) oval(X(i / 20), Y(i / 20), 3, 3, light);
-    const x = X(q),
-      y = Y(q) + 35 * (1 - clamp(f / 0.18));
-    oval(x, y, 21, 10, "#14161988");
-    if (on || t < 3.85) bot(x, y + 18 - Math.sin(q * Math.PI) * 23, 0.6, -0.25 * q * on, 1 + 0.45 * Math.sin(q * Math.PI));
-    else cross(x, y);
-    return t < 1.4 ? "도약" : q < 1 ? "공중 이동" : on ? "착지" : "발판 이탈";
+    const q = clamp((t - 0.83) / 3.05), speed = 12 + Math.round(on * q * 4);
+    const flight = (u) => [258 - on * 163 * u * u, 206 - 127 * u];
+    const [x, y] = flight(q);
+    gdPlan();
+    gdWall(186, 222, 144, 17);
+    gdWall(39, 95, 114, 17);
+    gdWall(39, 39, 10, 55);
+    gdWall(143, 39, 10, 55);
+    ring(95, 76, 30, "#107e8477", 2);
+    gdNote("착지점", 95, 143);
+    gdRoute(428, 111, 322, q > 0 ? gdSea : gdInk);
+    gdNote("왼쪽 입력", 374, 83);
+    gdTrail(q, flight);
+    if (q === 1 && !on) gdMiss(x, y);
+    else gdPawn(x, y + 14, false, 0.91 + 0.35 * Math.sin(q * Math.PI), -on * q * 0.26);
+    gdNote(speed + " m/s", 240, 269, speed > 12 ? gdSea : gdInk);
+    return !q ? "도약" : q < 1 ? "공중 이동" : on ? "착지" : "발판 이탈";
   }
 ];
 P.momentum = [
@@ -174,20 +196,26 @@ P.momentum = [
   }
 ];
 P.burden = [
-  4.1,
-  (t, on) => {
-    const n = [1, 2, 3].filter((v) => t >= v).length;
-    const x = 45 + 84 * t - (on ? 60 * Math.max(0, t - 2) : 0);
-    landscape();
-    ledge(0, 236, 480);
-    for (let i = n; i < 3; i++) gem(i === 2 && on ? 237 : 129 + 84 * i, 208, 18);
-    const slow = on && n >= 2;
-    bot(x, 236, Math.sin(slow ? 2 * t + 24 : 14 * t), slow ? 0.24 : 0, 1.2);
-    for (let i = 0; i < n; i++) box(x - 35, 215 - i * 17, 24, 15, light, 3);
-    pill(20 + 20 * n + " / 50 kg", 105, 50);
-    meter(206, 43, 223, (20 + 20 * n) / 50, n >= 2 ? orange : paper);
-    text(slow ? "2.4 m/s" : "8.4 m/s", 240, 272, 23, paper);
-    return n >= 2 ? "한도 초과" : "짐 줍기";
+  4.35,
+  (t, on, p) => {
+    const n = Math.min(3, Math.floor(t / 0.8)), kg = 20 + 20 * n;
+    const speed = on && kg > 60 ? p.cap : 1;
+    const x = Math.min(424, 52 + 80 * (Math.min(t, 2.4) + Math.max(0, t - 2.4) * speed));
+    gdPlan();
+    for (const y of [86, 218]) gdWall(34, y, 412, 13);
+    for (let i = 0; i < 10; i++) box(422, 104 + i * 11, 11, 11, i % 2 ? gdInk : gdPaper);
+    gdRoute(37, 160, 419, "#53778677");
+    if (x > 74) gdRoute(37, 160, x - 12);
+    for (let i = 0; i < 3; i++) {
+      const picked = i < n, u = picked ? x - 39 : 116 + i * 64, v = picked ? 174 - i * 17 : 160;
+      box(u - 14, v - 10, 28, 19, gdInk, 3);
+      box(u - 12, v - 8, 24, 14, gdRed, 2);
+      for (const dx of [-8, 5]) box(u + dx, v - 8, 3, 14, "#ffbc66");
+    }
+    gdPawn(x, 174, false, 1, speed < 1 ? 0.25 : 0);
+    gdNote(kg + (on ? " / 60" : "") + " kg", 240, 55, speed < 1 ? gdRed : gdInk);
+    gdNote(8 * speed + " m/s", 240, 267, speed < 1 ? gdRed : gdSea);
+    return speed < 1 ? "한도 초과" : n < 3 ? "짐 줍기" : "속도 유지";
   }
 ];
 P.invisible = [
@@ -707,48 +735,61 @@ P.assist = [
     return pull > 0.95 ? "표적 추적" : "이동";
   }
 ];
+function gdSight(x, y) {
+  ring(x, y, 32, gdInk, 2);
+  for (let i = 0; i < 4; i++) local(x, y, () => path([24, 0, 41, 0], gdInk, 3), i * tau / 4);
+  oval(x, y, 3, 3, gdInk);
+}
 P.magnet = [
-  3.38,
+  3.54,
   (t, on) => {
-    grid();
-    drone(382, 103);
-    reticle(394, 179);
-    const q = ease(t, 0.65, 3.45);
-    const Y = (u) => 179 - on * 76 * ease(u, 0.53, 1);
-    c.setLineDash([6, 7]);
-    path([55, 179, 394, 179], muted, 2);
-    c.setLineDash([]);
-    for (let i = 0; i < q * 48; i++) oval(55 + (i * 327) / 48, Y(i / 48), 3, 3, light);
-    oval(55 + 327 * q, Y(q), 10, 10, orange);
-    if (q === 1 && on) ring(382, 103, 42, orange);
-    text("조준점 고정", 382, 237, 20, paper);
-    return q < 1 ? "이동" : on ? "명중" : "빗나감";
+    const q = clamp((t - 0.72) / 2.64), hit = on && q === 1;
+    const flight = (a) => [94 + 285 * a, 178 - on * 64 * a];
+    gdPlan();
+    for (const y of [42, 221]) gdWall(35, y, 410, 12);
+    path([87, 178, 385, 178], "#233f5966", 2);
+    gdSight(379, 178);
+    gdPawn(69, 193);
+    gdTrail(q, flight);
+    gdPawn(379, 126, true, 1, hit ? 0.24 : 0);
+    if (hit) star(368, 112, 28, "#ffbb42", 8);
+    else if (q === 1) gdMiss(379, 178);
+    else if (q > 0) oval(...flight(q), 7, 7, gdSea);
+    gdNote("조준점 고정", 240, 268);
+    return q < 1 ? "조준" : hit ? "명중" : "빗나감";
   }
 ];
 P.favor = [
-  3.48,
+  3.65,
   (t, on) => {
-    grid();
-    const pass = ease(t, 1.41, 2.82),
-      rewind = on * ease(t, 2.83, 3.5);
-    const x = 212 + 147 * (pass - rewind);
-    box(25, 192, 430, 5, grey);
-    drone(x, 128);
-    if (t >= 1.41) {
-      ring(212, 128, 50, light, 2);
-      if (pass === 1 && on) {
-        c.globalAlpha = 0.32;
-        drone(359, 128);
-        c.globalAlpha = 1;
-        arrow(349, 63, 227, 63, orange);
+    const pass = ease(t, 1.15, 2.78), rewind = on * ease(t, 2.78, 3.5);
+    const x = 205 + 175 * pass, hit = rewind === 1;
+    gdPlan();
+    gdWall(36, 39, 408, 12);
+    gdWall(36, 189, 408, 12);
+    gdPawn(77, 147);
+    gdPawn(x, 147, true);
+    if (t >= 1.15) {
+      gdRoute(106, 130, 182);
+      gdSight(205, 130);
+      if (rewind > 0) {
+        gdRoute(381, 76, 205, gdRed);
+        local(0, 0, () => {
+          c.globalAlpha = 0.62;
+          gdPawn(380 - rewind * 175, 147, true);
+        });
       }
-      reticle(212, 128);
+      if (hit) star(204, 130, 27, "#ffbc46", 8);
+      else if (pass === 1 && !on) gdMiss(205, 130);
     }
-    pill("입력 시점", 108, 256);
-    pill("서버 도착", 372, 256);
-    meter(105, 219, 270, pass, orange, 5, grey);
-    oval(105 + 270 * pass, 221, 8, 8, paper);
-    return pass < 1 ? "전송 중" : rewind === 1 ? "과거 위치 판정" : on ? "되감기" : "현재 위치 판정";
+    const marker = 89 + pass * 302;
+    path([89, 235, 391, 235], gdInk, 2);
+    for (const u of [89, 391]) box(u - 1, 228, 2, 14, gdInk);
+    oval(marker, 235, 7, 7, gdSea);
+    gdNote("입력", 89, 265);
+    gdNote("서버 도착", 391, 265);
+    gdNote("+" + Math.round(pass * 100) + " ms", 240, 265, gdSea);
+    return t < 1.15 ? "조준" : pass < 1 ? "전송 중" : hit ? "과거 위치 · 명중" : on ? "되감기" : "현재 위치 · 빗나감";
   }
 ];
 function feedback(t, on, full) {
