@@ -724,6 +724,7 @@ import * as viz from "./viz.js";
 
   fetch("data/manifest.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("manifest " + r.status); return r.json(); }).then((m) => {
     M = m; L.w = window.innerWidth;
+    viz.configure(m.scenes);
     FIELDS = m.fields.map(({ id, ko, en }) => ({ id, ko, en }));
     $("#stats").innerHTML = "<div><dt>용어</dt><dd>" + M.total.toLocaleString("ko-KR") + "</dd></div><div><dt>분야</dt><dd>" + FIELDS.length + "</dd></div><div><dt>마지막 추가</dt><dd>" + esc(M.last.slice(5).replace("-", ".")) + "</dd></div>";
     fieldChips($("#fieldChips"), state.field, "data-lf");

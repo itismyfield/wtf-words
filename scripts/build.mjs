@@ -21,14 +21,26 @@ const CHUNK = 100, DSHARDS = 256, RECENT = 50, LB = 128, HB = 512, CB = 32;
 const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
 
 const presets = new Set();
-const scenes = join(dirname(VIZ), "scenes");
-const renderers = [VIZ, VIZ.replace(/viz\.js$/, "viz3d.js")];
-if (!process.argv.includes("--viz") || VIZ === join(ROOT, "assets/viz.js")) {
-  renderers.push(...readdirSync(scenes).filter(f => f.endsWith(".js")).map(f => join(scenes, f)));
+const sceneMap = {};
+const scenesDir = join(dirname(VIZ), "scenes");
+const presetRe = /\bP3?(?:\.([A-Za-z_$][\w$]*)|\[\s*["']([^"']+)["']\s*\])\s*=(?!=)/g;
+const vizSrc = readFileSync(VIZ, "utf8");
+for (const src of [vizSrc, readFileSync(VIZ.replace(/viz\.js$/, "viz3d.js"), "utf8")]) {
+  for (const m of src.matchAll(presetRe)) presets.add(m[1] || m[2]);
 }
-for (const m of renderers.map((f) => readFileSync(f, "utf8")).join("\n").matchAll(/\bP3?(?:\.([A-Za-z_$][\w$]*)|\[\s*["']([^"']+)["']\s*\])\s*=(?!=)/g)) presets.add(m[1] || m[2]);
+const defaultViz = !process.argv.includes("--viz") || VIZ === join(ROOT, "assets/viz.js");
+if (defaultViz) {
+  for (const file of readdirSync(scenesDir).filter((f) => f.endsWith(".js")).sort()) {
+    for (const m of readFileSync(join(scenesDir, file), "utf8").matchAll(presetRe)) {
+      const name = m[1] || m[2];
+      presets.add(name);
+      sceneMap[name] = file;
+    }
+  }
+}
 
 const errors = [], terms = [], ids = new Map();
+if (defaultViz && /\bfrom\s+["']\.\/scenes\//.test(vizSrc)) errors.push("assets/viz.js: ./scenes/ 정적 import는 허용되지 않는다");
 const REQ = ["id", "term", "field", "summary", "without", "with", "prompt", "source", "added"];
 for (const file of readdirSync(SRC).filter((f) => f.endsWith(".json")).sort()) {
   const bad = (m) => errors.push(file + ": " + m);
@@ -52,6 +64,7 @@ for (const file of readdirSync(SRC).filter((f) => f.endsWith(".json")).sort()) {
   ))) bad("clips는 title, channel, YouTube ID(youtube), 선택 시작 초(start)를 담은 최대 두 개의 영상 배열이어야 한다");
   if (!t.anim || typeof t.anim !== "object") bad("anim이 없다");
   else if (!presets.has(t.anim.preset)) bad("anim.preset \"" + t.anim.preset + "\"에 해당하는 시각 예제가 없다");
+  else if (defaultViz && t.anim.preset !== "zfight" && !Object.prototype.hasOwnProperty.call(sceneMap, t.anim.preset)) bad("anim.preset \"" + t.anim.preset + "\"의 씬 모듈을 찾지 못했다");
   terms.push(t);
 }
 for (const t of terms) for (const r of t.related || []) if (!ids.has(r)) errors.push(t.id + ".json: related \"" + r + "\"인 용어가 없다");
@@ -172,9 +185,10 @@ writeIndex("a", LB, lat, (w) => w.slice(0, 2));
 writeIndex("h", HB, han, (w) => w);
 writeIndex("c", CB, one, (w) => w);
 
+const scenes = Object.fromEntries(Object.entries(sceneMap).sort(([a], [b]) => cmp(a, b)));
 const v = ver.digest("hex").slice(0, 10);
 put("manifest.json", {
   v, total: terms.length, last: terms.reduce((m, t) => (t.added > m ? t.added : m), ""),
-  fields, chunk: CHUNK, dshards: DSHARDS, recent: RECENT, lb: LB, hb: HB, cb: CB
+  fields, chunk: CHUNK, dshards: DSHARDS, recent: RECENT, lb: LB, hb: HB, cb: CB, scenes
 });
 console.log("WTF Words: " + terms.length + "개 용어 → " + OUT + " (" + files + "개 파일, " + (bytes / 1048576).toFixed(1) + " MB, 가장 큰 파일 " + largest.name + " " + (largest.n / 1024).toFixed(0) + " KB, 버전 " + v + ", " + Math.round(performance.now() - t0) + " ms)");
