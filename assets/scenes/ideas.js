@@ -302,6 +302,25 @@ P.twoway = [
     return approved ? "승인 완료" : on && t > 2.15 ? "문구 수정 완료" : "변경 검토";
   }
 ];
+P.acceptance = [
+  3.2,
+  (t, on) => {
+    miscDiscussion(t, "로그인 기능 다 됐나요?", on ? "네, 정한 기준 두 개를 확인했어요." : "네, 로그인 화면 만들었어요.", 330);
+    const items = ["비밀번호 5회 틀리면 잠금", "30분 지나면 세션 만료"];
+    const checked = items.filter((_, i) => t > 2.45 + i * 0.5).length;
+    miscNote(t, () => {
+      items.forEach((name, i) => {
+        const y = 156 + i * 27;
+        text(name, 222, y, 17, paper);
+        if (i < checked) {
+          if (on) check(344, y, light);
+          else cross(344, y);
+        } else ring(344, y, 8, muted, 2);
+      });
+    });
+    return checked ? "검수 " + (on ? checked : 0) + "/" + checked + " 통과" : "검수 전";
+  }
+];
 P.pareto = [
   3.8,
   (t, on) => {
