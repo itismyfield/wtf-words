@@ -457,6 +457,26 @@ P.skeleton = [
     return loaded ? "불러옴" : asking ? (on ? "자리 표시" : "빈 화면") : "요청 전";
   }
 ];
+P.fitts = [
+  1.6,
+  (t, on, p) => {
+    feWorkspace("회의록");
+    [260, 220, 248, 180, 236].forEach((w, i) => box(48, 122 + 19 * i, w, 9, "#eceef6", 4));
+    const sx = 96, sy = 246, cx = p.x + p.w / 2, cy = p.y + p.h / 2, tx = p.label ? p.x + p.w - 30 : cx;
+    const dur = 0.25 + 0.45 * Math.log2(Math.hypot(cx - sx, cy - sy) / p.w + 1);
+    const k = ease(t, 0.5, 0.5 + dur), done = t >= 0.5 + dur;
+    if (p.label) {
+      box(p.x, p.y, p.w, p.h, feIris, 10);
+      text(done ? "저장됨" : p.label, cx - 14, cy, 18, "#fff");
+    } else {
+      box(p.x, p.y, p.w, p.h, done ? feIris : "#eff0f8", 6);
+      box(cx - 6, cy - 6, 12, 12, done ? "#fff" : feSlate, 2);
+    }
+    text("이동 " + Math.min(dur, Math.max(0, t - 0.5)).toFixed(1) + "초", 96, 224, 16, feSlate);
+    fePointer(sx + (tx - sx) * k, sy + (cy - sy) * k, t - 0.5 - dur);
+    return t < 0.5 ? "대기" : done ? dur.toFixed(1) + "초에 도착" : "이동 중";
+  }
+];
 P.throttle = [
   2.4,
   (t, on, p) => {

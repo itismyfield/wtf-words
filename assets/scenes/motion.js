@@ -1011,6 +1011,23 @@ P.follow = [
     return age === 0 ? "달리기" : on && age < 2 ? "망토 흔들림" : "정지";
   }
 ];
+P.arc = [
+  3.7,
+  (t, on) => {
+    const at = (u) => [100 + 280 * u, 176 - 120 * (on ? 4 * u * (1 - u) : 1 - Math.abs(2 * u - 1))];
+    const f = clamp((t - 0.8) / 2.6);
+    gdirStage();
+    const trail = [];
+    for (let i = 0; i <= 24 && i / 24 <= f; i++) trail.push(...at(i / 24));
+    const [x, y] = at(f);
+    if (trail.length > 2) path(trail.concat([x, y]), paper, 2);
+    for (let i = 0; i < trail.length; i += 4) oval(trail[i], trail[i + 1], 4, 4, paper);
+    oval(x, 236, 40, 5, "#070516bc");
+    local(x, y + 60, () => gdirFighter(0, 1, f > 0 && f < 1 ? 1 : 0), 0, 0.5);
+    oval(x, y, 6, 6, gdirFire);
+    return f <= 0 ? "도약 전" : f >= 1 ? "착지" : Math.abs(f - 0.5) < 0.06 ? "정점" : "공중";
+  }
+];
 P.ease = [
   1.29,
   (t, on) => {
