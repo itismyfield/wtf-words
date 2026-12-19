@@ -1,0 +1,22 @@
+{
+ "id": "inline-validation",
+ "term": "Inline validation",
+ "ko": "인라인 검증",
+ "field": "frontend-ux",
+ "summary": "입력란을 벗어나는 순간 그 칸의 값을 검사하고 오류를 칸 바로 아래에 보여 주는 방식이에요.",
+ "without": "가입 버튼을 누른 뒤에야 폼 위에 '입력값을 확인해 주세요'가 떠요. 어느 칸이 틀렸는지 직접 찾아야 하고 비밀번호는 지워져 있죠.",
+ "with": "이메일 칸을 벗어나면 그 아래에 '도메인을 끝까지 적어 주세요'가 바로 떠요. 고치면 문구가 사라지고 가입은 한 번에 통과해요.",
+ "prompt": "회원 가입 폼에 Inline validation을 넣어서 칸을 벗어날 때 검사하고 오류는 그 칸 바로 아래에 보여 줘.",
+ "source": "wtfw",
+ "added": "2026-12-19",
+ "related": [],
+ "anim": {
+  "preset": "inline",
+  "without": {
+   "caption": "가입을 누른 뒤에야 오류를 몰아서 본다"
+  },
+  "with": {
+   "caption": "칸을 벗어나면 그 아래에 오류가 뜬다"
+  }
+ }
+}

@@ -352,3 +352,17 @@ P.yagni = [
     return t < 1.75 ? "요구사항" : "구현 항목 " + items.length + "개";
   }
 ];
+P.whys = [
+  4.1,
+  (t, on) => {
+    miscDiscussion(t, "결제 서버가 또 멈췄어요. 왜죠?", on ? "다섯 번 물어서 원인을 찾았어요." : "메모리가 차서 재시작했어요.", 300);
+    const answers = ["메모리가 꽉 참", "캐시가 계속 커짐", "캐시 항목이 안 지워짐", "만료 시간이 없음", "설정에서 TTL이 빠짐"];
+    const n = on ? Math.min(5, Math.max(1, Math.floor((t - 2.1) / 0.45) + 1)) : 1;
+    miscNote(t, () => {
+      text("왜? " + n + "/5", 240, 156, 17, paper);
+      text(answers[n - 1], 240, 183, 20, on && n === 5 ? light : paper);
+    });
+    if (t < 2.1) return "질문";
+    return on ? (n === 5 ? "원인 찾음" : "왜 " + n + "번째") : "재시작으로 마무리";
+  }
+];

@@ -435,3 +435,27 @@ P.hold = [
 ];
 
 export { ink, cream, gold, mint, field, unit, foe, portraits, party, label, tap, battle, stamp, shield, staff, crystal };
+P.aim = [
+  2.45,
+  (t, on) => {
+    field(true);
+    const fx = 320 + 18 * Math.sin(t * 1.6), fy = 190, ay = 150, fire = 2.3, age = t - fire;
+    const raw = mix(180, 356, ease(t, 0.6, 1.9));
+    const ax = on ? raw + (fx - raw) * 0.8 * ease(t, 1.3, 1.9) : raw;
+    const hx = on ? 320 + 18 * Math.sin(fire * 1.6) : fx, hit = on && age >= 0;
+    unit(0, 110, 200, t, 2);
+    foe(fx, fy, t, hit ? 0.55 : 1, 2.6, null, hit && age < 0.3 ? 1 - ease(age, 0, 0.3) : 0);
+    if (on) ring(fx, ay, 42, "#63ffbb88", 2);
+    const sx = age >= 0 ? (on ? hx : ax) : ax;
+    if (age >= 0 && age < 0.15) path([130, 170, sx, ay], gold, 3);
+    ring(sx, ay, 13, ink, 5);
+    ring(sx, ay, 13, cream, 2);
+    path([sx - 21, ay, sx - 7, ay], cream, 2);
+    path([sx + 7, ay, sx + 21, ay], cream, 2);
+    path([sx, ay - 21, sx, ay - 7], cream, 2);
+    path([sx, ay + 7, sx, ay + 21], cream, 2);
+    if (age >= 0 && age < 1.2) label(hit ? "명중" : "빗나감", sx, 90, hit ? gold : cream, 20);
+    portraits(0);
+    return t < 0.6 ? "조준 전" : age < 0 ? "조준 중" : hit ? "명중" : "빗나감";
+  }
+];
