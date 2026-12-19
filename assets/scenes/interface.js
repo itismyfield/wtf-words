@@ -497,4 +497,42 @@ P.throttle = [
     return n ? runs + "회 실행" : "대기";
   }
 ];
+P.inline = [
+  2.7,
+  (t, on) => {
+    feWorkspace("회원 가입");
+    const bad = "mori@team", fix = ".kr", pw = "••••••••";
+    const typed = bad.slice(0, Math.floor(clamp((t - 0.5) / 0.8) * bad.length));
+    const fixed = on ? fix.slice(0, Math.floor(clamp((t - 1.9) / 0.4) * fix.length)) : "";
+    const email = typed + fixed, ok = fixed.length === fix.length;
+    const pwn = Math.floor(clamp((t - (on ? 2.5 : 1.6)) / 0.6) * pw.length);
+    const submit = on ? 3.4 : 2.7, sent = t >= submit;
+    const showErr = on ? t >= 1.45 && !ok : false, banner = !on && sent;
+    const field = (y, value, hint, active, err) => {
+      box(48, y, 384, 38, err ? "#e5484d" : active ? feIris : "#d8dbe8", 9);
+      box(50, y + 2, 380, 34, "#fff", 8);
+      c.font = '500 17px -apple-system, sans-serif';
+      const v = value || hint;
+      text(v, 64 + c.measureText(v).width / 2, y + 19, 17, value ? feInk : "#a3a8bd", 500);
+    };
+    if (banner) {
+      box(48, 112, 384, 30, "#fdecec", 8);
+      text("입력값을 확인해 주세요", 240, 127, 16, "#e5484d", 650);
+    }
+    const y1 = banner ? 150 : 118;
+    field(y1, email, "이메일", t < 1.45 || (on && t >= 1.9 && t < 2.4), showErr);
+    if (showErr) {
+      c.font = '600 14px -apple-system, sans-serif';
+      const m = "도메인을 끝까지 적어 주세요";
+      text(m, 52 + c.measureText(m).width / 2, y1 + 51, 14, "#e5484d", 600);
+    }
+    if (on && ok) path([400, y1 + 19, 406, y1 + 25, 416, y1 + 13], "#2f9e6e", 3);
+    field(banner ? 196 : 182, banner ? "" : pw.slice(0, pwn), "비밀번호", t >= (on ? 2.5 : 1.6) && !sent, false);
+    if (!banner) feButton(sent && on ? "가입 완료" : "가입", 254, 48, 384, true);
+    if (!sent) feApproach(t, submit, 330, 256);
+    if (banner) return "다시 입력";
+    if (sent) return "가입 완료";
+    return showErr ? "오류 1건" : "입력 중";
+  }
+];
 P["layout-shift"] = [3.18, feShop];
