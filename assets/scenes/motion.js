@@ -1012,20 +1012,31 @@ P.follow = [
   }
 ];
 P.arc = [
-  3.7,
+  2.8,
   (t, on) => {
-    const at = (u) => [100 + 280 * u, 176 - 120 * (on ? 4 * u * (1 - u) : 1 - Math.abs(2 * u - 1))];
-    const f = clamp((t - 0.8) / 2.6);
     gdirStage();
-    const trail = [];
-    for (let i = 0; i <= 24 && i / 24 <= f; i++) trail.push(...at(i / 24));
-    const [x, y] = at(f);
-    if (trail.length > 2) path(trail.concat([x, y]), paper, 2);
-    for (let i = 0; i < trail.length; i += 4) oval(trail[i], trail[i + 1], 4, 4, paper);
-    oval(x, 236, 40, 5, "#070516bc");
-    local(x, y + 60, () => gdirFighter(0, 1, f > 0 && f < 1 ? 1 : 0), 0, 0.5);
-    oval(x, y, 6, 6, gdirFire);
-    return f <= 0 ? "도약 전" : f >= 1 ? "착지" : Math.abs(f - 0.5) < 0.06 ? "정점" : "공중";
+    const f = clamp((t - 0.75) / 3);
+    const point = (u) => {
+      const d = Math.abs(2 * u - 1);
+      return [66 + 348 * u, 195 - 110 * (1 - (on ? d * d : d))];
+    };
+    const [x, y] = point(f);
+    const trail = [], guide = [];
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48, pos = point(u);
+      guide.push(...pos);
+      if (u <= f) trail.push(...pos);
+    }
+    path(guide, "#ffffff66", 2);
+    if (f) path([...trail, x, y], gdirFire, 4);
+    for (let i = 0; i <= 12; i++) {
+      const [px, py] = point(i / 12);
+      oval(px, py, 4, 4, i / 12 <= f ? gdirGold : paper);
+    }
+    const bend = ease(t, 0.3, 0.65) - ease(t, 0.65, 0.85) + ease(t, 3.65, 3.85) - ease(t, 3.85, 4.2);
+    oval(x, 236, 18 + (y - 85) / 7, 5, "#070516bc");
+    local(x, y + 41, () => gdirFighter(bend, 1, f > 0 && f < 1 ? 1 : 0), 0, 0.54);
+    return !f ? "도약 전" : f === 1 ? "착지" : on ? "포물선" : "직선 두 구간";
   }
 ];
 P.ease = [

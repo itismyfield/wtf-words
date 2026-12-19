@@ -458,23 +458,31 @@ P.skeleton = [
   }
 ];
 P.fitts = [
-  1.6,
+  1.8,
   (t, on, p) => {
     feWorkspace("회의록");
-    [260, 220, 248, 180, 236].forEach((w, i) => box(48, 122 + 19 * i, w, 9, "#eceef6", 4));
-    const sx = 96, sy = 246, cx = p.x + p.w / 2, cy = p.y + p.h / 2, tx = p.label ? p.x + p.w - 30 : cx;
-    const dur = 0.25 + 0.45 * Math.log2(Math.hypot(cx - sx, cy - sy) / p.w + 1);
-    const k = ease(t, 0.5, 0.5 + dur), done = t >= 0.5 + dur;
-    if (p.label) {
-      box(p.x, p.y, p.w, p.h, feIris, 10);
-      text(done ? "저장됨" : p.label, cx - 14, cy, 18, "#fff");
-    } else {
-      box(p.x, p.y, p.w, p.h, done ? feIris : "#eff0f8", 6);
-      box(cx - 6, cy - 6, 12, 12, done ? "#fff" : feSlate, 2);
+    [254, 182, 231, 98].forEach((w, i) => box(52, 125 + i * 24, w, 10, "#e6e8f4", 5));
+    box(156, 192, 2, 20, feIris);
+    const x = p.x + p.w / 2 + (on ? 34 : 0), y = p.y + p.h / 2;
+    const duration = 0.33 + 0.55 * Math.log2(1 + Math.hypot(x - 168, y - 204) / p.w);
+    const age = t - 0.65 - duration, saved = age >= 0;
+    const k = ease(t, 0.65, duration + 0.65);
+    const px = mix(168, x, k), py = mix(204, y, k);
+    c.setLineDash([5, 6]);
+    path([168, 204, x, y], "#a7a0dd", 2);
+    c.setLineDash([]);
+    path([168, 204, px, py], feIris, 3);
+    oval(168, 204, 5, 5, feIris);
+    box(p.x, p.y, p.w, p.h, saved ? "#12775c" : feIris, on ? 10 : 5);
+    if (on) text(saved ? "저장됨" : p.label, x - 50, y, 18, "#fff");
+    else {
+      box(x - 7, y - 7, 14, 14, "#fff", 2);
+      box(x - 4, y - 7, 8, 4, feIris);
+      box(x - 4, y + 1, 8, 5, feIris);
     }
-    text("이동 " + Math.min(dur, Math.max(0, t - 0.5)).toFixed(1) + "초", 96, 224, 16, feSlate);
-    fePointer(sx + (tx - sx) * k, sy + (cy - sy) * k, t - 0.5 - dur);
-    return t < 0.5 ? "대기" : done ? dur.toFixed(1) + "초에 도착" : "이동 중";
+    text(saved ? "저장 완료" : "저장 위치로 이동", 116, 248, 17, saved ? "#12775c" : feSlate);
+    fePointer(px, py, age);
+    return saved ? "저장 완료" : t < 0.65 ? "작성 중" : "이동 중";
   }
 ];
 P.throttle = [
@@ -500,39 +508,29 @@ P.throttle = [
 P.inline = [
   2.7,
   (t, on) => {
-    feWorkspace("회원 가입");
-    const bad = "mori@team", fix = ".kr", pw = "••••••••";
-    const typed = bad.slice(0, Math.floor(clamp((t - 0.5) / 0.8) * bad.length));
-    const fixed = on ? fix.slice(0, Math.floor(clamp((t - 1.9) / 0.4) * fix.length)) : "";
-    const email = typed + fixed, ok = fixed.length === fix.length;
-    const pwn = Math.floor(clamp((t - (on ? 2.5 : 1.6)) / 0.6) * pw.length);
-    const submit = on ? 3.4 : 2.7, sent = t >= submit;
-    const showErr = on ? t >= 1.45 && !ok : false, banner = !on && sent;
-    const field = (y, value, hint, active, err) => {
-      box(48, y, 384, 38, err ? "#e5484d" : active ? feIris : "#d8dbe8", 9);
-      box(50, y + 2, 380, 34, "#fff", 8);
-      c.font = '500 17px -apple-system, sans-serif';
-      const v = value || hint;
-      text(v, 64 + c.measureText(v).width / 2, y + 19, 17, value ? feInk : "#a3a8bd", 500);
-    };
-    if (banner) {
-      box(48, 112, 384, 30, "#fdecec", 8);
-      text("입력값을 확인해 주세요", 240, 127, 16, "#e5484d", 650);
+    const sent = t >= 2.5, fixed = on && t >= 3.55;
+    const error = on && t >= 1.3 && !fixed;
+    feWorkspace("가입");
+    const red = "#bd3046";
+    const email = "min@mori".slice(0, Math.floor(8 * clamp(t / 1.1))) + (fixed ? ".com" : "");
+    const password = !on && sent ? "" : "●".repeat(Math.floor(8 * clamp((t - 1.3) / 0.9)));
+    for (const [y, name, value] of [[112, "이메일", email], [190, "비밀번호", password]]) {
+      text(name, 86, y + 18, 16, feSlate);
+      box(136, y, 295, 36, y === 112 && error ? red : "#d6d9ea", 8);
+      box(138, y + 2, 291, 32, "#fff", 6);
+      text(value, 283, y + 18, 18, feInk);
     }
-    const y1 = banner ? 150 : 118;
-    field(y1, email, "이메일", t < 1.45 || (on && t >= 1.9 && t < 2.4), showErr);
-    if (showErr) {
-      c.font = '600 14px -apple-system, sans-serif';
-      const m = "도메인을 끝까지 적어 주세요";
-      text(m, 52 + c.measureText(m).width / 2, y1 + 51, 14, "#e5484d", 600);
+    if (error) text("도메인을 끝까지 적어 주세요", 282, 167, 17, red);
+    if (!on && sent) {
+      box(185, 57, 163, 38, "#ffe9ed", 8);
+      text("입력값을 확인해 주세요", 266, 76, 15, red);
     }
-    if (on && ok) path([400, y1 + 19, 406, y1 + 25, 416, y1 + 13], "#2f9e6e", 3);
-    field(banner ? 196 : 182, banner ? "" : pw.slice(0, pwn), "비밀번호", t >= (on ? 2.5 : 1.6) && !sent, false);
-    if (!banner) feButton(sent && on ? "가입 완료" : "가입", 254, 48, 384, true);
-    if (!sent) feApproach(t, submit, 330, 256);
-    if (banner) return "다시 입력";
-    if (sent) return "가입 완료";
-    return showErr ? "오류 1건" : "입력 중";
+    const success = fixed && t >= 4.15;
+    box(136, 237, 295, 36, success ? "#12775c" : feIris, 8);
+    text(success ? "가입 완료" : "가입하기", 283, 255, 17, "#fff");
+    if (on && error) fePointer(384, 134, t - 3.3);
+    else if (t >= 2.2) fePointer(370, 252, t - (on ? 4.15 : 2.5));
+    return error ? "이메일 오류" : !on && sent ? "가입 실패" : success ? "가입 완료" : "입력 중";
   }
 ];
 P["layout-shift"] = [3.18, feShop];

@@ -13,10 +13,10 @@
  "anim": {
   "preset": "acceptance",
   "without": {
-   "caption": "기준 없이 만들고 검수에서 빠진 걸 찾는다"
+   "caption": "다섯 번 틀려도 다시 입력할 수 있다"
   },
   "with": {
-   "caption": "정해 둔 조건을 하나씩 확인한다"
+   "caption": "약속한 대로 다섯 번째에 계정이 잠긴다"
   }
  }
 }
