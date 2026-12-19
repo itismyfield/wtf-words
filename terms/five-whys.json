@@ -15,7 +15,7 @@
  "anim": {
   "preset": "whys",
   "without": {
-   "caption": "첫 답에서 멈추고 재시작한다"
+   "caption": "재시작해도 같은 장애가 반복된다"
   },
   "with": {
    "caption": "다섯 번 물어 설정 누락을 찾는다"

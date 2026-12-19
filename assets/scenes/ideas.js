@@ -303,22 +303,20 @@ P.twoway = [
   }
 ];
 P.acceptance = [
-  3.2,
+  3.4,
   (t, on) => {
-    miscDiscussion(t, "로그인 기능 다 됐나요?", on ? "네, 정한 기준 두 개를 확인했어요." : "네, 로그인 화면 만들었어요.", 330);
-    const items = ["비밀번호 5회 틀리면 잠금", "30분 지나면 세션 만료"];
-    const checked = items.filter((_, i) => t > 2.45 + i * 0.5).length;
+    const attempts = Math.min(5, Math.max(0, Math.floor((t - 1.7) / 0.29)));
+    const tested = attempts === 5;
+    miscDiscussion(t, on ? "5번 틀리면 10분간 잠가 주세요." : "로그인 화면을 만들어 주세요.", tested ? on ? "다섯 번째에 잠겼어요." : "다섯 번 틀려도 또 입력돼요." : "비밀번호를 틀려 볼게요.", 324);
     miscNote(t, () => {
-      items.forEach((name, i) => {
-        const y = 156 + i * 27;
-        text(name, 222, y, 17, paper);
-        if (i < checked) {
-          if (on) check(344, y, light);
-          else cross(344, y);
-        } else ring(344, y, 8, muted, 2);
-      });
+      for (let i = 0; i < 5; i++) {
+        const x = 164 + i * 38;
+        if (i < attempts) cross(x, 155);
+        else ring(x, 155, 8, muted, 2);
+      }
+      text(tested ? on ? "잠금 해제까지 10분" : "비밀번호 다시 입력" : "비밀번호 오류 " + attempts + "회", 240, 184, 18, tested ? light : paper);
     });
-    return checked ? "검수 " + (on ? checked : 0) + "/" + checked + " 통과" : "검수 전";
+    return tested ? on ? "잠금 확인" : "계속 입력 가능" : "로그인 테스트";
   }
 ];
 P.pareto = [
@@ -355,14 +353,19 @@ P.yagni = [
 P.whys = [
   4.1,
   (t, on) => {
-    miscDiscussion(t, "결제 서버가 또 멈췄어요. 왜죠?", on ? "다섯 번 물어서 원인을 찾았어요." : "메모리가 차서 재시작했어요.", 300);
-    const answers = ["메모리가 꽉 참", "캐시가 계속 커짐", "캐시 항목이 안 지워짐", "만료 시간이 없음", "설정에서 TTL이 빠짐"];
-    const n = on ? Math.min(5, Math.max(1, Math.floor((t - 2.1) / 0.45) + 1)) : 1;
+    const causes = ["메모리가 꽉 찼어요.", "캐시가 계속 커져요.", "옛 항목이 그대로 남아요.", "만료 시각이 없어요.", "설정에 만료 시간을 빠뜨렸어요."];
+    const step = Math.min(4, Math.max(0, Math.floor((t - 1.45) / 0.56)));
+    miscDiscussion(t, "서버가 왜 멈췄죠?", on || !step ? causes[on ? step : 0] : "재시작했는데 또 멈췄어요.");
     miscNote(t, () => {
-      text("왜? " + n + "/5", 240, 156, 17, paper);
-      text(answers[n - 1], 240, 183, 20, on && n === 5 ? light : paper);
+      const count = on ? step : 0;
+      for (let i = 0; i < 5; i++) {
+        const x = 152 + i * 44;
+        if (i) path([x - 31, 156, x - 13, 156], i <= count ? orange : muted, 2);
+        ring(x, 156, 12, i <= count ? orange : muted, 2);
+        text(String(i + 1), x, 156, 15, i <= count ? paper : muted);
+      }
+      text(!on ? "서버 재시작" : step === 4 ? "만료 시간 설정" : "왜 그랬을까요?", 240, 185, 18, light);
     });
-    if (t < 2.1) return "질문";
-    return on ? (n === 5 ? "원인 찾음" : "왜 " + n + "번째") : "재시작으로 마무리";
+    return on ? "질문 " + (step + 1) + "/5" : step ? "장애 재발" : "첫 답";
   }
 ];
