@@ -369,3 +369,16 @@ P.whys = [
     return on ? "질문 " + (step + 1) + "/5" : step ? "장애 재발" : "첫 답";
   }
 ];
+P.opportunity = [
+  3,
+  (t, on) => {
+    miscDiscussion(t, "여기서 워크숍을 열까요?", on ? "빌려주면 20만 원이 남아요." : "우리 방이니 대관료는 없죠.");
+    miscNote(t, () => {
+      text("대관료", 184, 156, 18, paper);
+      text("0원", 306, 156, 19, paper);
+      text("포기한 수익", 184, 183, 18, paper);
+      text(on ? "20만 원" : "?", 306, 183, 20, light);
+    });
+    return on && t > 1.75 ? "기회비용 20만 원" : "워크숍 장소";
+  }
+];

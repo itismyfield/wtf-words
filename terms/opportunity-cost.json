@@ -1,0 +1,21 @@
+{
+ "id": "opportunity-cost",
+ "term": "Opportunity cost",
+ "ko": "기회비용",
+ "field": "misc",
+ "summary": "다른 선택을 했다면 얻을 수 있었던 가장 큰 이득이에요.",
+ "without": "빈 회의실에서 워크숍을 열면 대관료가 안 드니 비용은 0원이라고 해요.",
+ "prompt": "회의실을 직접 쓸 때의 Opportunity cost를 대여 순이익 기준으로 계산해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-20",
+ "with": "같은 시간에 방을 빌려주면 20만 원이 남아요. 워크숍을 열면 그 수익을 포기해요.",
+ "anim": {
+  "preset": "opportunity",
+  "without": {
+   "caption": "대관료만 따지면 0원이다"
+  },
+  "with": {
+   "caption": "빌려줬다면 벌었을 20만 원을 포기한다"
+  }
+ }
+}

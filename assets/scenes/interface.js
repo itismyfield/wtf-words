@@ -534,3 +534,26 @@ P.inline = [
   }
 ];
 P["layout-shift"] = [3.18, feShop];
+P.breadcrumbs = [
+  2.45,
+  (t, on) => {
+    const list = on && t > 2.65;
+    feWorkspace("문서 양식");
+    if (on) {
+      text("양식", 68, 130, 18, feIris);
+      text("›", 106, 130, 20, feSlate);
+      text("회계", 144, 130, 18, list ? feInk : feIris);
+      if (!list) text("›    영수증", 222, 130, 18, feInk);
+    }
+    text(list ? "회계 양식" : "영수증", 240, 170, 24, feInk);
+    const rows = list ? ["영수증", "지출 결의서"] : ["받는 사람", "금액"];
+    rows.forEach((label, i) => {
+      const y = 211 + i * 38;
+      box(48, y - 16, 384, 32, "#f4f5fb", 6);
+      text(label, 116, y, 17, list ? feIris : feSlate);
+      if (list) text("›", 410, y, 20, feIris);
+    });
+    if (!list) feApproach(t, 2.5, 144, 139);
+    return list ? "회계 양식 목록" : on ? "상위 분류로 이동" : "분류 찾는 중";
+  }
+];
