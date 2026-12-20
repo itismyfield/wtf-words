@@ -1569,3 +1569,27 @@ export function gdirWeight(t, on) {
 P.weight = [2.32, gdirWeight];
 P.silhouette = [3.2, gdirSilhouette];
 P.occlusion = [2.6, gdirOcclusion];
+P.parallax = [
+  3.6,
+  (t, on) => {
+    const distance = 300 * ease(t, 0.45, 4.4);
+    box(0, 0, 480, 300, shade(0, 230, "#63509e", "#ffbc85"));
+    oval(98, 73, 30, 30, "#ffe7ae");
+    for (let x = 384 - distance * (on ? 0.2 : 1) - 420; x < 720; x += 420) {
+      path([x - 236, 230, x - 105, 112, x - 76, 136, x, 54, x + 210, 230], "#635887");
+      path([x, 54, x + 210, 230, x + 52, 230], "#473f70");
+      path([x - 42, 99, x, 54, x + 54, 99, x + 9, 83, x - 4, 94, x - 16, 85], "#ffdfcb");
+    }
+    box(0, 216, 480, 84, "#34315d");
+    for (let x = 384 - distance - 420; x < 560; x += 420) {
+      box(x - 10, 160, 20, 104, gdirInk);
+      for (let i = 0; i < 3; i++) {
+        const w = 50 + i * 15, y = 12 + i * 46;
+        path([x - w, y + 102, x, y, x + w, y + 102], gdirInk);
+      }
+    }
+    box(0, 259, 480, 41, gdirInk);
+    for (let x = 0; x < 480; x += 4) box(x, 260 - 10 * Math.abs(Math.sin((x + distance) * 0.24)), 4, 12, gdirInk);
+    return "나무 " + Math.round(distance) + "px · 산 " + Math.round(distance * (on ? 0.2 : 1)) + "px";
+  }
+];

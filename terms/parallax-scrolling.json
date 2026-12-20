@@ -1,0 +1,21 @@
+{
+ "id": "parallax-scrolling",
+ "term": "Parallax scrolling",
+ "ko": "시차 스크롤",
+ "field": "game-direction",
+ "summary": "가까운 풍경은 빨리 지나가고 먼 풍경은 천천히 움직여 화면에 깊이를 주는 연출이에요.",
+ "without": "카메라가 오른쪽으로 움직여도 나무 꼭대기가 줄곧 같은 봉우리를 가려요.",
+ "prompt": "횡스크롤 숲에 Parallax scrolling을 적용해서 먼 산은 앞쪽 나무 속도의 20%로 움직이게 해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-20",
+ "with": "눈앞의 나무가 왼쪽으로 휙 지나가며 뒤에 있던 산봉우리가 드러나요.",
+ "anim": {
+  "preset": "parallax",
+  "without": {
+   "caption": "나무와 산이 같은 속도로 움직인다"
+  },
+  "with": {
+   "caption": "나무가 먼저 지나가며 봉우리가 드러난다"
+  }
+ }
+}
