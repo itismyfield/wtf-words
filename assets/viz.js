@@ -175,6 +175,14 @@ reduced.addEventListener("change", () => {
   notifyPause();
 });
 
+export function setTogglePressed(button, pressed) {
+  if (!button) return;
+  const value = String(Boolean(pressed));
+  if (button.getAttribute("aria-pressed") !== value) {
+    button.setAttribute("aria-pressed", value);
+  }
+}
+
 function controls(root, player, audibleScene) {
   const bar = document.createElement("div");
   bar.className = "viz-controls";
@@ -211,6 +219,8 @@ function controls(root, player, audibleScene) {
     for (let i = 0; i < 2; i++) {
       const button = document.createElement("button");
       button.type = "button";
+      button.textContent = (i ? "②" : "①") + " 듣기";
+      setTogglePressed(button, false);
       button.onclick = () => {
         audio ??= new AudioContext();
         audio.resume();
@@ -236,12 +246,7 @@ function controls(root, player, audibleScene) {
     const elapsed = player.time.toFixed(2) + " s";
     if (out.value !== elapsed) out.value = elapsed;
     buttons.forEach((b, i) => {
-      const active = player.channel === i && player.running;
-      const label = (i ? "② " : "① ") + (active ? "끄기" : "듣기");
-      if (b.textContent !== label) {
-        b.textContent = label;
-        b.setAttribute("aria-pressed", active);
-      }
+      setTogglePressed(b, player.channel === i && player.running);
     });
   };
 }
