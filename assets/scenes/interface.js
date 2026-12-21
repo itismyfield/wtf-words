@@ -557,3 +557,28 @@ P.breadcrumbs = [
     return list ? "회계 양식 목록" : on ? "상위 분류로 이동" : "분류 찾는 중";
   }
 ];
+P.undo = [
+  3.4,
+  (t, on) => {
+    const deleted = t >= 1, restored = on && t >= 3;
+    feWorkspace("내 메모");
+    const notes = ["장보기", "여행 준비", "독서 목록"];
+    if (deleted && !restored) notes.splice(1, 1);
+    notes.forEach((note, i) => {
+      const y = 125 + 39 * i;
+      box(48, y - 17, 384, 34, restored && i === 1 ? "#dcf9ef" : "#f4f5fb", 6);
+      text(note, 113, y, 17, feInk);
+      text("삭제", 392, y, 16, feSlate);
+    });
+    if (!deleted) feApproach(t, 1, 399, 170);
+    else if (!restored) {
+      box(48, 232, 384, 41, feInk, 9);
+      text("메모를 삭제했어요", 151, 253, 17, "#fff");
+      if (on) {
+        text("실행 취소", 367, 253, 17, "#91fadd");
+        feApproach(t, 3, 394, 261);
+      }
+    }
+    return restored ? "메모 복원" : deleted ? "메모 삭제" : "메모 목록";
+  }
+];
