@@ -466,3 +466,22 @@ P.castbar = [
     return hit ? "공격 적중" : on && age >= 0 ? "차단 성공" : on && casting ? "시전 중" : "전투 중";
   }
 ];
+P.cooldown = [
+  2.5,
+  (t, on) => {
+    field(false, true);
+    unit(0, 104, 139, t, 2);
+    unit(2, 68, 211, t, 2);
+    unit(1, 204, 191, t, 2.6);
+    foe(362, 189, t, 1, 3.6);
+    portraits(2, 95, 261, [2]);
+    const waiting = t >= 1 && t < 4;
+    const face = waiting ? "#594563" : gold;
+    box(319, 226, 149, 58, ink, 8);
+    box(323, 230, 141, 50, face, 5);
+    text(waiting && on ? Math.ceil(4 - t) + "초" : "파티 보호막", 394, 255, 20, waiting ? cream : ink);
+    tap(439, 270, t - 1);
+    if (!on && waiting) tap(439, 270, (t - 1) % 0.8);
+    return waiting ? "재사용 대기 중" : "보호막 사용 가능";
+  }
+];
