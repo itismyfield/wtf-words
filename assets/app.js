@@ -786,7 +786,9 @@ import * as viz from "./viz.js";
   });
   window.addEventListener("hashchange", route);
 
-  fetch("data/manifest.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("manifest " + r.status); return r.json(); }).then((m) => {
+  const manifestReq = window.__manifestPromise || fetch("data/manifest.json", { cache: "no-cache" });
+  delete window.__manifestPromise;
+  manifestReq.then((r) => { if (!r.ok) throw new Error("manifest " + r.status); return r.json(); }).then((m) => {
     M = m; L.w = window.innerWidth;
     viz.configure(m.scenes);
     FIELDS = m.fields.map(({ id, ko, en }) => ({ id, ko, en }));
