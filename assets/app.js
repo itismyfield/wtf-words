@@ -73,16 +73,13 @@ import * as viz from "./viz.js";
   }
 
   const animToggleEl = $("#animToggle");
+  const ANIM_PAUSE_ICON = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><rect x="2" y="1.5" width="3" height="9" rx="0.6" fill="currentColor"/><rect x="7" y="1.5" width="3" height="9" rx="0.6" fill="currentColor"/></svg>';
+  const ANIM_PLAY_ICON = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 1.5L10.5 6L2.5 10.5Z" fill="currentColor"/></svg>';
   function syncAnimToggle(paused = viz.isPaused()) {
     if (!animToggleEl) return;
-    const label = paused ? "애니메이션 재생" : "애니메이션 일시정지";
-    animToggleEl.setAttribute("aria-pressed", String(paused));
-    animToggleEl.setAttribute("aria-label", label);
-    animToggleEl.title = label;
+    viz.setTogglePressed(animToggleEl, paused);
     const icon = $(".anim-toggle-icon", animToggleEl);
-    const text = $(".anim-toggle-label", animToggleEl);
-    if (icon) icon.textContent = paused ? "▶" : "Ⅱ";
-    if (text) text.textContent = label;
+    if (icon) icon.innerHTML = paused ? ANIM_PLAY_ICON : ANIM_PAUSE_ICON;
   }
   if (typeof store.animPaused === "boolean") viz.setPaused(store.animPaused);
   viz.onPausedChange(syncAnimToggle);

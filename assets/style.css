@@ -56,10 +56,11 @@ button { cursor: pointer; }
 .nav-toggle[aria-pressed="true"] { color: #fff; background: rgba(195, 211, 223, 0.16); border-color: var(--border-control-on-dark); }
 .nav-toggle[aria-pressed="false"] { opacity: 0.75; }
 :root[data-shortcuts="off"] .search .kbd, :root[data-shortcuts="off"] .btn kbd { display: none; }
-.anim-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid rgba(195, 211, 223, 0.35); border-radius: 6px; background: transparent; color: var(--lime); font-size: 14px; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+.anim-toggle { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--border-control-on-dark); border-radius: 6px; background: transparent; color: var(--lime); font-size: 14px; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
 .anim-toggle:hover { color: #fff; border-color: var(--lime); }
 .anim-toggle[aria-pressed="true"] { background: var(--lime); border-color: var(--lime); color: var(--green-deep); }
-.anim-toggle-icon { font-size: 13px; line-height: 1; }
+.anim-toggle-icon { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.anim-toggle-icon svg { display: block; width: 12px; height: 12px; }
 
 .hero { background: var(--green); color: #fff; padding: 36px var(--gut) 48px; }
 .hero-in { max-width: var(--wide); margin: 0 auto; }
@@ -283,7 +284,7 @@ footer code { font-size: 13px; color: #fff; }
   .nav a { padding: 6px 6px; font-size: 13px; white-space: nowrap; }
   .nav-toggle { padding: 5px 7px; font-size: 12px; }
   .anim-toggle { padding: 0; min-width: 36px; min-height: 36px; }
-  .anim-toggle-label { display: none; }
+  .anim-toggle-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
   .hero { padding-top: 24px; padding-bottom: 32px; }
   .hero-head { grid-template-columns: minmax(0, 1fr); }
   .stats { gap: 24px; }
