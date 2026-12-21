@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
   <header class="top">
     <div class="top-in">
       <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span>WTF Words</a>
@@ -22,6 +23,7 @@
         <a href="#/cards" data-nav="cards">플래시카드</a>
         <a href="#/quiz" data-nav="quiz">퀴즈</a>
       </nav>
+      <button type="button" class="nav-toggle" id="shortcutsToggle" data-act="shortcuts" aria-pressed="true">단축키</button>
       <button type="button" class="anim-toggle" id="animToggle" aria-pressed="false" aria-label="애니메이션 일시정지" title="애니메이션 일시정지">
         <span class="anim-toggle-icon" aria-hidden="true">Ⅱ</span>
         <span class="anim-toggle-label">애니메이션 일시정지</span>
@@ -29,7 +31,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <section id="view-list" aria-label="용어집">
       <div class="hero">
         <div class="hero-in">
