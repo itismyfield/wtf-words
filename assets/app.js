@@ -469,7 +469,7 @@ import * as viz from "./viz.js";
     names.filter(Boolean).sort((a, b) => b.length - a.length).forEach((n) => {
       out = out.replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "\u0000");
     });
-    return esc(out).replace(/\u0000/g, '<span class="blank" aria-label="빈칸"></span>');
+    return esc(out).replace(/\u0000/g, '<span class="blank"><span class="sr-only">빈칸</span></span>');
   }
   function renderCards(focusTargets) {
     const c = store.cards;
