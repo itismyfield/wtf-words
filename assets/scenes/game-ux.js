@@ -435,3 +435,53 @@ P.hold = [
 ];
 
 export { ink, cream, gold, mint, field, unit, foe, portraits, party, label, tap, battle, stamp, shield, staff, crystal };
+P.castbar = [
+  3.1,
+  (t, on) => {
+    const age = t - 3.5, casting = t >= 1 && age < 0;
+    const hit = t >= 4 && !on;
+    field(false, true);
+    unit(0, 104, 139, t, 2, { hp: hit ? 0.3 : 1 });
+    unit(2, 68, 211, t, 2, { hp: hit ? 0.3 : 1 });
+    const swing = on ? ease(age, -0.2, 0) - ease(age, 0.1, 0.55) : 0;
+    unit(1, 214 + 58 * swing, 191, t, 2.6, { swing, hp: hit ? 0.3 : 1 });
+    foe(362, 189, t, 1, 3.6, null, swing);
+    portraits(1);
+    if (on && casting) {
+      box(249, 16, 218, 55, ink, 8);
+      text("화염 폭풍", 307, 35, 18, cream);
+      text((4 - t).toFixed(1) + "초", 423, 35, 18, gold);
+      box(261, 51, 194, 9, "#594563", 3);
+      box(261, 51, 194 * (t - 1) / 3, 9, gold, 3);
+    }
+    if (hit) {
+      for (const x of [68, 104, 214]) path([x - 28, 210, x, 210 - 180 * (1 - ease(t, 4, 4.5)), x + 28, 210], "#ff633e99");
+      label("파티 피해", 145, 54, red);
+    }
+    if (on && age >= 0) label("시전 차단", 360, 54, mint);
+    box(369, 233, 99, 51, ink, 8);
+    box(373, 237, 91, 43, on && casting ? gold : cream, 5);
+    text("차단", 418, 258, 19, ink);
+    if (on) tap(447, 269, age);
+    return hit ? "공격 적중" : on && age >= 0 ? "차단 성공" : on && casting ? "시전 중" : "전투 중";
+  }
+];
+P.cooldown = [
+  2.5,
+  (t, on) => {
+    field(false, true);
+    unit(0, 104, 139, t, 2);
+    unit(2, 68, 211, t, 2);
+    unit(1, 204, 191, t, 2.6);
+    foe(362, 189, t, 1, 3.6);
+    portraits(2, 95, 261, [2]);
+    const waiting = t >= 1 && t < 4;
+    const face = waiting ? "#594563" : gold;
+    box(319, 226, 149, 58, ink, 8);
+    box(323, 230, 141, 50, face, 5);
+    text(waiting && on ? Math.ceil(4 - t) + "초" : "파티 보호막", 394, 255, 20, waiting ? cream : ink);
+    tap(439, 270, t - 1);
+    if (!on && waiting) tap(439, 270, (t - 1) % 0.8);
+    return waiting ? "재사용 대기 중" : "보호막 사용 가능";
+  }
+];

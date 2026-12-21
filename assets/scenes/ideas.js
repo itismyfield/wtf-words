@@ -302,6 +302,23 @@ P.twoway = [
     return approved ? "승인 완료" : on && t > 2.15 ? "문구 수정 완료" : "변경 검토";
   }
 ];
+P.acceptance = [
+  3.4,
+  (t, on) => {
+    const attempts = Math.min(5, Math.max(0, Math.floor((t - 1.7) / 0.29)));
+    const tested = attempts === 5;
+    miscDiscussion(t, on ? "5번 틀리면 10분간 잠가 주세요." : "로그인 화면을 만들어 주세요.", tested ? on ? "다섯 번째에 잠겼어요." : "다섯 번 틀려도 또 입력돼요." : "비밀번호를 틀려 볼게요.", 324);
+    miscNote(t, () => {
+      for (let i = 0; i < 5; i++) {
+        const x = 164 + i * 38;
+        if (i < attempts) cross(x, 155);
+        else ring(x, 155, 8, muted, 2);
+      }
+      text(tested ? on ? "잠금 해제까지 10분" : "비밀번호 다시 입력" : "비밀번호 오류 " + attempts + "회", 240, 184, 18, tested ? light : paper);
+    });
+    return tested ? on ? "잠금 확인" : "계속 입력 가능" : "로그인 테스트";
+  }
+];
 P.pareto = [
   3.8,
   (t, on) => {
@@ -331,5 +348,48 @@ P.yagni = [
       });
     });
     return t < 1.75 ? "요구사항" : "구현 항목 " + items.length + "개";
+  }
+];
+P.whys = [
+  4.1,
+  (t, on) => {
+    const causes = ["메모리가 꽉 찼어요.", "캐시가 계속 커져요.", "옛 항목이 그대로 남아요.", "만료 시각이 없어요.", "설정에 만료 시간을 빠뜨렸어요."];
+    const step = Math.min(4, Math.max(0, Math.floor((t - 1.45) / 0.56)));
+    miscDiscussion(t, "서버가 왜 멈췄죠?", on || !step ? causes[on ? step : 0] : "재시작했는데 또 멈췄어요.");
+    miscNote(t, () => {
+      const count = on ? step : 0;
+      for (let i = 0; i < 5; i++) {
+        const x = 152 + i * 44;
+        if (i) path([x - 31, 156, x - 13, 156], i <= count ? orange : muted, 2);
+        ring(x, 156, 12, i <= count ? orange : muted, 2);
+        text(String(i + 1), x, 156, 15, i <= count ? paper : muted);
+      }
+      text(!on ? "서버 재시작" : step === 4 ? "만료 시간 설정" : "왜 그랬을까요?", 240, 185, 18, light);
+    });
+    return on ? "질문 " + (step + 1) + "/5" : step ? "장애 재발" : "첫 답";
+  }
+];
+P.opportunity = [
+  3,
+  (t, on) => {
+    miscDiscussion(t, "여기서 워크숍을 열까요?", on ? "빌려주면 20만 원이 남아요." : "우리 방이니 대관료는 없죠.");
+    miscNote(t, () => {
+      text("대관료", 184, 156, 18, paper);
+      text("0원", 306, 156, 19, paper);
+      text("포기한 수익", 184, 183, 18, paper);
+      text(on ? "20만 원" : "?", 306, 183, 20, light);
+    });
+    return on && t > 1.75 ? "기회비용 20만 원" : "워크숍 장소";
+  }
+];
+P.sunk = [
+  3,
+  (t, on) => {
+    miscDiscussion(t, "시제품을 완성할까요?", on ? "더 들 돈과 매출을 따져 봐요." : "이미 쓴 500만 원이 아깝죠.");
+    miscNote(t, () => {
+      text(on ? "추가 비용    200만 원" : "이미 쓴 돈    500만 원", 240, 157, 19, paper);
+      text(on ? "예상 매출    150만 원" : "개발 계속", 240, 184, 19, light);
+    });
+    return t < 2 ? "개발 회의" : on ? "50만 원 손실 예상 · 중단" : "개발 계속";
   }
 ];

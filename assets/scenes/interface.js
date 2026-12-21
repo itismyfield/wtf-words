@@ -457,6 +457,34 @@ P.skeleton = [
     return loaded ? "불러옴" : asking ? (on ? "자리 표시" : "빈 화면") : "요청 전";
   }
 ];
+P.fitts = [
+  1.8,
+  (t, on, p) => {
+    feWorkspace("회의록");
+    [254, 182, 231, 98].forEach((w, i) => box(52, 125 + i * 24, w, 10, "#e6e8f4", 5));
+    box(156, 192, 2, 20, feIris);
+    const x = p.x + p.w / 2 + (on ? 34 : 0), y = p.y + p.h / 2;
+    const duration = 0.33 + 0.55 * Math.log2(1 + Math.hypot(x - 168, y - 204) / p.w);
+    const age = t - 0.65 - duration, saved = age >= 0;
+    const k = ease(t, 0.65, duration + 0.65);
+    const px = mix(168, x, k), py = mix(204, y, k);
+    c.setLineDash([5, 6]);
+    path([168, 204, x, y], "#a7a0dd", 2);
+    c.setLineDash([]);
+    path([168, 204, px, py], feIris, 3);
+    oval(168, 204, 5, 5, feIris);
+    box(p.x, p.y, p.w, p.h, saved ? "#12775c" : feIris, on ? 10 : 5);
+    if (on) text(saved ? "저장됨" : p.label, x - 50, y, 18, "#fff");
+    else {
+      box(x - 7, y - 7, 14, 14, "#fff", 2);
+      box(x - 4, y - 7, 8, 4, feIris);
+      box(x - 4, y + 1, 8, 5, feIris);
+    }
+    text(saved ? "저장 완료" : "저장 위치로 이동", 116, 248, 17, saved ? "#12775c" : feSlate);
+    fePointer(px, py, age);
+    return saved ? "저장 완료" : t < 0.65 ? "작성 중" : "이동 중";
+  }
+];
 P.throttle = [
   2.4,
   (t, on, p) => {
@@ -477,4 +505,80 @@ P.throttle = [
     return n ? runs + "회 실행" : "대기";
   }
 ];
+P.inline = [
+  2.7,
+  (t, on) => {
+    const sent = t >= 2.5, fixed = on && t >= 3.55;
+    const error = on && t >= 1.3 && !fixed;
+    feWorkspace("가입");
+    const red = "#bd3046";
+    const email = "min@mori".slice(0, Math.floor(8 * clamp(t / 1.1))) + (fixed ? ".com" : "");
+    const password = !on && sent ? "" : "●".repeat(Math.floor(8 * clamp((t - 1.3) / 0.9)));
+    for (const [y, name, value] of [[112, "이메일", email], [190, "비밀번호", password]]) {
+      text(name, 86, y + 18, 16, feSlate);
+      box(136, y, 295, 36, y === 112 && error ? red : "#d6d9ea", 8);
+      box(138, y + 2, 291, 32, "#fff", 6);
+      text(value, 283, y + 18, 18, feInk);
+    }
+    if (error) text("도메인을 끝까지 적어 주세요", 282, 167, 17, red);
+    if (!on && sent) {
+      box(185, 57, 163, 38, "#ffe9ed", 8);
+      text("입력값을 확인해 주세요", 266, 76, 15, red);
+    }
+    const success = fixed && t >= 4.15;
+    box(136, 237, 295, 36, success ? "#12775c" : feIris, 8);
+    text(success ? "가입 완료" : "가입하기", 283, 255, 17, "#fff");
+    if (on && error) fePointer(384, 134, t - 3.3);
+    else if (t >= 2.2) fePointer(370, 252, t - (on ? 4.15 : 2.5));
+    return error ? "이메일 오류" : !on && sent ? "가입 실패" : success ? "가입 완료" : "입력 중";
+  }
+];
 P["layout-shift"] = [3.18, feShop];
+P.breadcrumbs = [
+  2.45,
+  (t, on) => {
+    const list = on && t > 2.65;
+    feWorkspace("문서 양식");
+    if (on) {
+      text("양식", 68, 130, 18, feIris);
+      text("›", 106, 130, 20, feSlate);
+      text("회계", 144, 130, 18, list ? feInk : feIris);
+      if (!list) text("›    영수증", 222, 130, 18, feInk);
+    }
+    text(list ? "회계 양식" : "영수증", 240, 170, 24, feInk);
+    const rows = list ? ["영수증", "지출 결의서"] : ["받는 사람", "금액"];
+    rows.forEach((label, i) => {
+      const y = 211 + i * 38;
+      box(48, y - 16, 384, 32, "#f4f5fb", 6);
+      text(label, 116, y, 17, list ? feIris : feSlate);
+      if (list) text("›", 410, y, 20, feIris);
+    });
+    if (!list) feApproach(t, 2.5, 144, 139);
+    return list ? "회계 양식 목록" : on ? "상위 분류로 이동" : "분류 찾는 중";
+  }
+];
+P.undo = [
+  3.4,
+  (t, on) => {
+    const deleted = t >= 1, restored = on && t >= 3;
+    feWorkspace("내 메모");
+    const notes = ["장보기", "여행 준비", "독서 목록"];
+    if (deleted && !restored) notes.splice(1, 1);
+    notes.forEach((note, i) => {
+      const y = 125 + 39 * i;
+      box(48, y - 17, 384, 34, restored && i === 1 ? "#dcf9ef" : "#f4f5fb", 6);
+      text(note, 113, y, 17, feInk);
+      text("삭제", 392, y, 16, feSlate);
+    });
+    if (!deleted) feApproach(t, 1, 399, 170);
+    else if (!restored) {
+      box(48, 232, 384, 41, feInk, 9);
+      text("메모를 삭제했어요", 151, 253, 17, "#fff");
+      if (on) {
+        text("실행 취소", 367, 253, 17, "#91fadd");
+        feApproach(t, 3, 394, 261);
+      }
+    }
+    return restored ? "메모 복원" : deleted ? "메모 삭제" : "메모 목록";
+  }
+];

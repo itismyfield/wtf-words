@@ -1,0 +1,25 @@
+{
+ "id": "cast-bar",
+ "term": "Cast bar",
+ "ko": "시전 바",
+ "field": "game-ux",
+ "summary": "적이 준비 중인 기술과 발동까지 남은 시간을 보여 주는 막대예요.",
+ "without": "보스가 평소처럼 서 있다가 갑자기 화염 폭풍을 써요. 차단 기술을 아껴 뒀는데도 파티가 다 같이 맞아요.",
+ "with": "보스 머리 위에 화염 폭풍이라는 이름과 함께 막대가 차올라요. 남은 시간이 0.5초일 때 차단을 눌러 공격을 끊어요.",
+ "prompt": "보스 머리 위에 Cast bar를 달고 기술 이름과 남은 시간을 표시해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-19",
+ "related": [
+  "auto-skill-toggle",
+  "drag-to-command"
+ ],
+ "anim": {
+  "preset": "castbar",
+  "without": {
+   "caption": "공격이 언제 나올지 몰라 파티가 맞는다"
+  },
+  "with": {
+   "caption": "남은 시간을 보고 화염 폭풍을 끊는다"
+  }
+ }
+}

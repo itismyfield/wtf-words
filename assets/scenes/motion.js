@@ -1011,6 +1011,34 @@ P.follow = [
     return age === 0 ? "달리기" : on && age < 2 ? "망토 흔들림" : "정지";
   }
 ];
+P.arc = [
+  2.8,
+  (t, on) => {
+    gdirStage();
+    const f = clamp((t - 0.75) / 3);
+    const point = (u) => {
+      const d = Math.abs(2 * u - 1);
+      return [66 + 348 * u, 195 - 110 * (1 - (on ? d * d : d))];
+    };
+    const [x, y] = point(f);
+    const trail = [], guide = [];
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48, pos = point(u);
+      guide.push(...pos);
+      if (u <= f) trail.push(...pos);
+    }
+    path(guide, "#ffffff66", 2);
+    if (f) path([...trail, x, y], gdirFire, 4);
+    for (let i = 0; i <= 12; i++) {
+      const [px, py] = point(i / 12);
+      oval(px, py, 4, 4, i / 12 <= f ? gdirGold : paper);
+    }
+    const bend = ease(t, 0.3, 0.65) - ease(t, 0.65, 0.85) + ease(t, 3.65, 3.85) - ease(t, 3.85, 4.2);
+    oval(x, 236, 18 + (y - 85) / 7, 5, "#070516bc");
+    local(x, y + 41, () => gdirFighter(bend, 1, f > 0 && f < 1 ? 1 : 0), 0, 0.54);
+    return !f ? "도약 전" : f === 1 ? "착지" : on ? "포물선" : "직선 두 구간";
+  }
+];
 P.ease = [
   1.29,
   (t, on) => {
@@ -1541,3 +1569,27 @@ export function gdirWeight(t, on) {
 P.weight = [2.32, gdirWeight];
 P.silhouette = [3.2, gdirSilhouette];
 P.occlusion = [2.6, gdirOcclusion];
+P.parallax = [
+  3.6,
+  (t, on) => {
+    const distance = 300 * ease(t, 0.45, 4.4);
+    box(0, 0, 480, 300, shade(0, 230, "#63509e", "#ffbc85"));
+    oval(98, 73, 30, 30, "#ffe7ae");
+    for (let x = 384 - distance * (on ? 0.2 : 1) - 420; x < 720; x += 420) {
+      path([x - 236, 230, x - 105, 112, x - 76, 136, x, 54, x + 210, 230], "#635887");
+      path([x, 54, x + 210, 230, x + 52, 230], "#473f70");
+      path([x - 42, 99, x, 54, x + 54, 99, x + 9, 83, x - 4, 94, x - 16, 85], "#ffdfcb");
+    }
+    box(0, 216, 480, 84, "#34315d");
+    for (let x = 384 - distance - 420; x < 560; x += 420) {
+      box(x - 10, 160, 20, 104, gdirInk);
+      for (let i = 0; i < 3; i++) {
+        const w = 50 + i * 15, y = 12 + i * 46;
+        path([x - w, y + 102, x, y, x + w, y + 102], gdirInk);
+      }
+    }
+    box(0, 259, 480, 41, gdirInk);
+    for (let x = 0; x < 480; x += 4) box(x, 260 - 10 * Math.abs(Math.sin((x + distance) * 0.24)), 4, 12, gdirInk);
+    return "나무 " + Math.round(distance) + "px · 산 " + Math.round(distance * (on ? 0.2 : 1)) + "px";
+  }
+];
