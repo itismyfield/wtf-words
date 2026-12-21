@@ -9,6 +9,11 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2333404b'/%3E%3Crect x='3' y='7' width='4' height='2' fill='%23dba57f'/%3E%3Crect x='9' y='7' width='4' height='2' fill='%23c3d3df'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="modulepreload" href="assets/app.js">
+  <link rel="modulepreload" href="assets/viz.js">
+  <link rel="modulepreload" href="assets/illustrations.js">
+  <script>window.__manifestPromise = fetch("data/manifest.json", { cache: "no-cache" }); window.__manifestPromise.catch(() => {});</script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="assets/style.css">
@@ -24,8 +29,8 @@
         <a href="#/quiz" data-nav="quiz">퀴즈</a>
       </nav>
       <button type="button" class="nav-toggle" id="shortcutsToggle" data-act="shortcuts" aria-pressed="true">단축키</button>
-      <button type="button" class="anim-toggle" id="animToggle" aria-pressed="false" aria-label="애니메이션 일시정지" title="애니메이션 일시정지">
-        <span class="anim-toggle-icon" aria-hidden="true">Ⅱ</span>
+      <button type="button" class="anim-toggle" id="animToggle" aria-pressed="false" title="애니메이션 일시정지">
+        <span class="anim-toggle-icon" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><rect x="2" y="1.5" width="3" height="9" rx="0.6" fill="currentColor"/><rect x="7" y="1.5" width="3" height="9" rx="0.6" fill="currentColor"/></svg></span>
         <span class="anim-toggle-label">애니메이션 일시정지</span>
       </button>
     </div>
@@ -38,7 +43,7 @@
           <div class="hero-head">
             <div>
               <h1>WTF Words</h1>
-              <p class="lead">Words To Feed your AI. AI한테 "타격감 좀 살려 줘"라고 하면 대충 나와요. "히트스톱 5프레임"이라고 하면 딱 그게 나오고요. 그 한 단어를 모아 둔 곳이에요.</p>
+              <p class="lead"><span lang="en">Words To Feed your AI.</span> AI한테 "타격감 좀 살려 줘"라고 하면 대충 나와요. "히트스톱 5프레임"이라고 하면 딱 그게 나오고요. 그 한 단어를 모아 둔 곳이에요.</p>
             </div>
             <dl class="stats" id="stats"></dl>
           </div>

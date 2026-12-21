@@ -28,19 +28,22 @@ function impastoNoise(x, y, s) {
     e = impastoHash(xi + 1, yi + 1, s);
   return a + (b - a) * u + (d - a) * v + (a - b - d + e) * u * v;
 }
+const BAKE = 1.5,
+  BAKE_W = 480 * BAKE,
+  BAKE_H = 300 * BAKE;
 function impastoBake(x0, y0, w, h, fn) {
   const cv = document.createElement("canvas");
-  cv.width = w;
-  cv.height = h;
+  cv.width = w * BAKE;
+  cv.height = h * BAKE;
   const g = cv.getContext("2d");
-  const img = g.createImageData(w, h);
+  const img = g.createImageData(cv.width, cv.height);
   const d = img.data,
     out = [0, 0, 0, 0];
-  for (let j = 0; j < h; j++)
-    for (let i = 0; i < w; i++) {
+  for (let j = 0; j < cv.height; j++)
+    for (let i = 0; i < cv.width; i++) {
       out[3] = 255;
-      const idx = j * w + i;
-      fn(x0 + i + 0.5, y0 + j + 0.5, out, idx);
+      const idx = j * cv.width + i;
+      fn(x0 + (i + 0.5) / BAKE, y0 + (j + 0.5) / BAKE, out, idx);
       const k = idx * 4;
       d[k] = out[0];
       d[k + 1] = out[1];
@@ -176,11 +179,11 @@ function impastoScene() {
     paintWash(g, 236, 69, 54, 25, "#651a18fa");
     paintWash(g, 180, 111, 32, 23, "#fff4c5cc");
     paintWash(g, 303, 222, 56, 29, "#fb6a3380");
-  }, 1);
+  }, BAKE);
   const ctx = flat.getContext("2d"),
-    img = ctx.getImageData(0, 0, 480, 300),
+    img = ctx.getImageData(0, 0, BAKE_W, BAKE_H),
     d = img.data,
-    h = new Float32Array(480 * 300);
+    h = new Float32Array(BAKE_W * BAKE_H);
   for (let i = 0; i < 600; i++) {
     const x = 110 + rand() * 241,
       y = 48 + rand() * 211,
@@ -191,21 +194,21 @@ function impastoScene() {
       w = 4 + rand() * 8,
       phase = rand() * 6,
       shade = rand() * 40 - 20;
-    const mid = (Math.floor(y) * 480 + Math.floor(x)) * 4;
+    const mid = (Math.floor(y * BAKE) * BAKE_W + Math.floor(x * BAKE)) * 4;
     if (!d[mid + 3]) continue;
     const r = d[mid] + shade,
       g = d[mid + 1] + shade,
       b = d[mid + 2] + shade * 0.56;
-    const j0 = Math.max(0, Math.floor(y) - 29),
-      j1 = Math.min(300, Math.ceil(y) + 29),
-      k0 = Math.max(0, Math.floor(x) - 29),
-      k1 = Math.min(480, Math.ceil(x) + 29);
+    const j0 = Math.max(0, Math.floor((y - 29) * BAKE)),
+      j1 = Math.min(BAKE_H, Math.ceil((y + 29) * BAKE)),
+      k0 = Math.max(0, Math.floor((x - 29) * BAKE)),
+      k1 = Math.min(BAKE_W, Math.ceil((x + 29) * BAKE));
     for (let j = j0; j < j1; j++)
       for (let k = k0; k < k1; k++) {
-        const n = j * 480 + k;
+        const n = j * BAKE_W + k;
         if (!d[4 * n + 3]) continue;
-        const dx = k - x,
-          dy = j - y,
+        const dx = k / BAKE - x,
+          dy = j / BAKE - y,
           u = (ca * dx + sa * dy) / half;
         if (Math.abs(u) > 1) continue;
         const v = (-sa * dx + ca * dy + 3 * u * u) / (w * (1 - 0.22 * u * u)),
@@ -222,17 +225,17 @@ function impastoScene() {
   }
   ctx.putImageData(img, 0, 0);
   const relief = screentoneLayer((g) => {
-    for (let i = 480; i < h.length - 480; i++) {
+    for (let i = BAKE_W; i < h.length - BAKE_W; i++) {
       if (!d[4 * i + 3]) continue;
-      const dx = (h[i + 1] - h[i - 1]) * 0.5,
-        dy = (h[i + 480] - h[i - 480]) * 0.5,
+      const dx = ((h[i + 1] - h[i - 1]) * BAKE) / 2,
+        dy = ((h[i + BAKE_W] - h[i - BAKE_W]) * BAKE) / 2,
         norm = Math.sqrt(1 + dx * dx + dy * dy);
       const light = Math.max(0.43, (1 + 0.76 * dx + 0.91 * dy) / norm),
         glint = 148 * Math.max(0, (0.31 * dx + 0.37 * dy + 0.876) / norm) ** 36;
       for (let k = 0; k < 3; k++) d[4 * i + k] = d[4 * i + k] * light + glint * (1 - 0.13 * k);
     }
     g.putImageData(img, 0, 0);
-  }, 1);
+  }, BAKE);
   return { base, flat, relief };
 }
 P.impasto = [
@@ -449,8 +452,8 @@ function glazingScene() {
       g.stroke();
     }
   });
-  const grisVal = new Uint8ClampedArray(480 * 300),
-    grisMask = new Uint8Array(480 * 300);
+  const grisVal = new Uint8ClampedArray(BAKE_W * BAKE_H),
+    grisMask = new Uint8Array(BAKE_W * BAKE_H);
   const gris = impastoBake(0, 0, 480, 300, (x, y, o, idx) => {
     const v = (y - 42) / 230,
       u = (x - 238 + 15 * Math.sin(v * 4.6) * v + 13 * v) / (48 + 10 * v),
@@ -474,7 +477,7 @@ function glazingScene() {
   });
   const coat = (transparent, k) =>
     screentoneLayer((g) => {
-      const img = g.createImageData(480, 300),
+      const img = g.createImageData(BAKE_W, BAKE_H),
         d = img.data;
       for (let idx = 0; idx < grisMask.length; idx++) {
         if (!grisMask[idx]) continue;
@@ -496,7 +499,7 @@ function glazingScene() {
         d[i + 3] = 255;
       }
       g.putImageData(img, 0, 0);
-    }, 1);
+    }, BAKE);
   const glaze = [],
     opaque = [];
   return {
@@ -551,8 +554,8 @@ function drybrushScene() {
       g.fillRect(22, y + 2, 436, 73);
     }
   });
-  const heights = new Uint8Array(480 * 300),
-    d = new Uint8ClampedArray(480 * 300 * 4);
+  const heights = new Uint8Array(BAKE_W * BAKE_H),
+    d = new Uint8ClampedArray(BAKE_W * BAKE_H * 4);
   const bare = impastoBake(0, 0, 480, 300, (x, y, o, idx) => {
     const j = Math.floor((y - 39) / 76),
       v = y - 39 - j * 76,
@@ -600,14 +603,14 @@ function drybrushScene() {
   });
   const coat = (dry) =>
     screentoneLayer((ctx) => {
-      const tint = ctx.createImageData(480, 300),
+      const tint = ctx.createImageData(BAKE_W, BAKE_H),
         p = tint.data;
-      for (let py = 0; py < 300; py++)
-        for (let px = 0; px < 480; px++) {
-          const idx = py * 480 + px,
+      for (let py = 0; py < BAKE_H; py++)
+        for (let px = 0; px < BAKE_W; px++) {
+          const idx = py * BAKE_W + px,
             i = idx * 4;
           if (!d[i + 3]) continue;
-          const streak = impastoNoise(px / 17.5, py * 1.5, 2);
+          const streak = impastoNoise(px / BAKE / 17.5, (py / BAKE) * 1.5, 2);
           const amount = dry ? clamp((heights[idx] / 255 + 0.2 * streak - 0.61) * 6) : 0.88 + 0.08 * streak;
           p[i] = mix(d[i], 225 + 16 * streak, amount);
           p[i + 1] = mix(d[i + 1], 185 + 22 * streak, amount);
@@ -615,7 +618,7 @@ function drybrushScene() {
           p[i + 3] = 255;
         }
       ctx.putImageData(tint, 0, 0);
-    }, 1);
+    }, BAKE);
   let wet, dry;
   base.getContext("2d").drawImage(bare, 0, 0, 480, 300);
   return { base, layer: (on) => (on ? (dry ??= coat(true)) : (wet ??= coat(false))) };
