@@ -228,7 +228,7 @@ button { cursor: pointer; }
 .face-back .big { margin: 8px 0 0; font-size: 34px; }
 .face-back .more { margin: 0; padding: 0 30px 12px; font-size: 15px; font-weight: 600; color: var(--green-ink); }
 .face-back .more a { display: inline-flex; align-items: center; min-height: 32px; min-width: 24px; }
-.blank { display: inline-block; min-width: 2.5em; border-bottom: 2px solid currentColor; opacity: 0.6; }
+.blank { position: relative; display: inline-block; min-width: 2.5em; border-bottom: 2px solid currentColor; opacity: 0.6; }
 .actions { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; margin-top: 14px; }
 .actions .btn { min-height: 52px; font-size: 16px; }
 .actions .known { background: var(--green); border-color: var(--green); color: #fff; }
