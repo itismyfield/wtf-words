@@ -8,6 +8,7 @@ import * as viz from "./viz.js";
 
   const $ = (s, r) => (r || document).querySelector(s);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const termHtml = (text, lang = "en") => '<span lang="' + esc(lang) + '">' + esc(text) + "</span>";
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
 
@@ -200,7 +201,7 @@ import * as viz from "./viz.js";
   function cardHtml(t) {
     const f = fieldMeta(t.field);
     return '<a class="entry" href="#' + esc(t.id) + '">' +
-      '<div class="e-text"><h3 class="e-term">' + esc(t.term) + "</h3>" +
+      '<div class="e-text"><h3 class="e-term">' + termHtml(t.term) + "</h3>" +
       (t.ko ? '<p class="e-ko">' + esc(t.ko) + "</p>" : "") +
       '<p class="e-sum">' + esc(t.summary) + "</p>" +
       '<p class="e-meta">' + esc(f.ko) + ", " + esc(t.added) + " 추가</p></div>" +
@@ -363,7 +364,7 @@ import * as viz from "./viz.js";
     if (!t) { el.hidden = true; el.innerHTML = ""; return; }
     el.hidden = false;
     el.innerHTML = '<div class="feature-text"><p class="feature-k">최근 추가된 용어</p>' +
-      '<h2><a href="#' + esc(t.id) + '">' + esc(t.term) + "</a></h2>" + (t.ko ? '<p class="feature-ko">' + esc(t.ko) + "</p>" : "") +
+      '<h2><a href="#' + esc(t.id) + '">' + termHtml(t.term) + "</a></h2>" + (t.ko ? '<p class="feature-ko">' + esc(t.ko) + "</p>" : "") +
       '<p class="feature-sum">' + esc(t.summary) + '</p><p class="feature-cta"><a class="btn primary" href="#' + esc(t.id) + '">자세히 보기</a><a class="btn" href="#/cards">플래시카드</a><a class="btn" href="#/quiz">퀴즈</a></p></div>' +
       '<div class="feature-viz"></div>';
     viz.mount($(".feature-viz", el), t.anim, { controls: true });
@@ -401,7 +402,7 @@ import * as viz from "./viz.js";
       '<div class="term-band"><div class="term-band-in">' +
       '<a class="back" href="#/">← 용어집</a>' +
       '<p class="term-kicker">' + esc(f.ko) + "</p>" +
-      "<h1>" + esc(t.term) + "</h1>" +
+      "<h1>" + termHtml(t.term) + "</h1>" +
       (t.ko ? '<p class="term-ko">' + esc(t.ko) + "</p>" : "") +
       '<p class="term-sum">' + linked(t.summary, L2.summary) + "</p>" +
       '<div class="term-viz"><div class="term-viz-host"></div></div></div></div>' +
@@ -410,9 +411,9 @@ import * as viz from "./viz.js";
       '<section class="prompt"><div class="prompt-top"><h2 class="block-h">예시 프롬프트</h2><button type="button" class="copy" data-copy="' + esc(t.id) + '">복사</button></div>' +
       '<p class="prompt-text">' + esc(t.prompt) + "</p></section>" +
       (t.clips?.length ? '<section class="clips"><h2 class="block-h">작품 속 예시</h2>' + t.clips.map(clipFigure).join("") + "</section>" : "") +
-      (t.rel.length ? '<section class="related"><h2 class="block-h">관련 용어</h2><div class="chips">' + t.rel.map(([id, term]) => '<a class="chip" href="#' + esc(id) + '">' + esc(term) + "</a>").join("") + "</div></section>" : "") +
+      (t.rel.length ? '<section class="related"><h2 class="block-h">관련 용어</h2><div class="chips">' + t.rel.map(([id, term]) => '<a class="chip" href="#' + esc(id) + '">' + termHtml(term) + "</a>").join("") + "</div></section>" : "") +
       '<p class="meta">출처 ' + esc(t.source) + " · " + esc(t.added) + " 추가</p>" +
-      '<nav class="pager" aria-label="이전·다음 용어"><a href="#' + esc(prev[0]) + '"><small>← 이전</small><span>' + esc(prev[1]) + '</span></a><a class="next" href="#' + esc(next[0]) + '"><small>다음 →</small><span>' + esc(next[1]) + "</span></a></nav>" +
+      '<nav class="pager" aria-label="이전·다음 용어"><a href="#' + esc(prev[0]) + '"><small>← 이전</small>' + termHtml(prev[1]) + '</a><a class="next" href="#' + esc(next[0]) + '"><small>다음 →</small>' + termHtml(next[1]) + "</a></nav>" +
       "</article>";
     viz.mount($(".term-viz-host", termEl), t.anim, { controls: true });
     document.title = t.term + " · WTF Words";
@@ -484,12 +485,12 @@ import * as viz from "./viz.js";
       stage = '<div class="done"><h2>한 회차 완료</h2><p>지금까지 ‘알아요’ ' + knownN + "개 / 전체 " + M.total + '개</p><div class="cta"><button type="button" class="btn primary" data-act="restart">다시 섞어서 시작</button><a class="btn" href="#/quiz">퀴즈로 확인하기</a></div></div>';
     } else {
       const f = fieldMeta(t.field);
-      const termSide = '<p class="k">' + esc(f.ko) + '</p><p class="big">' + esc(t.term) + (t.ko ? "<small>" + esc(t.ko) + "</small>" : "") + "</p>";
+      const termSide = '<p class="k">' + esc(f.ko) + '</p><p class="big">' + termHtml(t.term) + (t.ko ? "<small>" + esc(t.ko) + "</small>" : "") + "</p>";
       const defSide = '<p class="k">' + esc(f.ko) + ' · 뜻</p><p class="def">' + mask(t.summary, t) + "</p>";
       const front = c.dir === "term" ? termSide + '<p class="hint">눌러서 뒤집기 · Space</p>' : defSide + '<p class="hint">어떤 용어일까요? 눌러서 뒤집기 · Space</p>';
       const backHead = c.dir === "term"
-        ? '<p class="k">' + esc(t.term) + (t.ko ? " · " + esc(t.ko) : "") + '</p><p class="def">' + esc(t.summary) + "</p>"
-        : '<p class="k">' + esc(f.ko) + '</p><p class="big back-term">' + esc(t.term) + (t.ko ? "<small>" + esc(t.ko) + "</small>" : "") + "</p>";
+        ? '<p class="k">' + termHtml(t.term) + (t.ko ? " · " + esc(t.ko) : "") + '</p><p class="def">' + esc(t.summary) + "</p>"
+        : '<p class="k">' + esc(f.ko) + '</p><p class="big back-term">' + termHtml(t.term) + (t.ko ? "<small>" + esc(t.ko) + "</small>" : "") + "</p>";
       const flipped = String(fc.flipped);
       stage =
         '<div class="flash"><div class="flash-card' + (fc.flipped ? " is-flipped" : "") + '">' +
@@ -607,7 +608,7 @@ import * as viz from "./viz.js";
       lack.forEach((id) => missTried.add(id));
       Promise.all(lack.map((id) => loadTerm(id).catch(() => null))).then(() => { if (state.view === "quiz" && !qz.running) renderQuiz(); });
     }
-    const misses = top.map(([id, n]) => nameOf(id) && '<li><a href="#' + esc(id) + '">' + esc(nameOf(id).term) + '</a><p class="kbd">' + n + "번 틀림</p></li>").filter(Boolean).join("");
+    const misses = top.map(([id, n]) => nameOf(id) && '<li><a href="#' + esc(id) + '">' + termHtml(nameOf(id).term) + '</a><p class="kbd">' + n + "번 틀림</p></li>").filter(Boolean).join("");
     return '<div class="study-bar"><div class="chips" id="quizChips"></div>' +
       '<div class="seg" role="group" aria-label="문제 종류">' +
       [["mix", "섞어서"], ["def", "뜻 보고"], ["demo", "그림 보고"]].map(([k, l]) => '<button type="button" data-kind="' + k + '" aria-pressed="' + (z.kind === k) + '">' + l + "</button>").join("") +
@@ -624,7 +625,7 @@ import * as viz from "./viz.js";
     else if (qz.i >= qz.qs.length) {
       const n = qz.qs.length, pct = Math.round(100 * qz.score / n);
       body = '<div class="done"><h2>' + qz.score + " / " + n + "</h2><p>" + (pct === 100 ? "전부 맞혔어요." : "틀린 용어는 아래에서 다시 볼 수 있어요.") + " 최고 점수 " + store.quiz.best + "%</p>" +
-        (qz.wrong.length ? '<ul class="review">' + qz.wrong.map((id) => '<li><a href="#' + esc(id) + '">' + esc(BYID.get(id).term) + "</a><p>" + esc(BYID.get(id).summary) + "</p></li>").join("") + "</ul>" : "") +
+        (qz.wrong.length ? '<ul class="review">' + qz.wrong.map((id) => '<li><a href="#' + esc(id) + '">' + termHtml(BYID.get(id).term) + "</a><p>" + esc(BYID.get(id).summary) + "</p></li>").join("") + "</ul>" : "") +
         '<div class="cta" style="margin-top:28px"><button type="button" class="btn primary" data-act="qstart">한 판 더 <kbd>Enter</kbd></button><button type="button" class="btn" data-act="qhome">설정으로</button></div></div>';
       announce("퀴즈 완료. " + n + "문제 중 " + qz.score + "개 맞혔어요. " + pct + "%, 최고 점수 " + store.quiz.best + "%");
     } else {
@@ -637,10 +638,10 @@ import * as viz from "./viz.js";
         const o = BYID.get(id);
         let c = "opt";
         if (done && id === q.id) c += " right"; else if (done && k === qz.picked) c += " wrong";
-        return '<button type="button" class="' + c + '" data-pick="' + k + '"' + (done ? " disabled" : "") + '><span class="num">' + (k + 1) + '</span><span><span class="nm">' + esc(o.term) + "</span>" + (o.ko ? ' <span class="ko">' + esc(o.ko) + "</span>" : "") + "</span></button>";
+        return '<button type="button" class="' + c + '" data-pick="' + k + '"' + (done ? " disabled" : "") + '><span class="num">' + (k + 1) + '</span><span><span class="nm">' + termHtml(o.term) + "</span>" + (o.ko ? ' <span class="ko">' + esc(o.ko) + "</span>" : "") + "</span></button>";
       }).join("");
       const ok = done && q.opts[qz.picked] === q.id;
-      const fb = done ? '<div class="feedback"><p>' + (ok ? "<strong>맞았어요.</strong> " : "<strong>틀렸어요.</strong> 정답은 " + esc(t.term) + ". ") + esc(t.summary) + '</p><button type="button" class="btn primary" data-act="qnext">' + (qz.i + 1 < qz.qs.length ? "다음" : "결과 보기") + " <kbd>Enter</kbd></button></div>" : "";
+      const fb = done ? '<div class="feedback"><p>' + (ok ? "<strong>맞았어요.</strong> " : "<strong>틀렸어요.</strong> 정답은 " + termHtml(t.term) + ". ") + esc(t.summary) + '</p><button type="button" class="btn primary" data-act="qnext">' + (qz.i + 1 < qz.qs.length ? "다음" : "결과 보기") + " <kbd>Enter</kbd></button></div>" : "";
       body = '<div class="progress"><span>' + (qz.i + 1) + " / " + qz.qs.length + '</span><span class="bar" role="progressbar" aria-label="퀴즈 진행률" aria-valuemin="0" aria-valuemax="' + qz.qs.length + '" aria-valuenow="' + qz.i + '"><i style="width:' + Math.round(100 * qz.i / qz.qs.length) + '%"></i></span><span>점수 ' + qz.score + "</span></div>" +
         '<div class="quiz-q">' + ask + "</div>" + '<div class="opts">' + opts + "</div>" + fb;
     }
