@@ -663,6 +663,22 @@ import * as viz from "./viz.js";
   }
 
   const views = { list: $("#view-list"), term: termEl, cards: cardsEl, quiz: quizEl };
+  const STICKY_CLEARANCE = 12;
+  const topEl = $(".top"), toolbarEl = $(".toolbar");
+  function syncStickyOffset() {
+    let h = 0;
+    if (topEl) h += topEl.getBoundingClientRect().height;
+    if (toolbarEl && !views.list.hidden) h += toolbarEl.getBoundingClientRect().height;
+    document.documentElement.style.setProperty("--sticky-offset", Math.ceil(h) + STICKY_CLEARANCE + "px");
+  }
+  syncStickyOffset();
+  if (typeof ResizeObserver === "function") {
+    const stickyObserver = new ResizeObserver(syncStickyOffset);
+    if (topEl) stickyObserver.observe(topEl);
+    if (toolbarEl) stickyObserver.observe(toolbarEl);
+  } else {
+    window.addEventListener("resize", syncStickyOffset);
+  }
   history.scrollRestoration = "manual";
   let routeSeq = 0, listReady = false, recentLoaded = false;
   function loadRecent() {
@@ -702,6 +718,7 @@ import * as viz from "./viz.js";
     if (state.view === "list" && name !== "list") state.listY = window.scrollY;
     ["term", "cards", "quiz"].forEach((v) => { if (v !== name) { viz.unmountAll(views[v]); views[v].innerHTML = ""; } });
     Object.keys(views).forEach((v) => { views[v].hidden = v !== name; });
+    syncStickyOffset();
     document.querySelectorAll("[data-nav]").forEach((a) => {
       if (a.dataset.nav === (name === "term" ? "list" : name)) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
