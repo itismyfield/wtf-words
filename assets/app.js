@@ -40,9 +40,9 @@ import * as viz from "./viz.js";
     el.focus(opts || { preventScroll: false });
     return document.activeElement === el;
   }
-  function focusViewHeading(viewEl) {
+  function focusViewHeading(viewEl, preventScroll = false) {
     const h1 = viewEl && $("h1", viewEl);
-    if (h1) focusEl(h1, { preventScroll: false });
+    if (h1) focusEl(h1, { preventScroll });
   }
   function focusSelectorOf(el, root) {
     if (!el || !root || !root.contains(el)) return null;
@@ -709,7 +709,7 @@ import * as viz from "./viz.js";
     if (name === "list") {
       document.title = "WTF Words";
       if (was && was !== "list") window.scrollTo(0, state.listY);
-      if (!isInitial) focusViewHeading(views[name]);
+      if (!isInitial) focusViewHeading(views[name], true);
       if (!initList()) update();
     } else {
       if (name === "term") renderTerm(rec);
