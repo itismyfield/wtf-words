@@ -1,0 +1,27 @@
+{
+ "id": "punch-in",
+ "term": "Punch in",
+ "ko": "순간 확대",
+ "field": "game-direction",
+ "summary": "강조할 순간에 화면 일부를 빠르게 확대해 시선을 모아요.",
+ "without": "주먹이 닿을 때도 화면에 숲이 넓게 잡혀서 두 캐릭터가 작아 보여요.",
+ "with": "주먹이 닿는 순간 두 캐릭터가 크게 보였다가 곧 원래 크기로 돌아와요.",
+ "prompt": "마지막 타격에 Punch in을 넣어 주먹이 닿는 지점을 중심으로 1.5배 확대하고 체력 바 크기는 고정해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-22",
+ "related": [
+  "hitstop"
+ ],
+ "anim": {
+  "preset": "punchin",
+  "params": {},
+  "without": {
+   "caption": "주먹이 닿아도 화면 배율이 그대로다",
+   "scale": 1
+  },
+  "with": {
+   "caption": "타격 순간 두 캐릭터를 1.5배로 확대한다",
+   "scale": 1.5
+  }
+ }
+}

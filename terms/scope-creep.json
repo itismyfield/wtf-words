@@ -1,0 +1,25 @@
+{
+ "id": "scope-creep",
+ "term": "Scope creep",
+ "ko": "작업 범위 확대",
+ "field": "misc",
+ "summary": "일정이나 인력은 그대로인데 처음 계획에 없던 일이 하나둘 늘어나는 거예요.",
+ "without": "금요일까지 글쓰기만 만들기로 했는데 회의가 끝나니 댓글과 답글도 만들어야 해요.",
+ "with": "금요일엔 글쓰기만 내고 댓글과 답글은 다음 주에 따로 일정을 잡아요.",
+ "prompt": "회의록에서 Scope creep을 찾아 금요일 출시 목록과 새로 들어온 요청을 구분해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-22",
+ "related": [
+  "yagni"
+ ],
+ "anim": {
+  "preset": "scope",
+  "params": {},
+  "without": {
+   "caption": "금요일까지 만들 기능이 세 개로 늘어난다"
+  },
+  "with": {
+   "caption": "새 요청은 다음 주로 미루고 글쓰기만 낸다"
+  }
+ }
+}
