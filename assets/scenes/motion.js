@@ -715,7 +715,7 @@ function gdirGlade() {
   rect(0, 0, 304, 214, vignette);
   return tile;
 }
-function gdirStrike(advance, retreat, flight, sparks, size, dx = 0, dy = 0) {
+function gdirStrike(advance, retreat, flight, sparks, size, dx = 0, dy = 0, zoom = 1) {
   if (!gdirPixels) {
     gdirPixels = document.createElement("canvas");
     gdirPixels.width = 240;
@@ -804,7 +804,7 @@ function gdirStrike(advance, retreat, flight, sparks, size, dx = 0, dy = 0) {
   }
   g.restore();
   c.imageSmoothingEnabled = false;
-  c.drawImage(gdirPixels, 0, 0, 480, 300);
+  local(240, 150, () => c.drawImage(gdirPixels, -240, -150, 480, 300), 0, zoom);
   box(12, 10, 92, 30, "#283028dc", 5);
   local(29, 25, () => {
     c.imageSmoothingEnabled = false;
@@ -1591,5 +1591,15 @@ P.parallax = [
     box(0, 259, 480, 41, gdirInk);
     for (let x = 0; x < 480; x += 4) box(x, 260 - 10 * Math.abs(Math.sin((x + distance) * 0.24)), 4, 12, gdirInk);
     return "나무 " + Math.round(distance) + "px · 산 " + Math.round(distance * (on ? 0.2 : 1)) + "px";
+  }
+];
+
+P.punchin = [
+  2.34,
+  (t, on, p) => {
+    const age = t - 2.24;
+    const zoom = 1 + (p.scale - 1) * ease(age, -0.06, 0.04) * (1 - ease(age, 0.15, 0.65));
+    gdirStrike(ease(age, -0.55, 0), ease(age, 0, 1), ease(age, 0, 0.78) * (1 - ease(age, 0.9, 1.78)), age * 3, 1.1, 0, 0, zoom);
+    return "화면 배율 " + Math.round(zoom * 100) + "%";
   }
 ];

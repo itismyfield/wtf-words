@@ -582,3 +582,19 @@ P.undo = [
     return restored ? "메모 복원" : deleted ? "메모 삭제" : "메모 목록";
   }
 ];
+
+P.password = [
+  3,
+  (t, on) => {
+    feWorkspace("로그인");
+    const shown = on && t >= 2 && t < 4;
+    text("비밀번호", 90, 126, 18, feInk);
+    box(48, 145, 384, 52, feRule, 10);
+    box(50, 147, 380, 48, "#fff", 9);
+    text(shown ? "Mori202G" : "• • • • • • • •", 132, 171, 22, feInk);
+    if (on) text(shown ? "숨기기" : "보기", 384, 171, 18, feIris);
+    feButton("로그인", 240);
+    if (on) feApproach(t, t < 3.5 ? 2 : 4, 396, 182);
+    return shown ? "마지막 글자 G" : "비밀번호 가림";
+  }
+];
