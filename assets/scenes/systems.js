@@ -605,3 +605,27 @@ P.redaction = [
     return t < 3.74 ? "기록 중" : "기록 완료";
   }
 ];
+
+P.exponential = [
+  4,
+  (t, on) => {
+    beBoard();
+    const times = on ? [0, 1, 3, 7] : [0, 1, 2, 3];
+    const elapsed = clamp((t - 0.3) / 3.5) * 7;
+    beRecord(240, 54, 200, "상품 조회 실패", beAmber);
+    box(44, 158, 392, 2, muted);
+    box(44, 158, elapsed * 56, 2, beBlue);
+    times.forEach((s, i) => {
+      if (s > elapsed) return;
+      const x = 44 + s * 56;
+      box(x - 4, 144, 8, 30, beAmber);
+      text(s + "초", x, 197, 17, beWhite);
+      if (i) {
+        const gap = s - times[i - 1];
+        text(gap + "초", x - gap * 28, 122, 17, beBlue);
+      }
+    });
+    text("첫 요청부터 지난 시간", 240, 248, 18, beWhite);
+    return "재시도 " + times.filter(s => s && s <= elapsed).length + "회";
+  }
+];

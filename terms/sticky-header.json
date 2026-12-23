@@ -1,0 +1,25 @@
+{
+ "id": "sticky-header",
+ "term": "Sticky header",
+ "ko": "고정 헤더",
+ "field": "frontend-ux",
+ "summary": "목록을 내려도 제목 줄이 화면 위쪽에 붙어 있어요.",
+ "without": "재고표를 읽다가 32가 입고량인지 출고량인지 보려면 맨 위로 돌아가야 해요.",
+ "prompt": "재고표에 Sticky header를 적용해서 스크롤해도 열 제목이 표 상단에 남게 해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-23",
+ "related": [
+  "list-virtualization"
+ ],
+ "anim": {
+  "preset": "sticky",
+  "params": {},
+  "without": {
+   "caption": "표를 내리면 열 제목도 함께 사라진다"
+  },
+  "with": {
+   "caption": "열 제목은 남고 품목만 위로 올라간다"
+  }
+ },
+ "with": "표를 내리는 동안에도 32 바로 위에 출고라고 적힌 열 제목이 보여요."
+}
