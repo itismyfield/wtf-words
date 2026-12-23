@@ -1,0 +1,25 @@
+{
+ "id": "exponential-backoff",
+ "term": "Exponential backoff",
+ "ko": "지수 백오프",
+ "field": "backend",
+ "summary": "요청이 연달아 실패하면 다음 시도까지 기다리는 시간을 일정한 배수로 늘려요.",
+ "without": "서버가 응답하지 않아도 앱이 1초마다 다시 요청해요.",
+ "prompt": "상품 조회가 실패하면 Exponential backoff로 1초, 2초, 4초 뒤에 차례로 재시도해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-23",
+ "related": [
+  "backpressure"
+ ],
+ "anim": {
+  "preset": "exponential",
+  "params": {},
+  "without": {
+   "caption": "실패할 때마다 1초 뒤에 다시 요청한다"
+  },
+  "with": {
+   "caption": "대기 시간이 1초에서 2초로 늘고 다음엔 4초가 된다"
+  }
+ },
+ "with": "첫 실패 뒤엔 1초를 기다리고 또 실패하면 2초, 그다음엔 4초를 기다려요."
+}

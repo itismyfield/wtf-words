@@ -1,0 +1,25 @@
+{
+ "id": "anchoring-bias",
+ "term": "Anchoring bias",
+ "ko": "기준점 효과",
+ "field": "misc",
+ "summary": "처음 들은 숫자에 끌려서 내 추정치도 그 근처로 쏠리는 경향이에요.",
+ "without": "팀장이 열흘이면 되겠냐고 묻자 다들 9일에서 11일 사이로 답해요.",
+ "prompt": "Anchoring bias를 줄이도록 각자 예상 기간을 적은 뒤 동시에 공개하는 순서로 회의를 진행해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-23",
+ "related": [
+  "premortem"
+ ],
+ "anim": {
+  "preset": "anchoring",
+  "params": {},
+  "without": {
+   "caption": "팀장이 열흘을 제시하자 답이 그 근처로 몰린다"
+  },
+  "with": {
+   "caption": "각자 먼저 적은 일수를 한꺼번에 공개한다"
+  }
+ },
+ "with": "각자 예상 기간을 적고 한꺼번에 공개하니 5일부터 15일까지 차이가 나요."
+}

@@ -598,3 +598,25 @@ P.password = [
     return shown ? "마지막 글자 G" : "비밀번호 가림";
   }
 ];
+
+P.sticky = [
+  3.5,
+  (t, on) => {
+    feWorkspace("재고표");
+    const offset = 126 * clamp((t - 1) / 2);
+    c.save();
+    c.beginPath();
+    c.rect(46, 106, 388, 168);
+    c.clip();
+    ["연필", "지우개", "공책", "가위", "풀", "자", "색종이"].forEach((name, i) => {
+      const y = 169 + 42 * i - offset;
+      if (i % 2) box(46, y - 21, 388, 42, "#f3f4ff");
+      [name, 14 + i, 26 + 2 * i].forEach((v, j) => text(String(v), 110 + j * 130, y, 19, feInk));
+    });
+    const top = on ? 106 : 106 - offset;
+    box(46, top, 388, 42, feIris);
+    ["품목", "입고", "출고"].forEach((v, i) => text(v, 110 + i * 130, top + 21, 18, "#fff"));
+    c.restore();
+    return offset < 42 ? "재고표" : on ? "열 제목 고정" : "열 제목이 화면 밖으로";
+  }
+];
