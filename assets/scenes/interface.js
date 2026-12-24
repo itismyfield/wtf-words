@@ -620,3 +620,22 @@ P.sticky = [
     return offset < 42 ? "재고표" : on ? "열 제목 고정" : "열 제목이 화면 밖으로";
   }
 ];
+
+P.autocomplete = [
+  2.4,
+  (t, on) => {
+    feWorkspace("도서 검색");
+    const prefix = t < 0.6 ? "" : t < 1.2 ? "어" : "어린";
+    const selected = on && t >= 3.4;
+    const query = selected ? "어린 왕자" : prefix;
+    box(57, 113, 366, 48, feIris, 8);
+    box(59, 115, 362, 44, "#fff", 6);
+    text(query + (selected ? "" : "│"), 240, 137, 20, feInk);
+    if (on && prefix === "어린" && !selected) {
+      box(57, 166, 366, 46, t >= 2.8 ? feIris : "#eceeff", 6);
+      text("어린 왕자", 240, 189, 19, t >= 2.8 ? "#fff" : feInk);
+      text("어린이 사전", 240, 235, 19, feInk);
+    }
+    return selected ? "제목 입력 완료" : on && prefix === "어린" ? "후보 2개" : "제목 입력 중";
+  }
+];

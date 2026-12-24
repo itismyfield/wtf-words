@@ -485,3 +485,20 @@ P.cooldown = [
     return waiting ? "재사용 대기 중" : "보호막 사용 가능";
   }
 ];
+
+P.bufftimer = [
+  2.5,
+  (t, on) => {
+    field(false, true);
+    foe(362, 189, t, 1, 3.6);
+    portraits(2, 95, 261, [2]);
+    [[0, 162, 144], [2, 68, 211], [1, 246, 201]].forEach(([id, x, y], i) => {
+      unit(id, x, y, t, 2);
+      const left = Math.ceil(3 + i - t);
+      if (left <= 0) return;
+      box(x - 45, y - 128, 90, 30, ink, 6);
+      text(on ? "공격↑ " + left + "초" : "공격↑", x, y - 113, 16, gold);
+    });
+    return t >= 3 ? "공격력 증가 종료 · " + Math.min(3, Math.floor(t) - 2) + "명" : "공격력 증가 · 3명";
+  }
+];

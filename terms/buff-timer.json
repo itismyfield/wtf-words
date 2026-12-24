@@ -1,0 +1,25 @@
+{
+ "id": "buff-timer",
+ "term": "Buff timer",
+ "ko": "버프 타이머",
+ "field": "game-ux",
+ "summary": "이로운 효과가 끝날 때까지 남은 시간을 보여 줘요.",
+ "without": "세 명 다 공격력 증가 표시가 떠서 누구의 효과가 먼저 끝날지 몰라요.",
+ "with": "효과가 1초 남은 파티원부터 다시 강화해요.",
+ "prompt": "세 파티원 머리 위에 Buff timer를 달아서 공격력 증가 효과가 몇 초 남았는지 표시해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-24",
+ "related": [
+  "cooldown-timer"
+ ],
+ "anim": {
+  "preset": "bufftimer",
+  "params": {},
+  "without": {
+   "caption": "공격력이 오른 파티원만 표시한다"
+  },
+  "with": {
+   "caption": "파티원마다 남은 시간을 초로 표시한다"
+  }
+ }
+}

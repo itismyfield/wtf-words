@@ -1,0 +1,23 @@
+{
+ "id": "survivorship-bias",
+ "term": "Survivorship bias",
+ "ko": "생존자 편향",
+ "field": "misc",
+ "summary": "끝까지 남은 사례만 보고 전체가 그렇다고 판단하는 오류예요.",
+ "without": "튜토리얼을 끝낸 30명이 쉽다고 해서 난이도가 적당하다고 봐요.",
+ "with": "중간에 그만둔 70명이 어느 단계에서 막혔는지도 살펴봐요.",
+ "prompt": "Survivorship bias를 피할 수 있게 튜토리얼을 끝낸 사람과 중간에 나간 사람의 단계별 소요 시간을 비교해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-24",
+ "related": [],
+ "anim": {
+  "preset": "survivorship",
+  "params": {},
+  "without": {
+   "caption": "끝낸 사람의 의견만 듣는다"
+  },
+  "with": {
+   "caption": "중간에 나간 사람에게도 묻는다"
+  }
+ }
+}

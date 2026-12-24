@@ -1,0 +1,25 @@
+{
+ "id": "autocomplete",
+ "term": "Autocomplete",
+ "ko": "자동 완성",
+ "field": "frontend-ux",
+ "summary": "몇 글자만 치면 나머지를 채울 후보가 떠요.",
+ "without": "책을 찾으려면 검색창에 ‘어린 왕자’를 끝까지 쳐야 해요.",
+ "with": "‘어린’까지만 치고 목록에서 ‘어린 왕자’를 고르면 제목이 다 채워져요.",
+ "prompt": "도서 검색창에 Autocomplete를 넣어서 두 글자부터 제목 후보를 보여 주고 선택한 제목으로 입력칸을 채우게 해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-24",
+ "related": [
+  "debounce"
+ ],
+ "anim": {
+  "preset": "autocomplete",
+  "params": {},
+  "without": {
+   "caption": "입력한 두 글자만 남는다"
+  },
+  "with": {
+   "caption": "후보를 고르면 제목이 완성된다"
+  }
+ }
+}
