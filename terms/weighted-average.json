@@ -1,0 +1,21 @@
+{
+ "id": "weighted-average",
+ "term": "Weighted average",
+ "ko": "가중 평균",
+ "field": "misc",
+ "summary": "값마다 가중치를 곱해 더한 뒤 가중치의 합으로 나눠요.",
+ "without": "10명인 반의 평균은 90점이고 90명인 반은 50점이에요. 두 반의 평균을 더해 2로 나누면 70점이에요.",
+ "prompt": "각 반의 학생 수를 가중치로 써서 반별 평균 점수의 Weighted average를 계산해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-25",
+ "with": "반마다 평균에 학생 수를 곱해 더하고 전체 100명으로 나누면 54점이에요.",
+ "anim": {
+  "preset": "weighted",
+  "without": {
+   "caption": "두 반의 평균에 같은 비중을 줘서 70점이 나온다"
+  },
+  "with": {
+   "caption": "학생 수를 반영하면 전체 평균은 54점이다"
+  }
+ }
+}

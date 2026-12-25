@@ -1603,3 +1603,23 @@ P.punchin = [
     return "화면 배율 " + Math.round(zoom * 100) + "%";
   }
 ];
+P.afterimage = [
+  2.5,
+  (t, on) => {
+    gdirField();
+    const dash = clamp((t - 1.8) / 0.9);
+    const draw = f => gdirWalker(65 + 350 * f, 205, 2.5, 1, Math.sin(f * tau * 3));
+    if (on) {
+      c.save();
+      for (let i = 3; i > 0; i--) {
+        const f = (Math.floor(dash * 6) - i) / 6;
+        if (f < 0) continue;
+        c.globalAlpha = (0.85 - i * 0.19) * (1 - ease(t, 2.7, 3.5 - i * 0.15));
+        draw(f);
+      }
+      c.restore();
+    }
+    draw(dash);
+    return t < 1.8 ? "대기" : t < 2.7 ? "돌진 중" : "도착";
+  }
+];

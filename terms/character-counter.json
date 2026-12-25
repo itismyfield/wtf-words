@@ -1,0 +1,21 @@
+{
+ "id": "character-counter",
+ "term": "Character counter",
+ "ko": "글자 수 표시",
+ "field": "frontend-ux",
+ "summary": "글을 쓸 때마다 몇 글자를 더 쓸 수 있는지 보여 줘요.",
+ "without": "한 줄 소개에 최대 10자라고만 적혀 있어요. 몇 글자 더 쓸 수 있는지 직접 세야 해요.",
+ "prompt": "한 줄 소개 입력칸에 Character counter를 넣고 공백을 포함해 10자까지 몇 글자가 남았는지 표시해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-25",
+ "with": "소개를 여덟 글자 쓰면 입력칸 아래에 ‘2자 남음’이 떠요.",
+ "anim": {
+  "preset": "counter",
+  "without": {
+   "caption": "최대 글자 수만 보인다"
+  },
+  "with": {
+   "caption": "여덟 글자를 쓰면 2자가 남았다고 알려 준다"
+  }
+ }
+}
