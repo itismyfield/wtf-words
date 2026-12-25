@@ -639,3 +639,16 @@ P.autocomplete = [
     return selected ? "제목 입력 완료" : on && prefix === "어린" ? "후보 2개" : "제목 입력 중";
   }
 ];
+P.counter = [
+  3.6,
+  (t, on) => {
+    feWorkspace("한 줄 소개");
+    const value = "책을 좋아해요!".slice(0, Math.floor(8 * clamp((t - 0.3) / 2.8)));
+    text("공백 포함 최대 10자", 150, 127, 17, feInk);
+    box(57, 145, 366, 56, feIris, 8);
+    box(59, 147, 362, 52, "#fff", 6);
+    text(value + "│", 240, 173, 21, feInk);
+    if (on) text(10 - value.length + "자 남음", 372, 226, 19, feIris);
+    return t < 3.1 ? "소개 입력 중" : on ? "2자 남음" : "제한 10자";
+  }
+];

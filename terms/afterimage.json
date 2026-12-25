@@ -1,0 +1,21 @@
+{
+ "id": "afterimage",
+ "term": "Afterimage",
+ "ko": "잔상",
+ "field": "game-direction",
+ "summary": "캐릭터가 지나간 자리에 이전 모습을 잠깐 남겼다가 지워요.",
+ "without": "기사가 돌진할 때 지금 위치에만 기사가 보여요.",
+ "prompt": "기사의 돌진에 Afterimage를 넣어서 이전 모습 세 개가 뒤에 남았다가 차례로 사라지게 해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-25",
+ "with": "기사 뒤에 반투명한 모습이 세 개 남아요. 먼저 생긴 잔상부터 흐려져요.",
+ "anim": {
+  "preset": "afterimage",
+  "without": {
+   "caption": "돌진하는 기사 한 명만 보인다"
+  },
+  "with": {
+   "caption": "뒤에 남은 기사 모습이 차례로 사라진다"
+  }
+ }
+}
