@@ -51,10 +51,9 @@ button { cursor: pointer; }
 .nav a { padding: 8px 12px; border-radius: 6px; font-size: 15px; font-weight: 500; color: var(--lime-muted); }
 .nav a:hover { color: #fff; }
 .nav a[aria-current="page"] { color: var(--green-deep); background: var(--lime); }
-.nav-toggle { padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(195, 211, 223, 0.35); background: transparent; font-size: 13px; font-weight: 600; color: var(--lime-muted); white-space: nowrap; flex-shrink: 0; }
+.nav-toggle { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border-control-on-dark); background: transparent; font-size: 13px; font-weight: 600; color: var(--lime); white-space: nowrap; flex-shrink: 0; }
 .nav-toggle:hover { color: #fff; border-color: var(--lime); }
-.nav-toggle[aria-pressed="true"] { color: #fff; background: rgba(195, 211, 223, 0.16); border-color: var(--border-control-on-dark); }
-.nav-toggle[aria-pressed="false"] { opacity: 0.75; }
+.nav-toggle[aria-pressed="true"] { color: #fff; background: rgba(195, 211, 223, 0.16); }
 :root[data-shortcuts="off"] .search .kbd, :root[data-shortcuts="off"] .btn kbd { display: none; }
 .anim-toggle { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--border-control-on-dark); border-radius: 6px; background: transparent; color: var(--lime); font-size: 14px; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
 .anim-toggle:hover { color: #fff; border-color: var(--lime); }
