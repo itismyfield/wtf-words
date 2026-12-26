@@ -502,3 +502,23 @@ P.bufftimer = [
     return t >= 3 ? "공격력 증가 종료 · " + Math.min(3, Math.floor(t) - 2) + "명" : "공격력 증가 · 3명";
   }
 ];
+P.itemCompare = [
+  2.6,
+  (t, on) => {
+    field();
+    const compare = on && t >= 1;
+    portraits(t >= 1 ? 1 : 0, 166, 258);
+    for (let i = compare ? 0 : 1; i < 2; i++) {
+      const x = compare ? 132 + i * 216 : 240, color = i ? gold : cream;
+      box(x - 98, 20, 196, 168, ink, 9);
+      box(x - 95, 23, 190, 162, color, 7);
+      box(x - 92, 26, 184, 156, "#3e315a", 6);
+      label(i ? "전리품 · 강철검" : "장착 중 · 철검", x, 49, color);
+      local(x, 102, () => stamp(blade, -3, -11), 0.7, 3);
+      label(i ? "공격력 32" : "공격력 24", x - (compare && i ? 21 : 0), 156);
+      if (compare && i) label("+8", x + 55, 156, mint);
+    }
+    if (t >= 1) tap(240, 258, t - 1);
+    return t < 1 ? "전리품 확인" : "검사 선택";
+  }
+];

@@ -1623,3 +1623,22 @@ P.afterimage = [
     return t < 1.8 ? "대기" : t < 2.7 ? "돌진 중" : "도착";
   }
 ];
+P.lookAhead = [
+  2.4,
+  (t, on) => {
+    const lead = on * 96 * ease(t, 0.3, 1.4);
+    const x = 240 - lead, distance = 516 - t * 100;
+    local(-lead / 2, 0, gdirField);
+    for (let i = 0; i < 3; i++) {
+      const tip = x + distance + i * 18;
+      path([tip - 11, 208, tip, 168, tip + 11, 208], gdirInk);
+      path([tip - 7, 205, tip, 178, tip + 7, 205], "#ff674b");
+    }
+    for (let u = -(t * 100 + lead) % 64; u < 480; u += 64) {
+      box(u, 208, 62, 6, "#754038");
+      box(u, 208, 62, 2, "#ffc966");
+    }
+    gdirWalker(x, 208 - 78 * Math.sin(Math.PI * clamp((t - 4.35) / 1.65)), 2, 1, Math.sin(t * tau * 2));
+    return "앞쪽 시야 " + Math.round((480 - x) / 4.8) + "%";
+  }
+];

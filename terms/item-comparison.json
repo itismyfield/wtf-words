@@ -1,0 +1,21 @@
+{
+ "id": "item-comparison",
+ "term": "Item comparison",
+ "ko": "장비 비교",
+ "field": "game-ux",
+ "summary": "주운 장비와 지금 쓰는 장비의 능력치를 나란히 보여 줘요.",
+ "without": "강철검의 공격력은 32예요. 검사가 쓰는 철검의 공격력은 장비창을 열어 봐야 알아요.",
+ "with": "철검 24와 강철검 32가 나란히 떠요. 검을 바꾸면 공격력이 8 오른다는 걸 바로 알 수 있어요.",
+ "prompt": "세 명 중 검사를 선택하면 전리품 창에 Item comparison을 띄워서 두 검의 공격력과 차이를 표시해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-26",
+ "anim": {
+  "preset": "itemCompare",
+  "without": {
+   "caption": "주운 검의 공격력만 보인다"
+  },
+  "with": {
+   "caption": "두 검의 공격력과 차이가 보인다"
+  }
+ }
+}

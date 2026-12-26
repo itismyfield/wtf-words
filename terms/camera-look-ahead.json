@@ -1,0 +1,21 @@
+{
+ "id": "camera-look-ahead",
+ "term": "Camera look-ahead",
+ "ko": "진행 방향 미리 보기",
+ "field": "game-direction",
+ "summary": "캐릭터가 달리는 쪽으로 카메라를 조금 앞세워 앞길을 더 보여 줘요.",
+ "without": "기사가 화면 한가운데서 달려요. 앞에 놓인 가시가 아직 화면 밖에 있어요.",
+ "with": "기사가 화면 왼쪽으로 옮겨가요. 같은 지점에서 벌써 가시가 보여 점프할 때를 가늠할 수 있어요.",
+ "prompt": "횡스크롤 구간에 Camera look-ahead를 적용해서 기사가 달리는 쪽으로 카메라를 화면 너비의 20%만큼 이동해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-26",
+ "anim": {
+  "preset": "lookAhead",
+  "without": {
+   "caption": "가시가 아직 화면 밖에 있다"
+  },
+  "with": {
+   "caption": "같은 위치에서 가시가 보인다"
+  }
+ }
+}

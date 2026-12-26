@@ -629,3 +629,26 @@ P.exponential = [
     return "재시도 " + times.filter(s => s && s <= elapsed).length + "회";
   }
 ];
+P.roundRobin = [
+  4.6,
+  (t, on) => {
+    beBoard();
+    const progress = Math.min(6, t / 0.7), count = Math.floor(progress);
+    const server = n => on ? n % 3 : 0;
+    text("요청 순서", 84, 38, 19, beWhite);
+    for (let n = 0; n < 6; n++) {
+      text(n < count ? "ABC"[server(n)] : "·", 165 + n * 49, 38, 22, beAmber);
+    }
+    for (let i = 0; i < 3; i++) {
+      const y = 93 + i * 55, active = count < 6 && server(count) === i;
+      const color = active ? beAmber : beBlue;
+      beRecord(98, y, 132, "서버 " + "ABC"[i], color);
+      beFlow(245, 174, y, active ? progress - count : -1, color);
+      for (let n = 0, k = 0; n < count; n++) {
+        if (server(n) === i) box(260 + k++ * 30, y - 13, 23, 26, beAmber, 3);
+      }
+    }
+    beResult("전달 완료  " + count + " / 6", beWhite);
+    return count === 6 ? "전달 완료" : "요청 " + (count + 1);
+  }
+];
