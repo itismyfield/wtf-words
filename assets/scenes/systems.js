@@ -652,3 +652,25 @@ P.roundRobin = [
     return count === 6 ? "전달 완료" : "요청 " + (count + 1);
   }
 ];
+P.batching = [
+  3.6,
+  (t, on) => {
+    const progress = Math.min(3, t - 0.2);
+    const sent = Math.max(0, Math.floor(progress));
+    text("주문 서버", 90, 35, 19, beWhite);
+    text("데이터베이스", 382, 35, 19, beWhite);
+    for (let i = 0; i < 3; i++) {
+      const y = 86 + 53 * i;
+      const done = on ? sent === 3 : sent > i;
+      beRecord(90, y, 118, "주문 " + (i + 1), beBlue);
+      if (!on || i === 1) beFlow(158, 311, y, progress - (on ? 2 : i), beAmber);
+      if (done) beRecord(382, y, 118, "주문 " + (i + 1), beAmber);
+    }
+    if (on) {
+      path([151, 66, 158, 66, 158, 212, 151, 212], beAmber, 2);
+      text("주문 3건", 235, 113, 18, beAmber);
+    }
+    beResult("INSERT " + (on ? Math.floor(sent / 3) : sent) + "회", beWhite);
+    return sent === 3 ? "저장 완료" : on && sent < 2 ? "주문 묶는 중" : "저장 중";
+  }
+];

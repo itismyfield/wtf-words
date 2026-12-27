@@ -1,0 +1,21 @@
+{
+ "id": "input-mask",
+ "term": "Input mask",
+ "ko": "입력 마스크",
+ "field": "frontend-ux",
+ "summary": "입력하는 동안 정해 둔 자리에 구분 기호를 넣어 줘요.",
+ "without": "생년월일을 19980407로 입력하면 숫자 여덟 자리가 붙어서 보여요.",
+ "with": "숫자만 쳐도 연도와 월 뒤에 하이픈이 붙어 1998-04-07로 보여요.",
+ "prompt": "생년월일 칸에 Input mask를 적용해서 숫자만 쳐도 YYYY-MM-DD 형식으로 표시해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-27",
+ "anim": {
+  "preset": "inputMask",
+  "without": {
+   "caption": "숫자 여덟 자리가 한 줄로 붙는다"
+  },
+  "with": {
+   "caption": "연도와 월 뒤에 하이픈이 붙는다"
+  }
+ }
+}
