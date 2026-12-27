@@ -652,3 +652,16 @@ P.counter = [
     return t < 3.1 ? "소개 입력 중" : on ? "2자 남음" : "제한 10자";
   }
 ];
+P.inputMask = [
+  3.6,
+  (t, on) => {
+    feWorkspace("생년월일");
+    const digits = "19980407".slice(0, Math.floor(8 * clamp((t - 0.3) / 2.8)));
+    const value = on ? [digits.slice(0, 4), digits.slice(4, 6), digits.slice(6)].filter(Boolean).join("-") : digits;
+    text("숫자 8자리", 110, 119, 17, feInk);
+    box(57, 139, 366, 62, feIris, 8);
+    box(59, 141, 362, 58, "#fff", 6);
+    text(value + "│", 240, 170, 26, feInk);
+    return digits.length < 8 ? "날짜 입력 중" : on ? "연·월·일 구분" : "숫자 8자리";
+  }
+];

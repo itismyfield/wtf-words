@@ -1,0 +1,21 @@
+{
+ "id": "batching",
+ "term": "Batching",
+ "ko": "일괄 처리",
+ "field": "backend",
+ "summary": "여러 건을 모아 한 번에 처리해요.",
+ "without": "주문 세 건을 저장하려고 데이터베이스에 세 번 요청해요.",
+ "with": "주문 세 건을 INSERT 문 하나에 담아 한 번만 요청해요.",
+ "prompt": "주문 저장에 Batching을 적용해서 주문 세 건을 INSERT 문 하나로 처리해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-27",
+ "anim": {
+  "preset": "batching",
+  "without": {
+   "caption": "주문마다 INSERT 문을 따로 보낸다"
+  },
+  "with": {
+   "caption": "주문 세 건을 INSERT 문 하나로 보낸다"
+  }
+ }
+}
