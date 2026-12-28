@@ -664,8 +664,8 @@ import * as viz from "./viz.js";
   const STICKY_CLEARANCE = 12;
   const topEl = $(".top"), toolbarEl = $(".toolbar");
   function syncStickyOffset() {
-    let h = 0;
-    if (topEl) h += topEl.getBoundingClientRect().height;
+    let h = topEl.getBoundingClientRect().height;
+    document.documentElement.style.setProperty("--top-height", h + "px");
     if (toolbarEl && !views.list.hidden) h += toolbarEl.getBoundingClientRect().height;
     document.documentElement.style.setProperty("--sticky-offset", Math.ceil(h) + STICKY_CLEARANCE + "px");
   }
