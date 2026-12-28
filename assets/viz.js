@@ -187,7 +187,7 @@ function controls(root, player, audibleScene) {
   const bar = document.createElement("div");
   bar.className = "viz-controls";
   bar.innerHTML =
-    '<button type="button" class="v-play"></button><input type="range" min="0" max="5000" step="10" aria-label="재생 위치"><output></output><button type="button" class="v-replay" aria-label="처음부터 재생">↻</button><button type="button" class="v-key">핵심 장면</button>';
+    '<button type="button" class="v-play"></button><input type="range" min="0" max="5000" step="10" aria-label="재생 위치"><output aria-live="off"></output><button type="button" class="v-replay" aria-label="처음부터 재생">↻</button><button type="button" class="v-key">핵심 장면</button>';
   root.append(bar);
   const play = bar.querySelector(".v-play"),
     slider = bar.querySelector("input"),
