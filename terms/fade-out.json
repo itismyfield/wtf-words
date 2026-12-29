@@ -1,0 +1,21 @@
+{
+ "id": "fade-out",
+ "term": "Fade out",
+ "ko": "페이드 아웃",
+ "field": "game-direction",
+ "summary": "장면이 끝날 때 화면이 서서히 어두워져요.",
+ "without": "주인공이 걸음을 멈추는 순간 화면이 검게 바뀌어요.",
+ "with": "주인공이 멈춘 뒤 2초에 걸쳐 인물과 배경이 함께 어두워져요.",
+ "prompt": "주인공이 걸음을 멈추면 화면 전체에 2초 동안 Fade out을 적용해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-29",
+ "anim": {
+  "preset": "fadeOut",
+  "without": {
+   "caption": "걸음을 멈추자마자 화면이 검게 바뀐다"
+  },
+  "with": {
+   "caption": "2초에 걸쳐 화면이 서서히 어두워진다"
+  }
+ }
+}

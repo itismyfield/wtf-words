@@ -1642,3 +1642,14 @@ P.lookAhead = [
     return "앞쪽 시야 " + Math.round((480 - x) / 4.8) + "%";
   }
 ];
+P.fadeOut = [
+  2.8,
+  (t, on) => {
+    gdirField();
+    const walk = Math.min(t, 2);
+    gdirWalker(96 + 100 * walk, 197, 2.2, 1, Math.sin(walk * tau * 1.5));
+    const fade = on ? ease(t, 2, 4) : Number(t >= 2);
+    box(0, 0, 480, 300, "rgba(0,0,0," + fade + ")");
+    return t < 2 ? "이동 중" : fade === 1 ? "암전" : "어두워지는 중";
+  }
+];
