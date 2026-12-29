@@ -522,3 +522,21 @@ P.itemCompare = [
     return t < 1 ? "전리품 확인" : "검사 선택";
   }
 ];
+P.segmented = [
+  3.2,
+  (t, on) => {
+    field();
+    const hp = 1 - 0.45 * ease(t, 1, 2.8);
+    portraits(1);
+    unit(0, 150, 164, t);
+    unit(2, 68, 205, t);
+    unit(1, 222, 204, t, 2, { swing: ease(t, 1, 2) });
+    foe(358, 210, t, hp, 4);
+    box(32, 10, 416, 66, ink, 8);
+    label(on ? "보스 체력  ·  한 칸 100" : "보스 체력", 240, 29, cream, 17);
+    box(40, 46, 400, 20, "#655379");
+    box(40, 46, 400 * hp, 20, red);
+    if (on) for (let i = 1; i < 10; i++) box(39 + 40 * i, 46, 2, 20, ink);
+    return t < 1 ? "전투 시작" : t < 2.8 ? "파티 공격 중" : "공격 종료";
+  }
+];

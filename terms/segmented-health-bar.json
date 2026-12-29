@@ -1,0 +1,21 @@
+{
+ "id": "segmented-health-bar",
+ "term": "Segmented health bar",
+ "ko": "분할 체력 바",
+ "field": "game-ux",
+ "summary": "체력 바에 일정한 간격으로 눈금을 넣어 한 칸이 체력 몇 점인지 알 수 있게 해요.",
+ "without": "보스의 체력 바가 절반 조금 넘게 남았어요. 남은 체력이 550인지 580인지 구분하기 어려워요.",
+ "with": "한 칸이 100이라 다섯 칸 반이면 체력이 550 남았다는 걸 알 수 있어요.",
+ "prompt": "보스 체력 1,000을 Segmented health bar로 표시하고 한 칸에 100씩 배정해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-29",
+ "anim": {
+  "preset": "segmented",
+  "without": {
+   "caption": "붉은 막대의 길이로 남은 체력을 짐작한다"
+  },
+  "with": {
+   "caption": "한 칸에 100씩 다섯 칸 반이 남는다"
+  }
+ }
+}
