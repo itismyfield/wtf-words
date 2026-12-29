@@ -569,11 +569,11 @@ function gdirGlade() {
     g.fillStyle = color;
     g.fillRect(x, y, w, h);
   }
-  function spot(x, y, w, h, color) {
-    g.fillStyle = color;
+  function spot(x, y, w, h, color, ctx = g) {
+    ctx.fillStyle = color;
     for (let j = -h; j <= h; j++) {
       const r = Math.round(w * Math.sqrt(1 - (j * j) / (h * h + 1)));
-      g.fillRect(x - r, y + j, 2 * r + 1, 1);
+      ctx.fillRect(x - r, y + j, 2 * r + 1, 1);
     }
   }
   function pathY(x) {
@@ -656,6 +656,16 @@ function gdirGlade() {
       rect(xx - 1, yy - 1, 2, 2, "#efa739");
     }
   }
+  const colors = ["#14604a", "#24854a", "#48a941", "#79cb39", "#b1e542", "#e1f675"];
+  const leaves = Array.from({ length: 4 }, (_, tone) => {
+    const patch = document.createElement("canvas");
+    patch.width = patch.height = 13;
+    const ctx = patch.getContext("2d");
+    spot(6, 6, 6, 6, colors[tone], ctx);
+    spot(5, 4, 5, 4, colors[tone + 1], ctx);
+    spot(4, 2, 2, 1, colors[tone + 2], ctx);
+    return patch;
+  });
   function tree(x, y, r) {
     spot(x + 5, y + 5, r + 5, Math.floor(r * 0.48), "#34724863");
     spot(x, y, 11, 5, "#674636");
@@ -670,10 +680,7 @@ function gdirGlade() {
         xx = x + Math.round(Math.cos(a) * dist),
         yy = cy + Math.round(Math.sin(a) * dist);
       const tone = Math.min(3, Math.max(0, Math.floor(1.8 - ((yy - cy) * 1.5) / r - (xx - x) / r)));
-      const colors = ["#14604a", "#24854a", "#48a941", "#79cb39", "#b1e542", "#e1f675"];
-      spot(xx, yy, 6, 6, colors[tone]);
-      spot(xx - 1, yy - 2, 5, 4, colors[tone + 1]);
-      spot(xx - 2, yy - 4, 2, 1, colors[tone + 2]);
+      g.drawImage(leaves[tone], xx - 6, yy - 6);
     }
   }
   for (const [x, y, r] of [
@@ -720,8 +727,8 @@ function gdirStrike(advance, retreat, flight, sparks, size, dx = 0, dy = 0, zoom
     gdirPixels = document.createElement("canvas");
     gdirPixels.width = 240;
     gdirPixels.height = 150;
-    gdirForest = gdirGlade();
   }
+  gdirForest ??= gdirGlade();
   const g = gdirPixels.getContext("2d");
   g.imageSmoothingEnabled = false;
   g.save();

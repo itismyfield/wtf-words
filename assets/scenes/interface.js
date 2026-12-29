@@ -85,14 +85,17 @@ function feAvatar(x, y, r, i) {
   }, 0, r / 20);
 }
 
-const feFrames = new Map();
+let feFrame;
 
 function feWorkspace(title) {
   c.lineCap = c.lineJoin = "round";
-  if (feFrames.has(title)) {
-    c.drawImage(feFrames.get(title), 0, 0, 480, 300);
-    return;
-  }
+  if (feFrame) c.drawImage(feFrame, 0, 0, 480, 300);
+  else feFrame = feWorkspaceFrame();
+  c.font = 'bold 21px -apple-system, sans-serif';
+  text(title, 91 + c.measureText(title).width / 2, 77, 21, feInk, 750);
+}
+
+function feWorkspaceFrame() {
   box(0, 0, 480, 300, shade(0, 300, "#e3e5ff", "#c1c8ef"));
   c.save();
   c.shadowColor = "#35317244";
@@ -110,8 +113,6 @@ function feWorkspace(title) {
   box(26, 49, 428, 1, feRule);
   box(48, 61, 31, 31, feIris, 9);
   path([55, 82, 55, 72, 63, 79, 71, 72, 71, 82], "#fff", 3.5);
-  c.font = 'bold 21px -apple-system, sans-serif';
-  text(title, 91 + c.measureText(title).width / 2, 77, 21, feInk, 750);
   for (let j = 0; j < 3; j++) oval(360 + j * 6, 77, 1.8, feSlate);
   feAvatar(415, 77, 16, 0);
   box(48, 103, 384, 1, feRule);
@@ -119,7 +120,7 @@ function feWorkspace(title) {
   frame.width = 960;
   frame.height = 600;
   frame.getContext("2d").drawImage(c.canvas, 0, 0, 960, 600);
-  feFrames.set(title, frame);
+  return frame;
 }
 
 function fePointer(x, y, dt) {
