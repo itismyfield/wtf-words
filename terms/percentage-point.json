@@ -1,0 +1,21 @@
+{
+ "id": "percentage-point",
+ "term": "Percentage Point",
+ "ko": "퍼센트포인트",
+ "field": "misc",
+ "summary": "두 백분율을 그대로 뺀 차이를 나타내는 단위예요.",
+ "without": "구매 전환율이 10%에서 15%로 오르면 보고서에 기존보다 50% 늘었다고 써요.",
+ "with": "15%에서 10%를 빼서 구매 전환율이 5%p 올랐다고 써요.",
+ "prompt": "주간 보고서에서 구매 전환율이 10%에서 15%로 오른 폭을 Percentage Point 단위로 표시해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-30",
+ "anim": {
+  "preset": "percentagePoint",
+  "without": {
+   "caption": "기존 전환율을 기준으로 증가율을 구한다"
+  },
+  "with": {
+   "caption": "두 전환율을 빼서 차이를 구한다"
+  }
+ }
+}
