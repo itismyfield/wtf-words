@@ -1520,12 +1520,19 @@ function artStudio() {
   });
   studyDraw(artBackdrop);
 }
+const artGlows = new Map();
+const artPaths = new Map();
+function artPaint(g, d, color, width) {
+  if (!artPaths.has(d)) artPaths.set(d, new Path2D(d));
+  studyPaint(g, artPaths.get(d), color, width);
+}
 function artSoft(g, x, y, w, h, color, tilt = 0) {
   g.save();
   g.translate(x, y);
   g.rotate(tilt);
   g.scale(w, h);
-  studyOval(g, 0, 0, 1, 1, studyGlow(g, 0, 0, 1, color, color.slice(0, 7) + "00"));
+  if (!artGlows.has(color)) artGlows.set(color, studyGlow(g, 0, 0, 1, color, color.slice(0, 7) + "00"));
+  studyOval(g, 0, 0, 1, 1, artGlows.get(color));
   g.restore();
 }
 function artBust(g) {
@@ -1536,10 +1543,11 @@ function artBust(g) {
   studyPaint(g, "M240 267L246 275L240 285L234 275Z", "#287b75");
   studyPaint(g, "M234 275L240 267L242 273Z", "#9fdbad");
 }
-const artCheeks = "M156 124C153 66 324 59 324 124L317 181C314 211 263 240 245 242Q240 243 235 242C217 240 166 211 163 181Z";
+const artEye = new Path2D("M-19 3C-12 -16 7 -17 20 -7Q17 16 -3 14Q-15 13 -19 3Z");
+const artCheeks = new Path2D("M156 124C153 66 324 59 324 124L317 181C314 211 263 240 245 242Q240 243 235 242C217 240 166 211 163 181Z");
 function artFace(g, soft, lx) {
   g.save();
-  g.clip(new Path2D(artCheeks));
+  g.clip(artCheeks);
   g.fillStyle = "#ffca9e";
   g.fillRect(146, 60, 190, 190);
   if (soft) {
@@ -1557,13 +1565,13 @@ function artFace(g, soft, lx) {
     artSoft(g, 240, 182, 13, 9, "#ff966be0");
     artSoft(g, 240 + lx * 3, 181, 6, 3.6, "#fff9d6");
     artSoft(g, 240, 216, 13, 4, "#b2554690");
-    studyPaint(g, "M222 202Q231 203 236 202L240 204L244 202Q249 203 258 202Q240 219 222 202", studyGradient(g, 0, 202, 0, 211, "#a93f4c", "#ed8270", "#ffc08c"));
+    artPaint(g, "M222 202Q231 203 236 202L240 204L244 202Q249 203 258 202Q240 219 222 202", studyGradient(g, 0, 202, 0, 211, "#a93f4c", "#ed8270", "#ffc08c"));
     artSoft(g, 240, 208, 8, 1.8, "#ffe9b9");
   } else {
     g.lineCap = "round";
-    studyPaint(g, "M242 165L234 186L246 188 M223 203Q240 213 257 203", "#8a413a", 2.8);
+    artPaint(g, "M242 165L234 186L246 188 M223 203Q240 213 257 203", "#8a413a", 2.8);
     for (const s of [-1, 1])
-      for (let i = 0; i < 3; i++) studyPaint(g, `M${235 + s * (42 + i * 8)} 188l6 -9`, "#db6959", 2.5);
+      for (let i = 0; i < 3; i++) artPaint(g, `M${235 + s * (42 + i * 8)} 188l6 -9`, "#db6959", 2.5);
   }
   g.restore();
 }
@@ -1573,10 +1581,9 @@ function artEyes(g) {
     g.translate(240 + 37 * s, 156);
     g.scale(s, 1);
     studyPaint(g, "M-19 -24Q2 -38 22 -27Q3 -32 -18 -20Z", "#592b32");
-    const eye = new Path2D("M-19 3C-12 -16 7 -17 20 -7Q17 16 -3 14Q-15 13 -19 3Z");
-    studyPaint(g, eye, studyGradient(g, 0, -12, 0, 13, "#bf827b", "#fff4d9", "#fff2cf"));
+    studyPaint(g, artEye, studyGradient(g, 0, -12, 0, 13, "#bf827b", "#fff4d9", "#fff2cf"));
     g.save();
-    g.clip(eye);
+    g.clip(artEye);
     studyOval(g, -1, 0, 13, 15, "#251529");
     studyOval(g, -1, 0, 11, 13, studyGradient(g, 0, -4, 0, 13, "#25202e", "#357265", "#e9bc62"));
     studyOval(g, -1, -2, 6, 9, "#211725");
@@ -1641,34 +1648,29 @@ function artPortraitLayers() {
     artBust(g);
   });
   const eyes = screentoneLayer(artEyes);
-  const locks = [false, true].map((grouped) => {
-    const hair = screentoneLayer((g) => artLocks(g, grouped));
-    const silhouette = screentoneLayer((g) => {
-      g.drawImage(hair, 0, 0, 480, 300);
-      g.globalCompositeOperation = "source-in";
-      g.fillStyle = "#170f1f";
-      g.fillRect(0, 0, 480, 300);
-    });
-    return { hair, silhouette };
-  });
-  return { base, eyes, locks };
+  return { base, eyes, locks: [], silhouettes: [] };
 }
 function artSitter(grouped, soft, lx, silhouette = 0) {
-  const { base, eyes, locks } = (artPortrait ??= artPortraitLayers());
-  const layers = locks[+grouped];
+  const { base, eyes, locks, silhouettes } = (artPortrait ??= artPortraitLayers());
+  const hair = locks[+grouped] ??= screentoneLayer((g) => artLocks(g, grouped));
   studyDraw(base);
   artFace(c, soft, lx);
   studyDraw(eyes);
-  studyDraw(layers.hair);
+  studyDraw(hair);
   for (const y of [109, 118]) {
-    studyPaint(c, `M310 ${y}l25 -8`, "#ffc674", 3);
+    artPaint(c, `M310 ${y}l25 -8`, "#ffc674", 3);
     studyOval(c, 310, y, 2.4, 2.4, "#fff2bc");
   }
   if (silhouette) {
     c.save();
     c.globalAlpha = silhouette;
     studyPaint(c, artCheeks, "#ffe6b6");
-    studyDraw(layers.silhouette);
+    studyDraw(silhouettes[+grouped] ??= screentoneLayer((g) => {
+      g.drawImage(hair, 0, 0, 480, 300);
+      g.globalCompositeOperation = "source-in";
+      g.fillStyle = "#170f1f";
+      g.fillRect(0, 0, 480, 300);
+    }));
     c.restore();
   }
 }
@@ -1708,17 +1710,16 @@ P.iris = [
     c.save();
     c.translate(235, 158);
     c.scale(6.7, 6.7);
-    const eye = new Path2D("M-19 3C-12 -16 7 -17 20 -7Q17 16 -3 14Q-15 13 -19 3Z");
-    studyPaint(c, eye, studyGradient(c, 0, -12, 0, 13, "#bf827b", "#fff4d9", "#fff2cf"));
+    studyPaint(c, artEye, studyGradient(c, 0, -12, 0, 13, "#bf827b", "#fff4d9", "#fff2cf"));
     c.save();
-    c.clip(eye);
+    c.clip(artEye);
     c.globalAlpha = color;
     studyOval(c, -1, 0, 13, 15, "#371b29");
     studyOval(c, -1, 0, 11.5, 13.5, "#ce652c");
     if (on) {
       c.globalAlpha = grad;
       studyOval(c, -1, 0, 11.5, 13.5, studyGradient(c, 0, -9, 0, 13, "#241526", "#6f2a26", "#ec772a", "#ffde72"));
-      studyPaint(c, "M-10 4Q-2 16 8 4Q1 20 -10 4", "#ffe890");
+      artPaint(c, "M-10 4Q-2 16 8 4Q1 20 -10 4", "#ffe890");
     }
     c.globalAlpha = pupil;
     studyOval(c, -1, -2, 5.6, 8.4, "#251524");
@@ -1726,7 +1727,7 @@ P.iris = [
     studyOval(c, -6, -5, on ? 3.6 : 2.3, on ? 3.2 : 2.3, "#fff6e7");
     if (on) studyOval(c, 5, 5, 1.6, 1.6, "#fff8d6");
     c.restore();
-    studyPaint(c, "M-20 5Q-12 -17 11 -13Q22 -10 26 -15Q23 -6 17 -4Q-2 -20 -20 5", "#32182a");
+    artPaint(c, "M-20 5Q-12 -17 11 -13Q22 -10 26 -15Q23 -6 17 -4Q-2 -20 -20 5", "#32182a");
     c.restore();
     return t < 1 ? "바탕색" : t < 1.9 ? on ? "그라데이션" : "단색" : t < 2.5 ? "동공" : "하이라이트";
   }
@@ -1768,19 +1769,19 @@ function headbodyFigure(x, height, heads, shown) {
   for (const side of [-1, 1]) {
     c.save();
     c.scale(side, 1);
-    studyPaint(c, `M2 ${waist}H29L21 237H9L4 181Z`, studyGradient(c, 4, 170, 23, 170, "#66364a", "#ca7963", "#fabc89"));
-    studyPaint(c, "M5 191Q14 195 26 191L23 234Q40 240 37 249H7L9 228Z", studyGradient(c, 5, 194, 30, 244, "#3a2131", "#804436", "#321e30"));
-    studyPaint(c, "M6 196Q14 200 25 196 M7 245H35", "#eeae64", 2);
+    artPaint(c, `M2 ${waist}H29L21 237H9L4 181Z`, studyGradient(c, 4, 170, 23, 170, "#66364a", "#ca7963", "#fabc89"));
+    artPaint(c, "M5 191Q14 195 26 191L23 234Q40 240 37 249H7L9 228Z", studyGradient(c, 5, 194, 30, 244, "#3a2131", "#804436", "#321e30"));
+    artPaint(c, "M6 196Q14 200 25 196 M7 245H35", "#eeae64", 2);
     studyOval(c, 44, waist + 29, 5.5, 10, "#e39067", -0.16);
-    studyPaint(c, `M12 ${chin + 4}Q36 ${chin + 6} 39 ${chin + 25}L51 ${waist + 22}L36 ${waist + 25}L16 ${waist - 17}Z`, studyGradient(c, 16, chin, 45, waist, "#8b9b79", "#375862", "#293448"));
-    studyPaint(c, `M36 ${waist + 20}l14 -3`, "#ffcc7e", 3);
+    artPaint(c, `M12 ${chin + 4}Q36 ${chin + 6} 39 ${chin + 25}L51 ${waist + 22}L36 ${waist + 25}L16 ${waist - 17}Z`, studyGradient(c, 16, chin, 45, waist, "#8b9b79", "#375862", "#293448"));
+    artPaint(c, `M36 ${waist + 20}l14 -3`, "#ffcc7e", 3);
     c.restore();
   }
-  studyPaint(c, `M-10 ${chin - 12}h20l5 26h-30Z`, "#c07356");
-  studyPaint(c, `M-13 ${chin + 1}Q0 ${chin + 10} 13 ${chin + 1}L31 ${chin + 11}L23 ${waist - 3}Q32 ${waist + 25} 45 ${waist + 50}Q0 ${waist + 65} -45 ${waist + 50}L-23 ${waist - 3}L-31 ${chin + 11}Z`, studyGradient(c, -35, 77, 38, 123, "#9fbb8d", "#477769", "#294857", "#172839"));
-  studyPaint(c, `M-41 ${waist + 45}Q0 ${waist + 58} 41 ${waist + 45}M-19 ${chin + 6}Q0 ${chin + 27} 19 ${chin + 6}`, "#ffd38e", 2.2);
-  studyPaint(c, `M-24 ${waist}q24 6 48 0`, "#693a36", 9);
-  studyPaint(c, `M0 ${waist - 5}l7 7 -7 8 -7 -8Z`, "#ffc36d");
+  artPaint(c, `M-10 ${chin - 12}h20l5 26h-30Z`, "#c07356");
+  artPaint(c, `M-13 ${chin + 1}Q0 ${chin + 10} 13 ${chin + 1}L31 ${chin + 11}L23 ${waist - 3}Q32 ${waist + 25} 45 ${waist + 50}Q0 ${waist + 65} -45 ${waist + 50}L-23 ${waist - 3}L-31 ${chin + 11}Z`, studyGradient(c, -35, 77, 38, 123, "#9fbb8d", "#477769", "#294857", "#172839"));
+  artPaint(c, `M-41 ${waist + 45}Q0 ${waist + 58} 41 ${waist + 45}M-19 ${chin + 6}Q0 ${chin + 27} 19 ${chin + 6}`, "#ffd38e", 2.2);
+  artPaint(c, `M-24 ${waist}q24 6 48 0`, "#693a36", 9);
+  artPaint(c, `M0 ${waist - 5}l7 7 -7 8 -7 -8Z`, "#ffc36d");
   costumePortrait(c, 0, 0, chin);
   c.restore();
   for (let i = 0; i < heads; i++) {
@@ -1953,7 +1954,8 @@ function handpaintBuild() {
       o[1] = mix(A[1], B[1], f) * k;
       o[2] = mix(A[2], B[2], f) * k;
     }));
-  const crayon = screentoneLayer((g) => {
+  let crayon;
+  const getCrayon = () => crayon ??= screentoneLayer((g) => {
     const rnd = impastoRng(71);
     g.save();
     g.clip(shirt);
@@ -1979,7 +1981,8 @@ function handpaintBuild() {
       handpaintCrayon(g, rnd, pts, pale, 2.4);
     g.restore();
   });
-  const stitch = screentoneLayer((g) => {
+  let stitch;
+  const getStitch = () => stitch ??= screentoneLayer((g) => {
     g.strokeStyle = "#f3e6c2";
     g.lineWidth = 1.5;
     g.setLineDash([4, 3]);
@@ -1998,7 +2001,8 @@ function handpaintBuild() {
     g.lineTo(324, 244);
     g.stroke();
   });
-  const embroid = screentoneLayer((g) => {
+  let embroid;
+  const getEmbroid = () => embroid ??= screentoneLayer((g) => {
     for (let i = 0; i < 10; i++) {
       const x = 170 + i * 15.6,
         y = 238;
@@ -2039,15 +2043,15 @@ function handpaintBuild() {
     }
     for (const x of [192, 288]) detailhierFlower(g, x, 74, 3.4, "#4a6a9a", "#f6ecd2");
   });
-  return { flat, getPhoto, getPaint, crayon, stitch, embroid };
+  return { flat, getPhoto, getPaint, getCrayon, getStitch, getEmbroid };
 }
 P.handpaint = [
   4.3,
   (t, on) => {
     artStudio();
     artSoft(c, 240, 274, 146, 13, "#55283e7d");
-    studyPaint(c, "M240 51V37C209 30 241 4 250 21", "#643347", 4);
-    studyPaint(c, "M144 76L240 43L336 76L332 85L240 57L148 85Z", studyGradient(c, 235, 43, 240, 73, "#c77b48", "#713448"));
+    artPaint(c, "M240 51V37C209 30 241 4 250 21", "#643347", 4);
+    artPaint(c, "M144 76L240 43L336 76L332 85L240 57L148 85Z", studyGradient(c, 235, 43, 240, 73, "#c77b48", "#713448"));
     const S = (handpaintCache ??= handpaintBuild());
     c.drawImage(S.flat, 0, 0, 480, 300);
     let front = -1;
@@ -2070,14 +2074,14 @@ P.handpaint = [
       label = t < 0.3 ? "밑색" : t < 3.7 ? "사진 천 까는 중" : "명암 없는 사진 천";
     } else {
       if (t > 0.3) wipe(S.getPaint(), 0.3, 1.5);
-      wipe(S.crayon, 1.5, 2.4);
-      wipe(S.stitch, 2.4, 3.1);
-      wipe(S.embroid, 3.1, 3.8);
+      if (t > 1.5) wipe(S.getCrayon(), 1.5, 2.4);
+      if (t > 2.4) wipe(S.getStitch(), 2.4, 3.1);
+      if (t > 3.1) wipe(S.getEmbroid(), 3.1, 3.8);
       label = t < 0.3 ? "밑색" : t < 1.5 ? "빛·그늘 칠하기" : t < 2.4 ? "크레파스 주름선" : t < 3.1 ? "스티치" : t < 3.8 ? "민속 자수" : "손으로 그린 천";
     }
-    studyPaint(c, "M240 72L251 85L240 100L229 85Z", "#ffcd76");
-    studyPaint(c, "M240 76L247 85L240 95L233 85Z", "#b64435");
-    studyPaint(c, "M234 85L240 77L241 83Z", "#ffbd68");
+    artPaint(c, "M240 72L251 85L240 100L229 85Z", "#ffcd76");
+    artPaint(c, "M240 76L247 85L240 95L233 85Z", "#b64435");
+    artPaint(c, "M234 85L240 77L241 83Z", "#ffbd68");
     if (front >= 0) impastoBrush(front, 156 + 80 * Math.sin(t * 8), "#e2d6a8");
     return label;
   }
