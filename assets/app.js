@@ -626,21 +626,17 @@ import * as viz from "./viz.js";
         '<div class="cta" style="margin-top:28px"><button type="button" class="btn primary" data-act="qstart">한 판 더 <kbd>Enter</kbd></button><button type="button" class="btn" data-act="qhome">설정으로</button></div></div>';
       announce("퀴즈 완료. " + n + "문제 중 " + qz.score + "개 맞혔어요. " + pct + "%, 최고 점수 " + store.quiz.best + "%");
     } else {
-      const q = qz.qs[qz.i], t = BYID.get(q.id), done = qz.picked >= 0;
+      const q = qz.qs[qz.i], t = BYID.get(q.id);
       if (q.kind !== "def") demo = t;
       const ask = q.kind === "def"
         ? '<div class="face-pad"><p class="ask">이 뜻에 맞는 용어는 뭘까요?</p><p class="def">' + mask(t.summary, t) + "</p></div>"
         : '<div class="face-pad"><p class="ask">이 그림에 맞는 용어는 뭘까요? 01이 적용 전, 02가 적용 후예요.</p></div><div class="quiz-viz"></div>';
       const opts = q.opts.map((id, k) => {
         const o = BYID.get(id);
-        let c = "opt";
-        if (done && id === q.id) c += " right"; else if (done && k === qz.picked) c += " wrong";
-        return '<button type="button" class="' + c + '" data-pick="' + k + '"' + (done ? " disabled" : "") + '><span class="num">' + (k + 1) + '</span><span><span class="nm">' + termHtml(o.term) + "</span>" + (o.ko ? ' <span class="ko">' + esc(o.ko) + "</span>" : "") + "</span></button>";
+        return '<button type="button" class="opt" data-pick="' + k + '"><span class="num">' + (k + 1) + '</span><span><span class="nm">' + termHtml(o.term) + "</span>" + (o.ko ? ' <span class="ko">' + esc(o.ko) + "</span>" : "") + "</span></button>";
       }).join("");
-      const ok = done && q.opts[qz.picked] === q.id;
-      const fb = done ? '<div class="feedback"><p>' + (ok ? "<strong>맞았어요.</strong> " : "<strong>틀렸어요.</strong> 정답은 " + termHtml(t.term) + ". ") + esc(t.summary) + '</p><button type="button" class="btn primary" data-act="qnext">' + (qz.i + 1 < qz.qs.length ? "다음" : "결과 보기") + " <kbd>Enter</kbd></button></div>" : "";
-      body = '<div class="progress"><span>' + (qz.i + 1) + " / " + qz.qs.length + '</span><span class="bar" role="progressbar" aria-label="퀴즈 진행률" aria-valuemin="0" aria-valuemax="' + qz.qs.length + '" aria-valuenow="' + qz.i + '"><i style="width:' + Math.round(100 * qz.i / qz.qs.length) + '%"></i></span><span>점수 ' + qz.score + "</span></div>" +
-        '<div class="quiz-q">' + ask + "</div>" + '<div class="opts">' + opts + "</div>" + fb;
+      body = '<div class="progress"><span>' + (qz.i + 1) + " / " + qz.qs.length + '</span><span class="bar" role="progressbar" aria-label="퀴즈 진행률" aria-valuemin="0" aria-valuemax="' + qz.qs.length + '" aria-valuenow="' + qz.i + '"><i style="width:' + Math.round(100 * qz.i / qz.qs.length) + '%"></i></span><span class="quiz-score">점수 ' + qz.score + "</span></div>" +
+        '<div class="quiz-q">' + ask + "</div>" + '<div class="opts">' + opts + "</div>";
     }
     quizEl.innerHTML = '<div class="study"><h1>퀴즈</h1><p class="lead">뜻이나 그림을 보고 보기 네 개 중에서 맞는 용어를 골라요. 점수와 오답 기록은 이 브라우저에만 저장돼요.</p>' + body + "</div>";
     if (!qz.running) fieldChips($("#quizChips"), store.quiz.field, "data-qf");
@@ -656,7 +652,16 @@ import * as viz from "./viz.js";
     if (ok) { qz.score += 1; z.correct += 1; }
     else { qz.wrong.push(q.id); z.miss[q.id] = (z.miss[q.id] || 0) + 1; }
     if (qz.i + 1 === qz.qs.length) z.best = Math.max(z.best, Math.round(100 * qz.score / qz.qs.length));
-    save(); renderQuiz(['.feedback [data-act="qnext"]', "h1"]);
+    save();
+    $(".quiz-score", quizEl).textContent = "점수 " + qz.score;
+    const opts = $(".opts", quizEl);
+    opts.querySelectorAll("[data-pick]").forEach((button, i) => {
+      button.disabled = true;
+      if (q.opts[i] === q.id) button.classList.add("right");
+      else if (i === k) button.classList.add("wrong");
+    });
+    opts.insertAdjacentHTML("afterend", '<div class="feedback"><p>' + (ok ? "<strong>맞았어요.</strong> " : "<strong>틀렸어요.</strong> 정답은 " + termHtml(t.term) + ". ") + esc(t.summary) + '</p><button type="button" class="btn primary" data-act="qnext">' + (qz.i + 1 < qz.qs.length ? "다음" : "결과 보기") + " <kbd>Enter</kbd></button></div>");
+    restoreFocus(quizEl, ['.feedback [data-act="qnext"]', "h1"]);
     announce(ok ? "맞았어요. " + t.summary : "틀렸어요. 정답은 " + t.term + ". " + t.summary);
   }
 

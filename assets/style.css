@@ -136,6 +136,9 @@ button { cursor: pointer; }
 .viz-controls output { font-size: 13px; font-variant-numeric: tabular-nums; min-width: 43px; text-align: center; }
 .viz-controls button { background: #313330; color: #f6f1df; font-size: 14px; font-weight: 600; border-radius: 7px; min-width: 36px; min-height: 36px; border: 0; padding: 6px 9px; }
 .viz-controls .v-key, .viz-controls button:hover, .viz-controls [aria-pressed=true] { color: #ff9e60; background: #473327; }
+.v-audio button::before { content: "○" / ""; display: inline-block; width: 1.3em; }
+.v-audio button[aria-pressed=true] { background: #ff9e60; color: #181a19; box-shadow: inset 0 0 0 2px #ffca9e; }
+.v-audio button[aria-pressed=true]::before { content: "✓" / ""; }
 .viz-controls .v-replay { font-size: 20px; padding: 2px 6px; }
 @container (max-width: 535px) {
   .viz-pair { grid-template-columns: 100%; }
@@ -209,13 +212,14 @@ button { cursor: pointer; }
 .flash { margin-top: 16px; perspective: 1600px; }
 .flash-card { position: relative; display: block; width: 100%; min-height: 480px; padding: 0; border: 0; background: none; text-align: left; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.3, .7, .2, 1); }
 .flash-card.is-flipped { transform: rotateY(180deg); }
+.flash-card:not(.is-flipped) .face-front,
 .flash-card.is-flipped .face-back { position: relative; min-height: inherit; }
 .flash-card:not(.is-flipped) .card-viz { display: none; }
 .face { position: absolute; inset: 0; display: flex; flex-direction: column; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
 .face-front { background: var(--green); color: #fff; }
 .face-back { transform: rotateY(180deg); background: var(--bg); border: 1px solid var(--rule2); }
 .face-pad { padding: 28px 30px; flex: 1; display: flex; flex-direction: column; }
-.face-flip { width: 100%; border: 0; background: none; text-align: left; align-items: stretch; }
+.face-flip { overflow-wrap: anywhere; width: 100%; border: 0; background: none; text-align: left; align-items: stretch; }
 .face-flip:focus-visible { outline-offset: -4px; box-shadow: inset 0 0 0 2px var(--focus-ring-outer); border-radius: 12px; }
 .face .k { margin: 0; font-size: 14px; font-weight: 600; color: var(--coral); }
 .face-back .k { color: var(--coral-ink); }

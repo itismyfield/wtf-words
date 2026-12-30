@@ -377,7 +377,7 @@ function portal(t) {
 P.invisible = [
   1.58,
   (t, on) => {
-    field(on);
+    field(Boolean(on));
     portal(t);
     const pause = !on && t < 2, walk = ease(t, on ? 0.5 : 2, 4.7);
     party(t, 154 + 225 * walk, 181 - 77 * walk, walk > 0 && walk < 1);
