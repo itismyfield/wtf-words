@@ -666,3 +666,34 @@ P.inputMask = [
     return digits.length < 8 ? "날짜 입력 중" : on ? "연·월·일 구분" : "숫자 8자리";
   }
 ];
+P.pagination = [
+  2.5,
+  (t, on) => {
+    feWorkspace("주문 9건");
+    const third = on && t >= 1.4;
+    const offset = on ? (third ? 6 : 0) : 6 * ease(t, 1.4, 3.7);
+    c.save();
+    c.beginPath();
+    c.rect(50, 101, 380, 120);
+    c.clip();
+    for (let i = 0; i < 9; i++) {
+      const y = 121 + 40 * (i - offset);
+      box(52, y - 18, 376, 36, i === 6 ? "#e6e1ff" : feRule, 6);
+      text("주문 00" + (i + 1), 122, y, 18, i === 6 ? feIris : feInk);
+      text("결제 완료", 360, y, 16, feSlate);
+    }
+    c.restore();
+    if (on) {
+      for (let n = 1; n <= 3; n++) {
+        const active = n === (third ? 3 : 1);
+        const x = 240 + 48 * (n - 2);
+        box(x - 18, 233, 36, 36, active ? feIris : feRule, 8);
+        text(String(n), x, 251, 18, active ? "#fff" : feInk);
+      }
+    } else {
+      box(435, 101, 5, 120, feRule, 3);
+      box(435, 101 + offset * 80 / 6, 5, 40, feSlate, 3);
+    }
+    return offset === 6 ? "주문 007 도착" : t < 1.4 ? "주문 007 찾기" : "스크롤 중";
+  }
+];

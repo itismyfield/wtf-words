@@ -1,0 +1,21 @@
+{
+ "id": "pagination",
+ "term": "Pagination",
+ "ko": "페이지 나누기",
+ "field": "frontend-ux",
+ "summary": "긴 목록을 여러 페이지로 나눠 원하는 쪽으로 바로 이동하게 해요.",
+ "without": "주문 9건을 한 줄씩 늘어놓아서 7번째 주문을 보려면 여섯 줄을 내려야 해요.",
+ "with": "한 페이지에 주문을 3건씩 보여 줘요. 3쪽을 누르면 7번째 주문이 맨 위에 나와요.",
+ "prompt": "주문 목록에 Pagination을 적용해서 한 페이지에 3건씩 보여 주고 아래에 페이지 번호를 표시해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-30",
+ "anim": {
+  "preset": "pagination",
+  "without": {
+   "caption": "7번째 주문까지 목록을 내린다"
+  },
+  "with": {
+   "caption": "3쪽을 누르면 7번째 주문부터 보인다"
+  }
+ }
+}

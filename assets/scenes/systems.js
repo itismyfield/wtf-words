@@ -674,3 +674,22 @@ P.batching = [
     return sent === 3 ? "저장 완료" : on && sent < 2 ? "주문 묶는 중" : "저장 중";
   }
 ];
+P.rateLimit = [
+  3.8,
+  (t, on) => {
+    beBoard();
+    text("같은 계정", 92, 35, 19, beWhite);
+    text(on ? "분당 2건" : "제한 없음", 380, 35, 19, beWhite);
+    const sent = Math.floor(3 * clamp((t - 0.4) / 3));
+    for (let i = 0; i < 3; i++) {
+      const y = 86 + 53 * i;
+      const blocked = on && i === 2;
+      const color = blocked ? beAmber : beBlue;
+      beRecord(92, y, 118, "요청 " + (i + 1));
+      if (t >= i + 0.4) beFlow(158, 305, y, t - 0.4 - i, color);
+      if (sent > i) beRecord(380, y, 134, blocked ? "429 거절" : "200 성공", color);
+    }
+    beResult("보고서 " + Math.min(sent, on ? 2 : 3) + "건 생성", beWhite);
+    return sent < 3 ? "요청 중" : on ? "한도 초과" : "모두 처리";
+  }
+];
