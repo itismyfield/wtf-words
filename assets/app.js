@@ -357,9 +357,6 @@ import * as viz from "./viz.js";
 
   function renderFeature(t) {
     const el = $("#feature");
-    viz.unmountAll(el);
-    if (!t) { el.hidden = true; el.innerHTML = ""; return; }
-    el.hidden = false;
     el.innerHTML = '<div class="feature-text"><p class="feature-k">최근 추가된 용어</p>' +
       '<h2><a href="#' + esc(t.id) + '">' + termHtml(t.term) + "</a></h2>" + (t.ko ? '<p class="feature-ko">' + esc(t.ko) + "</p>" : "") +
       '<p class="feature-sum">' + esc(t.summary) + '</p><p class="feature-cta"><a class="btn primary" href="#' + esc(t.id) + '">자세히 보기</a><a class="btn" href="#/cards">플래시카드</a><a class="btn" href="#/quiz">퀴즈</a></p></div>' +
@@ -683,27 +680,15 @@ import * as viz from "./viz.js";
     window.addEventListener("resize", syncStickyOffset);
   }
   history.scrollRestoration = "manual";
-  let routeSeq = 0, listReady = false, recentLoaded = false;
-  function loadRecent() {
-    if (recentLoaded) return;
-    recentLoaded = true;
-    getJSON("recent.json").then((recent) => {
-      const rows = recent.map((a) => ROWS.get(a[0]) || addRow(a[0], a.slice(1)));
-      renderFeature(rows[0]);
-      if (state.view === "list") update();
-    }).catch((e) => {
-      recentLoaded = false;
-      renderFeature(null);
-      console.error(e);
-    });
-  }
+  let routeSeq = 0, listReady = false;
   function initList() {
     const first = !listReady;
     if (first) {
       listReady = true;
+      const [o, a] = M.newest;
+      renderFeature(ROWS.get(o) || addRow(o, a));
       buildModel();
     }
-    loadRecent();
     return first;
   }
   async function route() {
