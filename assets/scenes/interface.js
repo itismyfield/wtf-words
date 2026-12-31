@@ -697,3 +697,22 @@ P.pagination = [
     return offset === 6 ? "주문 007 도착" : t < 1.4 ? "주문 007 찾기" : "스크롤 중";
   }
 ];
+P.selectAll = [
+  2.2,
+  (t, on) => {
+    feWorkspace("발송 대기");
+    const count = t < 1 ? 0 : on ? 3 : Math.min(3, Math.floor(t));
+    for (let i = on ? 0 : 1; i <= 3; i++) {
+      const y = 116 + i * 42;
+      const checked = i ? i <= count : count === 3;
+      box(58, y - 11, 22, 22, checked ? feIris : feSlate, 5);
+      if (checked) path([62, y, 67, y + 5, 76, y - 5], "#fff", 3);
+      else box(60, y - 9, 18, 18, "#fff", 3);
+      text(i ? "주문 00" + i : "전체 선택", 154, y, 18, feInk);
+    }
+    text(count + "건 선택", 365, 116, 18, feIris);
+    const step = on ? 1 : Math.max(1, count);
+    fePointer(73, 119 + (on ? 0 : 42 * (step + (step < 3 ? ease(t, step + 0.55, step + 1) : 0))), t - step);
+    return count + " / 3건 선택";
+  }
+];

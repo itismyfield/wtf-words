@@ -1,0 +1,21 @@
+{
+ "id": "heal-preview",
+ "term": "Heal preview",
+ "ko": "회복량 미리보기",
+ "field": "game-ux",
+ "summary": "치료를 확정하기 전에 체력이 얼마나 찰지 보여 줘요.",
+ "without": "치료 대상을 골라도 지금 체력만 보여요.",
+ "prompt": "세 파티원 중 치료할 대상을 고르면 Heal preview로 회복할 구간을 체력 막대에 노란색으로 표시해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-31",
+ "anim": {
+  "preset": "healPreview",
+  "without": {
+   "caption": "선택한 전사의 현재 체력만 표시한다"
+  },
+  "with": {
+   "caption": "체력이 30에서 70까지 차는 구간을 노란색으로 표시한다"
+  }
+ },
+ "with": "전사를 고르면 체력 막대의 30부터 70까지가 노란색으로 바뀌어요."
+}

@@ -1,0 +1,21 @@
+{
+ "id": "landing-dust",
+ "term": "Landing dust",
+ "ko": "착지 먼지",
+ "field": "game-direction",
+ "summary": "발이 땅에 닿는 순간 발밑에서 먼지가 퍼지는 연출이에요.",
+ "without": "기사가 뛰어내려도 흙길은 그대로예요.",
+ "prompt": "기사가 흙길에 내려앉는 순간 Landing dust가 발밑에서 양옆으로 퍼졌다가 사라지게 해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-31",
+ "anim": {
+  "preset": "landingDust",
+  "without": {
+   "caption": "발이 닿아도 흙이 튀지 않는다"
+  },
+  "with": {
+   "caption": "발밑에서 흙먼지가 양옆으로 퍼진다"
+  }
+ },
+ "with": "장화가 땅에 닿자 양옆으로 흙먼지가 튀어요."
+}
