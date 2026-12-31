@@ -1660,3 +1660,24 @@ P.fadeOut = [
     return t < 2 ? "이동 중" : fade === 1 ? "암전" : "어두워지는 중";
   }
 ];
+P.landingDust = [
+  2.25,
+  (t, on) => {
+    gdirField();
+    const age = t - 2;
+    gdirWalker(240, 208 - 118 * Math.sin(Math.PI * clamp(t - 1)), 2.4, 1, 0);
+    if (on && age >= 0 && age < 0.8) {
+      const u = age / 0.8;
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 8; i++) {
+          const x = 240 + side * (16 + (55 + i * 16) * (2 * u - u * u));
+          const y = 210 - (12 + i % 3 * 10) * Math.sin(Math.PI * u);
+          const r = (21 - i * 2) * (1 - u);
+          oval(x, y, r * 1.3, r, "#b07248");
+          oval(x, y - 3, r * 1.2, r * 0.8, "#ffda95");
+        }
+      }
+    }
+    return t < 1 ? "점프 준비" : age < 0 ? "공중" : "착지";
+  }
+];

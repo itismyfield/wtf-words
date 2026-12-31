@@ -1,0 +1,21 @@
+{
+ "id": "select-all",
+ "term": "Select all",
+ "ko": "전체 선택",
+ "field": "frontend-ux",
+ "summary": "목록의 모든 항목을 한 번에 선택해요.",
+ "without": "주문 세 건을 발송하려면 체크박스를 세 번 눌러야 해요.",
+ "prompt": "주문 목록 위에 Select all 체크박스를 넣고 한 번 누르면 세 건이 모두 선택되게 해 줘.",
+ "source": "wtfw",
+ "added": "2026-12-31",
+ "anim": {
+  "preset": "selectAll",
+  "without": {
+   "caption": "주문을 한 건씩 선택한다"
+  },
+  "with": {
+   "caption": "한 번에 세 건을 선택한다"
+  }
+ },
+ "with": "맨 위 체크박스를 한 번 누르면 주문 세 건이 모두 선택돼요."
+}

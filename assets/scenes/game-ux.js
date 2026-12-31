@@ -540,3 +540,27 @@ P.segmented = [
     return t < 1 ? "전투 시작" : t < 2.8 ? "파티 공격 중" : "공격 종료";
   }
 ];
+P.healPreview = [
+  2.5,
+  (t, on) => {
+    field(false, true);
+    foe(388, 195, t, 1, 3.6);
+    portraits(2, 95, 261, [2]);
+    const selected = t >= 1, healed = t >= 3.8;
+    const hp = healed ? 70 : 30;
+    unit(2, 64, 202, t);
+    unit(0, 157, 155, t);
+    if (selected) oval(258, 209, 37, 11, gold);
+    unit(1, 258, 209, t, 2, { hp: hp / 100 });
+    const preview = on && selected && !healed;
+    box(183, 55, 150, 49, ink, 7);
+    text(preview ? "30 → 70 / 100" : hp + " / 100", 258, 71, 17, cream);
+    box(193, 86, 130, 10, "#604f72");
+    box(193, 86, hp * 1.3, 10, mint);
+    if (preview) {
+      box(232, 86, 52, 10, gold);
+      box(249, 121, 18, 5, gold);
+    }
+    return healed ? "치료 완료" : selected ? "전사 선택" : "치료 준비";
+  }
+];
