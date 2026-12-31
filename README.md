@@ -70,7 +70,7 @@ python3 -m http.server 4173
 
 ### 데이터 구조와 부하 시험
 
-용어가 수만 개여도 첫 화면은 `data/manifest.json`(분야별 개수, 샤드 정보, 버전)과 `data/recent.json`(최근 50개)만 받는다. 목록은 화면 근처 행만 그리고, 행은 `data/r/<n>.json`(분야별 순서 100개씩)에서 스크롤할 때 받는다. 상세는 id 해시로 나눈 `data/d/<00-ff>.json` 하나, 검색은 토큰별 색인 `data/s/*.json`만 받는다. 모든 요청에 manifest의 버전이 `?v=`로 붙는다.
+용어가 수만 개여도 첫 화면은 `data/manifest.json`(분야별 개수, 샤드 정보, 버전, 가장 최근 용어 하나)과 보이는 행만 받는다. 목록은 화면 근처 행만 그리고, 행은 `data/r/<n>.json`(분야별 순서 100개씩)에서 스크롤할 때 받는다. 상세는 id 해시로 나눈 `data/d/<00-ff>.json` 하나, 검색은 토큰별 색인 `data/s/*.json`만 받는다. 모든 요청에 manifest의 버전이 `?v=`로 붙는다.
 
 ```bash
 node scripts/gen-fake.mjs 50000 /tmp/wtfw-fake/terms

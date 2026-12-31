@@ -17,7 +17,7 @@ const FIELDS = [
   ["art", "아트·원화", "Art & illustration"], ["misc", "자유주제", "Misc"]
 ];
 const FI = new Map(FIELDS.map((f, i) => [f[0], i]));
-const CHUNK = 100, DSHARDS = 256, RECENT = 50, LB = 128, HB = 512, CB = 32;
+const CHUNK = 100, DSHARDS = 256, LB = 128, HB = 512, CB = 32;
 const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
 
 const presets = new Set();
@@ -103,8 +103,7 @@ terms.forEach((t) => {
   if (r >= 0 && runs[r] === f && runs[r + 1] === d) runs[r + 2]++; else runs.push(f, d, 1);
 });
 put("dates.json", runs);
-const newest = terms.map((_, o) => o).sort((a, b) => day(terms[b].added) - day(terms[a].added) || b - a);
-put("recent.json", newest.slice(0, RECENT).map((o) => [o].concat(row(terms[o]))));
+const newest = terms.reduce((a, t, o) => (t.added >= terms[a].added ? o : a), 0);
 
 const isLatin = (c) => c !== undefined && /[A-Za-z0-9]/.test(c);
 const isHangul = (c) => c !== undefined && /[가-힣]/.test(c);
@@ -188,7 +187,7 @@ writeIndex("c", CB, one, (w) => w);
 const scenes = Object.fromEntries(Object.entries(sceneMap).sort(([a], [b]) => cmp(a, b)));
 const v = ver.digest("hex").slice(0, 10);
 put("manifest.json", {
-  v, total: terms.length, last: terms.reduce((m, t) => (t.added > m ? t.added : m), ""),
-  fields, chunk: CHUNK, dshards: DSHARDS, recent: RECENT, lb: LB, hb: HB, cb: CB, scenes
+  v, total: terms.length, last: terms[newest].added, newest: [newest, row(terms[newest])],
+  fields, chunk: CHUNK, dshards: DSHARDS, lb: LB, hb: HB, cb: CB, scenes
 });
 console.log("WTF Words: " + terms.length + "개 용어 → " + OUT + " (" + files + "개 파일, " + (bytes / 1048576).toFixed(1) + " MB, 가장 큰 파일 " + largest.name + " " + (largest.n / 1024).toFixed(0) + " KB, 버전 " + v + ", " + Math.round(performance.now() - t0) + " ms)");
