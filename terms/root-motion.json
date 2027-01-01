@@ -1,0 +1,23 @@
+{
+ "id": "root-motion",
+ "term": "Root motion",
+ "ko": "루트 모션",
+ "field": "game-programming",
+ "summary": "애니메이션의 기준 뼈대인 루트 본이 움직인 만큼 게임 속 캐릭터를 옮겨요.",
+ "without": "이동 코드를 따로 넣지 않으면 구르기를 마쳐도 캐릭터가 출발선에 있어요.",
+ "with": "구르기 동작에 담긴 이동 거리가 2m라면 캐릭터는 출발선에서 2m 앞에 일어서요.",
+ "prompt": "앞구르기에 Root motion을 적용해 동작이 끝난 자리에서 바로 걸을 수 있게 해 줘.",
+ "source": "ziwenxu_",
+ "added": "2027-01-01",
+ "related": [],
+ "anim": {
+  "preset": "root-motion",
+  "params": {},
+  "without": {
+   "caption": "제자리에서 한 바퀴 구른다"
+  },
+  "with": {
+   "caption": "한 바퀴 굴러 2m 앞에 선다"
+  }
+ }
+}

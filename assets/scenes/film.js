@@ -390,3 +390,12 @@ P["kuleshov-effect"] = [3.75, (t, on) => {
   const middle = on ? () => noodles(t) : face;
   return board(t, first ? 1 : last ? 3 : 2, first ? "무표정" : last ? "첫 얼굴 그대로" : on ? "국수" : "무표정", first || last ? face : middle, last ? middle : null);
 }];
+
+P["dolly-in"] = [3.8, (t, on) => {
+  const f = ease(t, .55, 3.8);
+  const scale = 1 / (1 - .5 * f);
+  return board(t, 1, on ? "Dolly in · 전진" : "Zoom in · 줌인", () => {
+    corridor(on ? 1 / (1 - .12 * f) : scale);
+    actor(208 - 52 * scale, 110, scale);
+  });
+}];

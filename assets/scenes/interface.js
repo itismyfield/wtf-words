@@ -716,3 +716,20 @@ P.selectAll = [
     return count + " / 3건 선택";
   }
 ];
+
+P.toast = [2, (t, on) => {
+  feWorkspace("사진 공유");
+  box(48, 104, 384, 43, "#f4f5fb", 8);
+  text("album.example/trip", 155, 126, 18, feSlate);
+  feButton("링크 복사", 183);
+  feApproach(t, 1.3, 301, 187);
+  const show = on && t >= 1.3 && t < 3.3;
+  if (show) {
+    c.globalAlpha = ease(t, 1.3, 1.48) - ease(t, 3.1, 3.3);
+    box(112, 224, 256, 46, feInk, 11);
+    path([136, 247, 142, 253, 153, 240], "#91fadd", 3);
+    text("링크를 복사했어요", 255, 247, 18, "#fff");
+    c.globalAlpha = 1;
+  }
+  return t < 1.3 ? "복사 전" : show ? "복사 알림" : on ? "알림 사라짐" : "화면 변화 없음";
+}];

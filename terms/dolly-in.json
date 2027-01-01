@@ -1,0 +1,25 @@
+{
+ "id": "dolly-in",
+ "term": "Dolly in",
+ "ko": "돌리 인",
+ "field": "film-direction",
+ "summary": "카메라가 인물 쪽으로 다가가면 먼 배경보다 얼굴이 더 빠르게 커져요.",
+ "without": "제자리에서 줌을 당기면 얼굴과 복도 끝의 문이 같은 비율로 커져요.",
+ "with": "카메라가 앞으로 가면 얼굴은 두 배로 커져도 멀리 있는 문은 조금만 커져요.",
+ "prompt": "주인공이 편지를 읽는 동안 Dolly in으로 얼굴에 천천히 다가가게 해 줘.",
+ "source": "showheyohtaki",
+ "added": "2027-01-01",
+ "related": [
+  "dolly-zoom"
+ ],
+ "anim": {
+  "preset": "dolly-in",
+  "params": {},
+  "without": {
+   "caption": "줌인하면 얼굴과 문이 같은 비율로 커진다"
+  },
+  "with": {
+   "caption": "카메라가 다가가면 얼굴이 더 빨리 커진다"
+  }
+ }
+}
