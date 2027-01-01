@@ -733,3 +733,25 @@ P.battleSpeed = [
   }
 ];
 P.sightline = [2.4, sightline];
+
+P["root-motion"] = [3.5, (t, on) => {
+  const roll = ease(t, .85, 2.95);
+  const distance = on ? 2 * roll : 0;
+  const x = 105 + distance * 135;
+  const color = on ? gpMint : gpOrange;
+  box(0, 0, 480, 300, shade(37, 254, "#101a27", "#273d50"));
+  for (let i = -3; i <= 3; i++) {
+    const mark = 240 + i * 67.5;
+    path([mark, 38, mark, 200], "#375267", 1);
+    path([mark, 200, mark, 211], gpSteel, 2);
+    if (i % 2 === 0) gpLabel((1 + i / 2) + " m", mark, 229, gpSteel);
+  }
+  path([0, 200, 480, 200], gpSteel, 2);
+  oval(x, 199, 41, 5, gpInk);
+  if (distance) path([105, 200, x, 200], color, 4);
+  oval(x, 200, 5, 5, color);
+  local(x, 158, () => bot(0, 42, 0, 0, 1.4, color), tau * roll);
+  const value = distance.toFixed(1) + " m";
+  gpOverlay("앞구르기", on ? "Root motion ON" : "Root motion OFF", "캐릭터 이동 거리", value, !on);
+  return value;
+}];

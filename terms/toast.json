@@ -1,0 +1,25 @@
+{
+ "id": "toast",
+ "term": "Toast",
+ "ko": "토스트",
+ "field": "frontend-ux",
+ "summary": "작업 결과를 잠깐 보여 주고 저절로 사라지는 알림이에요.",
+ "without": "링크 복사 버튼을 눌러도 화면이 그대로라 복사가 됐는지 몰라요.",
+ "with": "화면 아래에 ‘링크를 복사했어요’가 2초간 떠요. 알림을 닫지 않고도 다음 작업을 할 수 있어요.",
+ "prompt": "링크를 복사하면 화면 아래에 Toast로 ‘링크를 복사했어요’라고 2초만 표시해 줘.",
+ "source": "showheyohtaki",
+ "added": "2027-01-01",
+ "related": [
+  "undo"
+ ],
+ "anim": {
+  "preset": "toast",
+  "params": {},
+  "without": {
+   "caption": "복사를 마쳐도 화면은 그대로다"
+  },
+  "with": {
+   "caption": "복사 알림이 2초 뒤에 사라진다"
+  }
+ }
+}
