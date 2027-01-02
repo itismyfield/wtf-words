@@ -1,0 +1,21 @@
+{
+ "id": "drawer",
+ "term": "Drawer",
+ "ko": "드로어",
+ "field": "frontend-ux",
+ "summary": "화면 가장자리에서 밀려 나오는 패널이에요. 메뉴나 도구를 넣어 두고 필요할 때 열어요.",
+ "without": "메뉴를 열면 목록이 화면을 가득 채워서 읽던 글이 안 보여요.",
+ "prompt": "메뉴 버튼을 누르면 왼쪽에서 Drawer가 나와 본문 절반만 덮게 해 줘.",
+ "source": "showheyohtaki",
+ "added": "2027-01-02",
+ "anim": {
+  "preset": "drawer",
+  "without": {
+   "caption": "메뉴가 화면 전체를 덮는다"
+  },
+  "with": {
+   "caption": "메뉴 옆으로 읽던 글이 보인다"
+  }
+ },
+ "with": "왼쪽에서 메뉴가 열려도 오른쪽에는 읽던 글이 남아 있어요."
+}

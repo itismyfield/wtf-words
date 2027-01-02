@@ -399,3 +399,12 @@ P["dolly-in"] = [3.8, (t, on) => {
     actor(208 - 52 * scale, 110, scale);
   });
 }];
+
+P["jump-cut"] = [1.85, (t, on) => {
+  const cut = on && t >= 1.5;
+  const draw = time => {
+    shore(time);
+    actor(48 + 76 * time, 96 + 3 * Math.sin(time * 12), 1);
+  };
+  return board(t, cut ? 2 : 1, cut ? "2초 생략" : "걸어가는 중", () => draw(cut ? t + 2 : t), cut && t < 2.9 ? () => draw(1.49) : null);
+}];

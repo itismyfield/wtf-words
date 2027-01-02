@@ -2190,3 +2190,36 @@ P.npr = [
     return on ? "붓 결 명암" : "번들거리는 PBR";
   }
 ];
+
+P["rim-light"] = [3, (t, on) => {
+  const f = on ? ease(t, .7, 2.3) : 0;
+  const sky = c.createRadialGradient(132, 125, 12, 175, 145, 250);
+  sky.addColorStop(0, "#454052");
+  sky.addColorStop(1, "#15151f");
+  box(0, 0, 480, 300, sky);
+  const silhouette = new Path2D("M65 310Q72 242 151 226L153 209L186 199L192 166Q156 143 166 91Q154 95 149 110Q151 77 177 65Q198 23 257 41Q300 51 307 97L316 128L305 119Q311 155 289 177L285 199L315 211L318 226Q394 242 408 310Z");
+  c.save();
+  c.shadowBlur = 24 * f;
+  c.shadowColor = "rgba(255,130,42," + f + ")";
+  c.fillStyle = "#16151e";
+  c.fill(silhouette);
+  c.shadowBlur = 0;
+  c.clip(silhouette);
+  const rim = c.createLinearGradient(218, 0, 319, 0);
+  rim.addColorStop(0, "transparent");
+  rim.addColorStop(1, "#ffbc63");
+  c.strokeStyle = rim;
+  c.lineWidth = 13 * f + .1;
+  c.globalAlpha = f;
+  c.stroke(silhouette);
+  c.globalAlpha = 1;
+  path([157, 101, 183, 65, 226, 47, 200, 67, 184, 109, 182, 146], "#302b3b");
+  path([147, 208, 205, 191, 270, 196, 306, 211, 230, 205, 171, 223], "#393142");
+  path([76, 286, 119, 249, 170, 234, 198, 256, 155, 245], "#292635");
+  path([174, 232, 237, 251, 291, 231], "#343040", 3);
+  c.globalAlpha = f;
+  path([263, 50, 283, 72, 293, 110, 289, 88], "#c76a45");
+  path([322, 235, 364, 253, 386, 278], "#ffc276", 2);
+  c.restore();
+  return f ? "오른쪽 뒤에서 비춘 빛" : "주변광";
+}];
