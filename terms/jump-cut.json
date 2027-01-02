@@ -1,0 +1,21 @@
+{
+ "id": "jump-cut",
+ "term": "Jump cut",
+ "ko": "점프 컷",
+ "field": "film-direction",
+ "summary": "비슷한 구도의 두 장면을 바로 이어서 시간이 훌쩍 뛴 듯 보이게 하는 편집이에요.",
+ "without": "인물이 해변을 왼쪽에서 오른쪽으로 걸어가는 모습이 쭉 이어져요.",
+ "prompt": "해변을 걷는 장면에서 중간 2초를 덜어 내고 앞뒤를 Jump cut으로 편집해 줘.",
+ "source": "showheyohtaki",
+ "added": "2027-01-02",
+ "anim": {
+  "preset": "jump-cut",
+  "without": {
+   "caption": "인물이 화면 가운데를 지나간다"
+  },
+  "with": {
+   "caption": "인물이 순식간에 오른쪽으로 이동한다"
+  }
+ },
+ "with": "걷는 장면에서 중간 2초를 잘라 내면 배경은 그대로인데 인물이 갑자기 오른쪽으로 건너뛰어요."
+}
